@@ -78,11 +78,15 @@ public static class Cli
                         log($"sha256={result.Sha256}");
                     return 0;
                 }
+                case "version":
+                    Console.WriteLine($"roboparty-imager {AppInfo.Version}");
+                    return 0;
                 case "providers":
                 {
                     foreach (var provider in registry.All)
                     {
-                        Console.WriteLine($"{provider.Id}  ({provider.DisplayName})  modes={string.Join(',', provider.Modes)}");
+                        var ver = string.IsNullOrEmpty(provider.Version) ? string.Empty : $" v{provider.Version}";
+                        Console.WriteLine($"{provider.Id}{ver}  ({provider.DisplayName})  modes={string.Join(',', provider.Modes)}");
                         foreach (var form in provider.Forms)
                         {
                             var fields = string.Join(", ", form.Fields.Select(f =>
@@ -114,6 +118,7 @@ public static class Cli
               --cli rkflash --image <raw.img> [--storage emmc|sd] [--loader <bin>] [--rkdeveloptool <path>]
               --cli erase-qspi [--loader <bin>] --yes [--rkdeveloptool <path>]
               --cli write --image <img[.xz|.gz|.zip]> --device <path> [--verify]
+              --cli version
               --cli providers
               --cli run --provider <id> --mode <mode> [--image <path>] [--opt key=value ...]
             """);

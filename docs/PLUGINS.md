@@ -15,7 +15,8 @@
 |---|---|---|
 | `id` | 是 | provider 唯一标识 |
 | `name` | 否 | 显示名 |
-| `apiVersion` | 是 | 当前为 `1` |
+| `version` | 否 | 插件自身语义化版本，如 `0.1.0` |
+| `apiVersion` | 是 | 主机契约版本，当前为 `1` |
 | `kind` | 否 | `process`（默认）或 `command` |
 | `exec` | process 必填 | 可执行文件名/路径（相对插件目录） |
 | `interpreter` | 否 | 用解释器启动 `exec`，如 `python3` |
@@ -135,6 +136,13 @@ manifest 直接声明命令，主程序逐步执行（每步一个进程）。�
 ## 命令项与已知对应
 
 厂商→工具→插件的完整表见 [README](../README.md#支持的平台--工具)。复杂工具（`pyamlboot`、`tegrarcm`、`spd_dump`、`snagboot`）用 `generic-command` 包装：设置 `tool` 与 `args`，`args` 中可用 `{image}`。
+
+## 插件版本管理
+
+- `version`：插件自身语义化版本；插件任何变更递增。
+- `apiVersion`：与主机的协议/契约版本。仅当协议或 manifest 结构**不兼容**变更时才升；主机目前只接受 `1`。
+- 同 `id` 覆盖内置；升级插件替换目录即可。`--cli providers` 会显示插件 `version`。
+- 详见 [RELEASING.md](RELEASING.md)。
 
 ## 安全与许可
 

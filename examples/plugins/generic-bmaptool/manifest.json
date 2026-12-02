@@ -1,6 +1,7 @@
 {
   "id": "generic-bmaptool",
   "name": "Generic image write (bmaptool)",
+  "version": "0.1.0",
   "apiVersion": 1,
   "kind": "command",
   "modes": ["write"],

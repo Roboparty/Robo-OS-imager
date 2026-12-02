@@ -1,6 +1,7 @@
 {
   "id": "rockchip",
   "name": "Rockchip (maskrom, process plugin)",
+  "version": "0.1.0",
   "apiVersion": 1,
   "exec": "flasher.py",
   "interpreter": "python3",

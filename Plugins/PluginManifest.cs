@@ -4,6 +4,7 @@ public sealed class PluginManifest
 {
     public string Id { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
+    public string? Version { get; set; }
     public int ApiVersion { get; set; }
 
     // "process" (default): exec speaks the JSON-lines protocol.

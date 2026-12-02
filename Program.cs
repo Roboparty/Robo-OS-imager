@@ -7,6 +7,12 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length > 0 && (args[0] is "--version" or "-v" or "version"))
+        {
+            Console.WriteLine($"roboparty-imager {AppInfo.Version}");
+            return 0;
+        }
+
         if (args.Length > 0 && (args[0] == "--cli" || args[0] == "cli"))
             return Cli.Run(args[1..]);
 

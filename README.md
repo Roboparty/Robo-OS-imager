@@ -7,7 +7,7 @@ RoboParty 的跨平台烧录工具，C# / .NET 10 + Avalonia。后端通过 `IFl
 - 跨平台：Linux + Windows（Windows 物理盘写入、UAC 提权）。
 - 不含树莓派 OS 列表、在线下载、Pi Connect、定制等上游功能。
 
-> 文档：[插件开发指南](docs/PLUGINS.md) · [架构说明](docs/ARCHITECTURE.md)
+> 文档：[插件开发指南](docs/PLUGINS.md) · [架构说明](docs/ARCHITECTURE.md) · [版本与发布](docs/RELEASING.md)
 
 ## 特性
 
@@ -63,7 +63,8 @@ tests/RoboOSImager.Tests/ xUnit 测试
 Assets/MiniLoaderAll.bin  内置 miniloader
 99-rk-rockusb.rules       Rockusb udev 规则
 app.manifest              Windows UAC（requireAdministrator）
-docs/                     插件指南、架构说明
+docs/                     插件指南、架构、发布说明
+.github/workflows/        CI（build+test）与 Release（tag 触发）
 ```
 
 ## 环境要求
@@ -90,7 +91,8 @@ dotnet publish -c Release -r win-x64   --self-contained true
 --cli rkflash --image <raw.img> [--storage emmc|sd] [--loader <bin>] [--rkdeveloptool <path>]
 --cli erase-qspi [--loader <bin>] --yes [--rkdeveloptool <path>]
 --cli write --image <img[.xz|.gz|.zip]> --device <path> [--verify]
---cli providers                                  # 列出 provider / modes / 表单
+--cli version                                    # 版本
+--cli providers                                  # 列出 provider / modes / 表单（含插件版本）
 --cli run --provider <id> --mode <mode> [--image <path>] [--opt key=value ...]
 ```
 
@@ -125,6 +127,15 @@ rkdeveloptool rd            # 复位
 - 同 `id` 的插件**替换**内置 provider；`forms` 决定 GUI 表单。
 
 完整 manifest 字段、协议、示例与新增厂商步骤见 **[docs/PLUGINS.md](docs/PLUGINS.md)**。
+
+## 版本与发布
+
+- 应用版本：`RoboOSImager.csproj` 的 `<Version>`，语义化 `MAJOR.MINOR.PATCH`；`--version` / `--cli version` 查看。
+- tag：`vX.Y.Z` 与 `<Version>` 一致，推送后由 `.github/workflows/release.yml` 构建 **linux-x64 + win-x64** 自包含包并创建 GitHub Release。
+- CI：`.github/workflows/ci.yml` 在 ubuntu/windows 上 build + test。
+- 插件版本：manifest 的 `version`（插件自身）+ `apiVersion`（主机契约，当前 `1`）；`--cli providers` 显示插件版本。
+
+详见 [docs/RELEASING.md](docs/RELEASING.md)。
 
 ## 测试
 

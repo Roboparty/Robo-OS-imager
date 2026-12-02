@@ -23,6 +23,7 @@ public sealed class CommandFlashProvider : IFlashProvider
 
     public string Id => _manifest.Id;
     public string DisplayName => _manifest.Name;
+    public string? Version => _manifest.Version;
     public IReadOnlyList<string> Modes => _manifest.Modes;
     public IReadOnlyList<ModeSpec> Forms { get; }
 
