@@ -138,6 +138,17 @@ rkdeveloptool rd
   - 主程序会向 options 注入 `assets`（内置资源目录）和 `pluginDir`。
 - 示例见 `examples/plugins/rockchip/`（默认不加载；设 `ROBOOSIMAGER_PLUGINS` 指向它即可启用）。
 
+### 厂商支持
+
+| 厂商 | 状态 | 依赖工具 |
+|---|---|---|
+| Rockchip | 已实现（内置 `rockchip` + 示例进程插件） | `rkdeveloptool` |
+| MediaTek | 示例插件脚手架（`examples/plugins/mtk/`，**未真机验证**） | `mtkclient` |
+| Qualcomm | 示例插件脚手架（`examples/plugins/qcom/`，**未真机验证**） | `qdl`（Linaro） |
+| Allwinner | 待加（建议 `sunxi-fel`） | — |
+
+新增厂商无需改主程序：复制 `examples/plugins/<id>/`，改 `manifest.json`（用 `forms` 描述输入）+ 写一个遵循 JSON 行协议的可执行即可。
+
 ## 已知限制
 
 - **Windows 裸盘写入未在真机验证**（开发机为 Linux），需在 Windows + 测试盘上验收。

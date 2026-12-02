@@ -1,0 +1,20 @@
+{
+  "id": "qcom",
+  "name": "Qualcomm (EDL / Firehose, process plugin)",
+  "apiVersion": 1,
+  "exec": "flasher.py",
+  "interpreter": "python3",
+  "modes": ["flash"],
+  "forms": [
+    {
+      "id": "flash",
+      "label": "Flash (Qualcomm EDL)",
+      "fields": [
+        { "name": "programmer", "label": "Firehose programmer (prog_firehose_*.elf/.mbn)", "kind": "file", "required": true },
+        { "name": "rawprogram", "label": "rawprogram*.xml", "kind": "file", "required": true },
+        { "name": "patch", "label": "patch*.xml (optional)", "kind": "file" },
+        { "name": "qdl", "label": "qdl command (optional)", "kind": "text", "default": "qdl" }
+      ]
+    }
+  ]
+}
