@@ -4,16 +4,38 @@
   "apiVersion": 1,
   "exec": "flasher.py",
   "interpreter": "python3",
-  "modes": ["write"],
+  "modes": [
+    "write"
+  ],
   "forms": [
     {
       "id": "write",
       "label": "Write partition (MediaTek BROM)",
       "fields": [
-        { "name": "image", "label": "Partition image", "kind": "file", "required": true },
-        { "name": "partition", "label": "Partition name", "kind": "text", "required": true },
-        { "name": "mtk", "label": "mtkclient command (optional)", "kind": "text", "default": "mtk" }
+        {
+          "name": "image",
+          "label": "Partition image",
+          "kind": "file",
+          "required": true
+        },
+        {
+          "name": "partition",
+          "label": "Partition name",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "mtk",
+          "label": "mtkclient command (optional)",
+          "kind": "text",
+          "default": "mtk"
+        }
       ]
     }
+  ],
+  "platforms": [
+    "linux",
+    "windows",
+    "macos"
   ]
 }

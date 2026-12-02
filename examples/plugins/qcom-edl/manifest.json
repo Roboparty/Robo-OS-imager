@@ -3,20 +3,55 @@
   "name": "Qualcomm (edl / bkerler)",
   "apiVersion": 1,
   "kind": "command",
-  "modes": ["flash"],
+  "modes": [
+    "flash"
+  ],
   "forms": [
     {
       "id": "flash",
       "label": "Write a partition (EDL / Firehose)",
       "fields": [
-        { "name": "loader", "label": "Firehose loader (prog_firehose_*.elf/.mbn)", "kind": "file", "required": true },
-        { "name": "partition", "label": "Partition", "kind": "text", "required": true },
-        { "name": "image", "label": "Image", "kind": "file", "required": true },
-        { "name": "edl", "label": "edl command (optional)", "kind": "text", "default": "edl" }
+        {
+          "name": "loader",
+          "label": "Firehose loader (prog_firehose_*.elf/.mbn)",
+          "kind": "file",
+          "required": true
+        },
+        {
+          "name": "partition",
+          "label": "Partition",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "image",
+          "label": "Image",
+          "kind": "file",
+          "required": true
+        },
+        {
+          "name": "edl",
+          "label": "edl command (optional)",
+          "kind": "text",
+          "default": "edl"
+        }
       ]
     }
   ],
   "commands": {
-    "flash": [["{edl}", "--loader={loader}", "w", "{partition}", "{image}"]]
-  }
+    "flash": [
+      [
+        "{edl}",
+        "--loader={loader}",
+        "w",
+        "{partition}",
+        "{image}"
+      ]
+    ]
+  },
+  "platforms": [
+    "linux",
+    "windows",
+    "macos"
+  ]
 }

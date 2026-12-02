@@ -86,7 +86,8 @@ public static class Cli
                     foreach (var provider in registry.All)
                     {
                         var ver = string.IsNullOrEmpty(provider.Version) ? string.Empty : $" v{provider.Version}";
-                        Console.WriteLine($"{provider.Id}{ver}  ({provider.DisplayName})  modes={string.Join(',', provider.Modes)}");
+                        var os = provider.Platforms is { Count: > 0 } pl ? $" [{string.Join(',', pl)}]" : string.Empty;
+                        Console.WriteLine($"{provider.Id}{ver}  ({provider.DisplayName}){os}  modes={string.Join(',', provider.Modes)}");
                         foreach (var form in provider.Forms)
                         {
                             var fields = string.Join(", ", form.Fields.Select(f =>

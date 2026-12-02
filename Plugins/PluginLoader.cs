@@ -36,6 +36,17 @@ public static class PluginLoader
                 if (string.IsNullOrWhiteSpace(manifest.Id))
                     throw new InvalidDataException("manifest needs id");
 
+                var current = OperatingSystem.IsWindows() ? "windows"
+                    : OperatingSystem.IsMacOS() ? "macos"
+                    : OperatingSystem.IsLinux() ? "linux" : "other";
+                if (manifest.Platforms is { Length: > 0 } platforms &&
+                    !platforms.Contains(current, StringComparer.OrdinalIgnoreCase))
+                {
+                    Console.Error.WriteLine(
+                        $"plugin {manifest.Id}: skipped on {current} (supports {string.Join(',', platforms)})");
+                    continue;
+                }
+
                 var pluginDir = Path.GetDirectoryName(Path.GetFullPath(manifestPath))!;
                 if (string.Equals(manifest.Kind, "command", StringComparison.OrdinalIgnoreCase))
                 {

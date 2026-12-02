@@ -4,19 +4,46 @@
   "version": "0.1.0",
   "apiVersion": 1,
   "kind": "command",
-  "modes": ["write"],
+  "modes": [
+    "write"
+  ],
   "forms": [
     {
       "id": "write",
       "label": "bmaptool copy to device",
       "fields": [
-        { "name": "image", "label": "Image (.img / .img.xz)", "kind": "file", "required": true },
-        { "name": "device", "label": "Device (/dev/sdX)", "kind": "text", "required": true },
-        { "name": "bmaptool", "label": "bmaptool command (optional)", "kind": "text", "default": "bmaptool" }
+        {
+          "name": "image",
+          "label": "Image (.img / .img.xz)",
+          "kind": "file",
+          "required": true
+        },
+        {
+          "name": "device",
+          "label": "Device (/dev/sdX)",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "bmaptool",
+          "label": "bmaptool command (optional)",
+          "kind": "text",
+          "default": "bmaptool"
+        }
       ]
     }
   ],
   "commands": {
-    "write": [["{bmaptool}", "copy", "{image}", "{device}"]]
-  }
+    "write": [
+      [
+        "{bmaptool}",
+        "copy",
+        "{image}",
+        "{device}"
+      ]
+    ]
+  },
+  "platforms": [
+    "linux"
+  ]
 }

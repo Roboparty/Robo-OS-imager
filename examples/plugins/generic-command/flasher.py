@@ -10,6 +10,7 @@ SCAFFOLD: verify the exact tool invocation before real use.
 """
 
 import json
+import os
 import shlex
 import subprocess
 import sys
@@ -43,7 +44,7 @@ def main():
         return 1
 
     image = request.get("image") or ""
-    args = shlex.split(options.get("args") or "")
+    args = shlex.split(options.get("args") or "", posix=(os.name != "nt"))
     args = [a.replace("{image}", image) for a in args]
     argv = shlex.split(tool) + args
 

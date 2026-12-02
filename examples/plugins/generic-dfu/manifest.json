@@ -3,19 +3,49 @@
   "name": "Generic USB DFU (dfu-util)",
   "apiVersion": 1,
   "kind": "command",
-  "modes": ["write"],
+  "modes": [
+    "write"
+  ],
   "forms": [
     {
       "id": "write",
       "label": "Download via DFU",
       "fields": [
-        { "name": "image", "label": "Image", "kind": "file", "required": true },
-        { "name": "alt", "label": "Alt setting", "kind": "text", "default": "0" },
-        { "name": "dfu", "label": "dfu-util command (optional)", "kind": "text", "default": "dfu-util" }
+        {
+          "name": "image",
+          "label": "Image",
+          "kind": "file",
+          "required": true
+        },
+        {
+          "name": "alt",
+          "label": "Alt setting",
+          "kind": "text",
+          "default": "0"
+        },
+        {
+          "name": "dfu",
+          "label": "dfu-util command (optional)",
+          "kind": "text",
+          "default": "dfu-util"
+        }
       ]
     }
   ],
   "commands": {
-    "write": [["{dfu}", "-a", "{alt}", "-D", "{image}"]]
-  }
+    "write": [
+      [
+        "{dfu}",
+        "-a",
+        "{alt}",
+        "-D",
+        "{image}"
+      ]
+    ]
+  },
+  "platforms": [
+    "linux",
+    "windows",
+    "macos"
+  ]
 }

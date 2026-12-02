@@ -36,6 +36,7 @@ public interface IFlashProvider
     string Id { get; }
     string DisplayName { get; }
     string? Version => null;
+    IReadOnlyList<string>? Platforms => null;
     IReadOnlyList<string> Modes { get; }
 
     // UI form metadata. Providers override this; the default is a single

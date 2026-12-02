@@ -42,6 +42,12 @@ RoboParty 的跨平台烧录工具，C# / .NET 10 + Avalonia。后端通过 `IFl
 | 通用 | flashrom | SPI/LPC | https://github.com/flashrom/flashrom | `generic-flashrom`（命令插件） |
 | 通用 | 任意 CLI | — | — | `generic-command`（进程插件，free-form args） |
 
+### 平台
+
+- 内置写盘路径 Linux/Windows 均已实现（`/dev/sdX` vs `\\.\PhysicalDriveN`）。
+- 插件可声明 `platforms`（`linux`/`windows`/`macos`），不匹配自动跳过；`--cli providers` 显示如 `[linux]`。
+- Linux-first 工具（bmaptool、flashrom、xfel、sunxi-fel、qdl 等）在 Windows 需自备工具或 WSL；Python 插件在 Windows 需 Python（解释器自动 `python3→python` 回退）。
+
 ## 目录结构
 
 ```

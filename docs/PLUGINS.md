@@ -21,6 +21,7 @@
 | `exec` | process 必填 | 可执行文件名/路径（相对插件目录） |
 | `interpreter` | 否 | 用解释器启动 `exec`，如 `python3` |
 | `modes` | 是 | 支持的 mode 列表 |
+| `platforms` | 否 | OS 白名单 `linux`/`windows`/`macos`；缺省=全部，不匹配则该插件被跳过 |
 | `forms` | 否 | GUI 表单；缺省时每个 mode 给一个 `image` 字段 |
 | `commands` | command 必填 | `mode → 步骤 → argv`，见下 |
 
@@ -136,6 +137,14 @@ manifest 直接声明命令，主程序逐步执行（每步一个进程）。�
 ## 命令项与已知对应
 
 厂商→工具→插件的完整表见 [README](../README.md#支持的平台--工具)。复杂工具（`pyamlboot`、`tegrarcm`、`spd_dump`、`snagboot`）用 `generic-command` 包装：设置 `tool` 与 `args`，`args` 中可用 `{image}`。
+
+## 平台兼容
+
+- 插件可声明 `platforms`；主程序只在与当前 OS 匹配时加载（不匹配会跳过并在 stderr 提示）。
+- `--cli providers` 会显示 `[linux]` / `[linux,windows,macos]` 等。
+- Python 进程插件：Windows 上 `python3` 常不存在，主程序会按 `python3 → python → py` 回退解释器。
+- 命令插件：Windows 下裸程序名会补 `.exe` 从 PATH 解析；工具本身是否存在仍取决于安装。
+- Linux-first 工具（bmaptool、flashrom、xfel、sunxi-fel、qdl、tegrarcm、spd_dump、snagboot）在 Windows 需自备工具或 WSL。
 
 ## 插件版本管理
 

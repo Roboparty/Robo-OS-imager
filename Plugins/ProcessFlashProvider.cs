@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using RoboOSImager.Providers;
+using RoboOSImager.Services;
 
 namespace RoboOSImager.Plugins;
 
@@ -22,6 +23,7 @@ public sealed class ProcessFlashProvider : IFlashProvider
     public string Id => _manifest.Id;
     public string DisplayName => _manifest.Name;
     public string? Version => _manifest.Version;
+    public IReadOnlyList<string>? Platforms => _manifest.Platforms;
     public IReadOnlyList<string> Modes => _manifest.Modes;
     public IReadOnlyList<ModeSpec> Forms { get; }
 
@@ -71,7 +73,7 @@ public sealed class ProcessFlashProvider : IFlashProvider
         };
         if (!string.IsNullOrEmpty(_manifest.Interpreter))
         {
-            psi.FileName = _manifest.Interpreter;
+            psi.FileName = ProgramResolver.ResolveInterpreter(_manifest.Interpreter);
             psi.ArgumentList.Add(exec);
         }
         else

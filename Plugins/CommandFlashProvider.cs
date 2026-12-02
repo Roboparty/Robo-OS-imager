@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
 using RoboOSImager.Providers;
+using RoboOSImager.Services;
 
 namespace RoboOSImager.Plugins;
 
@@ -24,6 +25,7 @@ public sealed class CommandFlashProvider : IFlashProvider
     public string Id => _manifest.Id;
     public string DisplayName => _manifest.Name;
     public string? Version => _manifest.Version;
+    public IReadOnlyList<string>? Platforms => _manifest.Platforms;
     public IReadOnlyList<string> Modes => _manifest.Modes;
     public IReadOnlyList<ModeSpec> Forms { get; }
 
@@ -90,7 +92,7 @@ public sealed class CommandFlashProvider : IFlashProvider
     {
         var psi = new ProcessStartInfo
         {
-            FileName = argv[0],
+            FileName = ProgramResolver.Resolve(argv[0]),
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,

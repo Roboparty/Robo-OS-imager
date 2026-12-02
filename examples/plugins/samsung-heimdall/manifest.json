@@ -3,19 +3,47 @@
   "name": "Samsung Exynos (Heimdall)",
   "apiVersion": 1,
   "kind": "command",
-  "modes": ["flash"],
+  "modes": [
+    "flash"
+  ],
   "forms": [
     {
       "id": "flash",
       "label": "Flash a partition",
       "fields": [
-        { "name": "partition", "label": "Partition (e.g. BOOT)", "kind": "text", "required": true },
-        { "name": "image", "label": "Image", "kind": "file", "required": true },
-        { "name": "heimdall", "label": "heimdall command (optional)", "kind": "text", "default": "heimdall" }
+        {
+          "name": "partition",
+          "label": "Partition (e.g. BOOT)",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "image",
+          "label": "Image",
+          "kind": "file",
+          "required": true
+        },
+        {
+          "name": "heimdall",
+          "label": "heimdall command (optional)",
+          "kind": "text",
+          "default": "heimdall"
+        }
       ]
     }
   ],
   "commands": {
-    "flash": [["{heimdall}", "flash", "--{partition}", "{image}"]]
-  }
+    "flash": [
+      [
+        "{heimdall}",
+        "flash",
+        "--{partition}",
+        "{image}"
+      ]
+    ]
+  },
+  "platforms": [
+    "linux",
+    "macos"
+  ]
 }

@@ -15,6 +15,9 @@ public sealed class PluginManifest
     public string? Interpreter { get; set; }
     public string[] Modes { get; set; } = Array.Empty<string>();
 
+    // Optional OS whitelist: "linux" / "windows" / "macos". Empty = all.
+    public string[]? Platforms { get; set; }
+
     // Optional UI forms. When present, the GUI renders these directly.
     public List<PluginForm>? Forms { get; set; }
 
