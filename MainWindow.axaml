@@ -1,0 +1,59 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="RoboOSImager.MainWindow"
+        Title="RoboParty Imager" Width="800" Height="600">
+  <DockPanel Margin="12" LastChildFill="True">
+
+    <TextBlock DockPanel.Dock="Top" Text="RoboParty Imager" FontSize="20" FontWeight="Bold" Margin="0,0,0,8"/>
+
+    <Border DockPanel.Dock="Bottom" Margin="0,8,0,0">
+      <TextBox x:Name="LogBox" Height="200" AcceptsReturn="True" IsReadOnly="True"
+               FontFamily="monospace" TextWrapping="NoWrap"
+               ScrollViewer.VerticalScrollBarVisibility="Auto"
+               ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+    </Border>
+
+    <TabControl>
+      <TabItem Header="Rockchip (maskrom)">
+        <StackPanel Spacing="10" Margin="8">
+          <TextBlock Text="Storage"/>
+          <ComboBox x:Name="StorageCombo" SelectedIndex="0" Width="200" HorizontalAlignment="Left">
+            <ComboBoxItem Content="eMMC"/>
+            <ComboBoxItem Content="SD"/>
+          </ComboBox>
+
+          <TextBlock Text="Image (.img)" Margin="0,8,0,0"/>
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Browse..." Click="OnBrowseRkImage" Margin="8,0,0,0"/>
+            <TextBox x:Name="RkImagePath"/>
+          </DockPanel>
+
+          <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,8,0,0">
+            <Button x:Name="FlashButton" Content="Flash" Click="OnFlash"/>
+            <Button x:Name="EraseButton" Content="Erase QSPI" Click="OnEraseQspi"/>
+            <CheckBox x:Name="ConfirmErase" Content="I understand erase wipes QSPI"/>
+          </StackPanel>
+        </StackPanel>
+      </TabItem>
+
+      <TabItem Header="Write SD / USB">
+        <StackPanel Spacing="10" Margin="8">
+          <TextBlock Text="Image (.img / .img.xz / .img.gz / .zip)"/>
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Browse..." Click="OnBrowseWriteImage" Margin="8,0,0,0"/>
+            <TextBox x:Name="WriteImagePath"/>
+          </DockPanel>
+
+          <TextBlock Text="Target device (e.g. /dev/sdX)" Margin="0,8,0,0"/>
+          <TextBox x:Name="DevicePath" Watermark="/dev/sdX"/>
+
+          <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,8,0,0">
+            <Button x:Name="WriteButton" Content="Write" Click="OnWrite"/>
+            <CheckBox x:Name="VerifyCheck" Content="Verify after write" IsChecked="True"/>
+          </StackPanel>
+        </StackPanel>
+      </TabItem>
+    </TabControl>
+
+  </DockPanel>
+</Window>

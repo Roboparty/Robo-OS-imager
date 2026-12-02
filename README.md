@@ -1,0 +1,111 @@
+# RoboParty Imager (C#)
+
+RoboParty 的跨平台烧录工具，C# / .NET 10 + Avalonia 重写版。只做两件事：
+
+1. **Rockchip 直刷**：板子进 maskrom → 刷内置 miniloader → 原始字节写 eMMC / SD 镜像。
+2. **写 SD/USB 卡**：把本地镜像（`.img` / `.img.xz` / `.img.gz` / `.zip`）写到块设备。
+
+不包含树莓派 OS 列表、在线下载、Pi Connect、定制等上游功能。
+
+## 功能
+
+- GUI（Avalonia），两个页签：`Rockchip (maskrom)`、`Write SD / USB`。
+- CLI 模式，便于自动化与测试。
+- **内置 miniloader**：`Assets/MiniLoaderAll.bin`（a.k.a. apiloader）。
+- **清除 QSPI**：`cs 9` → `ef`。
+- 写盘支持 `.xz` / `.gz` / `.zip` 解压，写后回读 SHA256 校验。
+- 附带 `99-rk-rockusb.rules`（Linux 下 Rockusb 设备权限）。
+
+## 目录
+
+```
+RoboOSImager.csproj      项目文件（net10.0，Avalonia）
+Program.cs               GUI / CLI 入口（--cli 走 CLI）
+App.axaml(.cs)           Avalonia 应用
+MainWindow.axaml(.cs)    主窗口
+Cli.cs                   CLI 参数解析
+Services/
+  RkFlashService.cs      调用 rkdeveloptool（ld/db/cs/wl/ef/rd）
+  DiskImageWriter.cs      写盘分派（Linux / Windows）
+  WindowsRawDisk.cs       Windows 物理盘写入（锁卷/卸载/扇区对齐）
+  ImageStreams.cs         .xz/.gz/.zip 解压
+  Paths.cs                查找 miniloader / rkdeveloptool
+Assets/MiniLoaderAll.bin 内置 miniloader
+99-rk-rockusb.rules      Rockusb udev 规则
+app.manifest             Windows UAC（requireAdministrator）
+```
+
+## 环境要求
+
+- **.NET SDK 10**。
+- **rkdeveloptool**（Rockchip 官方开源，GPL-2.0）。本工具以**独立进程**调用它，不链接其代码。
+  - 安装到 `PATH`，或用 `RKDEVELOPTOOL` 环境变量 / `--rkdeveloptool` 指定。
+  - Windows 需要 `rkdeveloptool.exe`（放在程序同目录或 `tools/`）。
+- **Linux**：写 `/dev/sdX` 需 root；`99-rk-rockusb.rules` 装到 `/etc/udev/rules.d/` 后可放宽 maskrom 设备权限。
+- **Windows**：写 `\\.\PhysicalDriveN` 需管理员（manifest 已要求 UAC 提权）；maskrom 需先装 Rockchip USB 驱动（`Rockchip_DriverAssitant_*.zip`）。
+
+## 构建与运行
+
+```bash
+# GUI
+dotnet run
+
+# CLI
+dotnet run -- --cli --help
+
+# 发布（示例）
+dotnet publish -c Release -r linux-x64 --self-contained true
+dotnet publish -c Release -r win-x64   --self-contained true
+```
+
+## CLI
+
+```
+--cli ld
+--cli rkflash --image <raw.img> [--storage emmc|sd] [--loader <bin>] [--rkdeveloptool <path>]
+--cli erase-qspi [--loader <bin>] --yes [--rkdeveloptool <path>]
+--cli write --image <img[.xz|.gz|.zip]> --device <path> [--verify]
+```
+
+- `rkflash` 的镜像必须是**原始 `.img`**（不要压缩）；默认用内置 `MiniLoaderAll.bin`。
+- `erase-qspi` 会清空 SPI NOR，必须加 `--yes`。
+- `write` 的 `--device`：Linux 形如 `/dev/sdX`，Windows 形如 `\\.\PhysicalDrive2`。
+
+## Rockchip 烧录流程
+
+```
+rkdeveloptool ld            # 等 maskrom（VID 0x2207）
+rkdeveloptool db <loader>   # 刷内置 miniloader
+rkdeveloptool cs 1|2        # 选 eMMC / SD（可选）
+rkdeveloptool wl 0 <image>  # 原始字节写镜像
+rkdeveloptool rd            # 复位
+```
+
+清除 QSPI：
+
+```
+rkdeveloptool ld
+rkdeveloptool db <loader>
+rkdeveloptool cs 9          # SPINOR
+rkdeveloptool ef            # 擦除
+rkdeveloptool rd
+```
+
+## 写 SD / USB
+
+对块设备直接写解压后的字节流，并可选回读校验：
+
+- Linux：`FileStream` 写 `/dev/sdX`，`Flush(true)` 落盘。
+- Windows：打开 `\\.\PhysicalDriveN`，先锁/卸载该盘上的卷，再按扇区对齐写、`FlushFileBuffers`、回读校验。
+
+## 已知限制
+
+- **Windows 裸盘写入未在真机验证**（开发机为 Linux），需在 Windows + 测试盘上验收。
+- `.zst/.zstd` 暂不支持，需先解压。
+- Rockchip Windows 版 `rkdeveloptool.exe` 与 USB 驱动未随包分发。
+- 尚无 deb / AppImage / MSIX / Inno Setup 打包。
+
+## 许可证
+
+- 本工程代码按项目约定发布。
+- `rkdeveloptool` 为 **GPL-2.0**，仅作为独立可执行文件被调用（独立进程，不构成链接）。分发二进制时需一并遵守 GPL（提供源码/声明）。
