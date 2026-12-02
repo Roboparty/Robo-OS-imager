@@ -166,6 +166,14 @@ rkdeveloptool rd
 
 > 标注“命令插件”的为脚手架，命令模板需按对应工具文档核对；除 Rockchip（mock 验证）外均**未真机验证**。新增厂商无需改主程序：复制 `examples/plugins/<id>/` 改 `manifest.json`（`forms` 描述输入；纯 CLI 工具用 `kind:"command"` + `commands` 模板），或写一个遵循 JSON 行协议的可执行（`kind:"process"`）。
 
+## 测试
+
+```bash
+dotnet test tests/RoboOSImager.Tests
+```
+
+覆盖：插件表单解析、插件发现（含坏 manifest 跳过）、命令插件占位符替换与执行、`.img.gz` 写盘 + 回读校验。
+
 ## 已知限制
 
 - **Windows 裸盘写入未在真机验证**（开发机为 Linux），需在 Windows + 测试盘上验收。
