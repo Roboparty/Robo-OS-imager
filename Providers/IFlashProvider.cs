@@ -11,13 +11,41 @@ public sealed record FlashRequest(
 
 public sealed record FlashResult(bool Success, string? Sha256 = null);
 
+public enum FieldKind
+{
+    File,
+    Text,
+    Bool,
+    Choice,
+}
+
+public sealed record FieldSpec(
+    string Name,
+    string Label,
+    FieldKind Kind,
+    bool Required = false,
+    string? Default = null,
+    IReadOnlyList<string>? Choices = null);
+
+public sealed record ModeSpec(string Id, string Label, IReadOnlyList<FieldSpec> Fields);
+
 // A flashing backend. Built-in providers implement this today; external
-// process plugins can be adapted to it later.
+// process plugins are adapted to it.
 public interface IFlashProvider
 {
     string Id { get; }
     string DisplayName { get; }
     IReadOnlyList<string> Modes { get; }
+
+    // UI form metadata. Providers override this; the default is a single
+    // image field so simple plugins still render something usable.
+    IReadOnlyList<ModeSpec> Forms => Modes
+        .Select(mode => new ModeSpec(mode, mode, new[]
+        {
+            new FieldSpec("image", "Image", FieldKind.File,
+                Required: !mode.Contains("erase", StringComparison.OrdinalIgnoreCase)),
+        }))
+        .ToList();
 
     Task<IReadOnlyList<DeviceInfo>> DetectAsync(IReadOnlyDictionary<string, string> options,
         Action<string> log, CancellationToken ct = default);

@@ -46,6 +46,7 @@ public static class Cli
                     if (!parsed.ContainsKey("yes"))
                         throw new InvalidOperationException("erase-qspi wipes SPI NOR flash; pass --yes");
                     var options = Options(
+                        ("confirm", "true"),
                         ("loader", Opt(parsed, "loader")),
                         ("rkdeveloptool", Opt(parsed, "rkdeveloptool")));
                     registry.Get("rockchip")

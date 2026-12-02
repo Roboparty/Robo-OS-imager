@@ -8,6 +8,18 @@ public sealed class SdImageWriterProvider : IFlashProvider
     public string DisplayName => "Write SD / USB";
     public IReadOnlyList<string> Modes { get; } = new[] { "write" };
 
+    public IReadOnlyList<ModeSpec> Forms { get; } = new[]
+    {
+        new ModeSpec("write", "Write image", new FieldSpec[]
+        {
+            new("image", "Image (.img / .img.xz / .img.gz / .zip)", FieldKind.File, Required: true),
+            new("device",
+                OperatingSystem.IsWindows() ? @"Physical drive (\\.\PhysicalDriveN)" : "Device (/dev/sdX)",
+                FieldKind.Text, Required: true),
+            new("verify", "Verify after write", FieldKind.Bool, Default: "true"),
+        }),
+    };
+
     public Task<IReadOnlyList<DeviceInfo>> DetectAsync(IReadOnlyDictionary<string, string> options,
         Action<string> log, CancellationToken ct = default)
     {
