@@ -1,0 +1,20 @@
+{
+  "id": "raspberry-rpiboot",
+  "name": "Raspberry Pi (rpiboot)",
+  "apiVersion": 1,
+  "kind": "command",
+  "modes": ["expose"],
+  "forms": [
+    {
+      "id": "expose",
+      "label": "Expose eMMC as a block device",
+      "fields": [
+        { "name": "directory", "label": "Boot files directory (-d)", "kind": "text", "required": true },
+        { "name": "rpiboot", "label": "rpiboot command (optional)", "kind": "text", "default": "rpiboot" }
+      ]
+    }
+  ],
+  "commands": {
+    "expose": [["{rpiboot}", "-d", "{directory}"]]
+  }
+}

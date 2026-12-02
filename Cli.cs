@@ -68,6 +68,16 @@ public static class Cli
                         log($"sha256={result.Sha256}");
                     return 0;
                 }
+                case "run":
+                {
+                    var (providerId, mode, image, options) = ParseRunArgs(args[1..]);
+                    var result = registry.Get(providerId)
+                        .FlashAsync(new FlashRequest(mode, image, options), log)
+                        .GetAwaiter().GetResult();
+                    if (result.Sha256 is not null)
+                        log($"sha256={result.Sha256}");
+                    return 0;
+                }
                 case "providers":
                 {
                     foreach (var provider in registry.All)
@@ -105,6 +115,7 @@ public static class Cli
               --cli erase-qspi [--loader <bin>] --yes [--rkdeveloptool <path>]
               --cli write --image <img[.xz|.gz|.zip]> --device <path> [--verify]
               --cli providers
+              --cli run --provider <id> --mode <mode> [--image <path>] [--opt key=value ...]
             """);
     }
 
@@ -116,6 +127,45 @@ public static class Cli
                 map[key] = value!;
         return map;
     }
+
+    private static (string Provider, string Mode, string Image, IReadOnlyDictionary<string, string> Options)
+        ParseRunArgs(string[] args)
+    {
+        string? provider = null, mode = null, image = string.Empty;
+        var options = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        for (var i = 0; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--provider":
+                    provider = Next(args, ref i);
+                    break;
+                case "--mode":
+                    mode = Next(args, ref i);
+                    break;
+                case "--image":
+                    image = Next(args, ref i) ?? string.Empty;
+                    break;
+                case "--opt":
+                    var pair = Next(args, ref i) ?? throw new ArgumentException("--opt needs key=value");
+                    var split = pair.IndexOf('=');
+                    if (split <= 0)
+                        throw new ArgumentException("--opt needs key=value");
+                    options[pair[..split]] = pair[(split + 1)..];
+                    break;
+                default:
+                    throw new ArgumentException($"unexpected argument: {args[i]}");
+            }
+        }
+
+        if (string.IsNullOrEmpty(provider) || string.IsNullOrEmpty(mode))
+            throw new ArgumentException("run needs --provider and --mode");
+        return (provider!, mode!, image, options);
+    }
+
+    private static string? Next(string[] args, ref int i) =>
+        i + 1 < args.Length ? args[++i] : null;
 
     private static Dictionary<string, string?> ParseOptions(string[] args)
     {

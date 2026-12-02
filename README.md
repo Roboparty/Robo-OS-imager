@@ -130,7 +130,10 @@ rkdeveloptool rd
 }
 ```
 
-- `forms` 可选，用于 GUI 渲染表单；`kind` 支持 `file` / `text` / `bool` / `choice`。不提供时用默认的单个 image 字段。
+- `forms` 可选，用于 GUI 渲染表单；字段 `kind` 支持 `file` / `text` / `bool` / `choice`。不提供时用默认的单个 image 字段。
+- 插件 `kind`：
+  - `process`（默认）：`exec` 是可执行（可用 `interpreter`），走 JSON 行协议。
+  - `command`：manifest 的 `commands`（`mode → 步骤 → argv`）由主程序逐步执行，占位符 `{字段名}` / `{image}` / `{assets}` / `{pluginDir}`；适合包装现成 CLI 工具。
 - 插件 id 与内置 provider 相同则**替换**内置实现。
 - 协议：一次命令一个进程，stdin 读一行 JSON，stdout 逐行输出 JSON。
   - 请求：`{"cmd":"detect"}` 或 `{"cmd":"flash","mode":...,"image":...,"options":{...}}`
@@ -138,16 +141,29 @@ rkdeveloptool rd
   - 主程序会向 options 注入 `assets`（内置资源目录）和 `pluginDir`。
 - 示例见 `examples/plugins/rockchip/`（默认不加载；设 `ROBOOSIMAGER_PLUGINS` 指向它即可启用）。
 
-### 厂商支持
+### 厂商 / 工具支持
 
-| 厂商 | 状态 | 依赖工具 |
-|---|---|---|
-| Rockchip | 已实现（内置 `rockchip` + 示例进程插件） | `rkdeveloptool` |
-| MediaTek | 示例插件脚手架（`examples/plugins/mtk/`，**未真机验证**） | `mtkclient` |
-| Qualcomm | 示例插件脚手架（`examples/plugins/qcom/`，**未真机验证**） | `qdl`（Linaro） |
-| Allwinner | 待加（建议 `sunxi-fel`） | — |
+| 平台 | 工具 | 协议 | 仓库 | 本项目状态 |
+|---|---|---|---|---|
+| Rockchip | rkdeveloptool | Maskrom/Loader | https://github.com/rockchip-linux/rkdeveloptool | 内置 provider + 示例进程插件（mock 验证） |
+| Qualcomm | qdl | EDL/Firehose | https://github.com/linux-msm/qdl | `examples/plugins/qcom`（进程插件） |
+| Qualcomm | edl | EDL/Sahara | https://github.com/bkerler/edl | `examples/plugins/qcom-edl`（命令插件） |
+| MediaTek | mtkclient | BROM/Preloader | https://github.com/bkerler/mtkclient | `examples/plugins/mtk`（进程插件） |
+| Allwinner | xfel | FEL | https://github.com/xboot/xfel | `examples/plugins/allwinner-xfel`（命令插件） |
+| Allwinner | sunxi-fel | FEL | https://github.com/linux-sunxi/sunxi-tools | 待加（命令插件模板） |
+| NXP i.MX | uuu | SDP/Fastboot | https://github.com/nxp-imx/mfgtools | `examples/plugins/nxp-uuu`（命令插件） |
+| Amlogic | pyamlboot | USB BootROM | https://github.com/superna9999/pyamlboot | 待加 |
+| Raspberry Pi | rpiboot | USB Boot | https://github.com/raspberrypi/usbboot | `examples/plugins/raspberry-rpiboot`（命令插件） |
+| NVIDIA Tegra | tegrarcm | RCM | https://github.com/NVIDIA/tegrarcm | 待加（进程插件，配 l4t_initrd_flash） |
+| Unisoc | spd_dump | FDL | https://github.com/ilyakurdyukov/spreadtrum_flash | 待加 |
+| Samsung | Heimdall | Download | https://github.com/Benjamin-Dobell/Heimdall | `examples/plugins/samsung-heimdall`（命令插件） |
+| 多平台 | snagboot | DFU/SDP/BootROM | https://github.com/bootlin/snagboot | 待加 |
+| 通用 | fastboot | Fastboot | https://github.com/nmeum/android-tools | `examples/plugins/generic-fastboot`（命令插件） |
+| 通用 | dfu-util | USB DFU | https://sourceforge.net/p/dfu-util | `examples/plugins/generic-dfu`（命令插件） |
+| 通用 | bmaptool | 块设备 | https://github.com/yoctoproject/bmaptool | `examples/plugins/generic-bmaptool`（命令插件） |
+| 通用 | flashrom | SPI/LPC | https://github.com/flashrom/flashrom | `examples/plugins/generic-flashrom`（命令插件） |
 
-新增厂商无需改主程序：复制 `examples/plugins/<id>/`，改 `manifest.json`（用 `forms` 描述输入）+ 写一个遵循 JSON 行协议的可执行即可。
+> 标注“命令插件”的为脚手架，命令模板需按对应工具文档核对；除 Rockchip（mock 验证）外均**未真机验证**。新增厂商无需改主程序：复制 `examples/plugins/<id>/` 改 `manifest.json`（`forms` 描述输入；纯 CLI 工具用 `kind:"command"` + `commands` 模板），或写一个遵循 JSON 行协议的可执行（`kind:"process"`）。
 
 ## 已知限制
 

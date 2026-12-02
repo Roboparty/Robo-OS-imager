@@ -1,0 +1,24 @@
+{
+  "id": "allwinner-xfel",
+  "name": "Allwinner (FEL, xfel)",
+  "apiVersion": 1,
+  "kind": "command",
+  "modes": ["write"],
+  "forms": [
+    {
+      "id": "write",
+      "label": "FEL: write to DRAM and exec",
+      "fields": [
+        { "name": "image", "label": "Image / U-Boot", "kind": "file", "required": true },
+        { "name": "address", "label": "Load address", "kind": "text", "default": "0x40000000" },
+        { "name": "xfel", "label": "xfel command (optional)", "kind": "text", "default": "xfel" }
+      ]
+    }
+  ],
+  "commands": {
+    "write": [
+      ["{xfel}", "write", "{address}", "{image}"],
+      ["{xfel}", "exec", "{address}"]
+    ]
+  }
+}

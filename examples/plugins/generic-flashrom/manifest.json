@@ -1,0 +1,21 @@
+{
+  "id": "generic-flashrom",
+  "name": "SPI/LPC flash (flashrom)",
+  "apiVersion": 1,
+  "kind": "command",
+  "modes": ["write"],
+  "forms": [
+    {
+      "id": "write",
+      "label": "flashrom write",
+      "fields": [
+        { "name": "image", "label": "Firmware image", "kind": "file", "required": true },
+        { "name": "programmer", "label": "Programmer (-p)", "kind": "text", "default": "internal" },
+        { "name": "flashrom", "label": "flashrom command (optional)", "kind": "text", "default": "flashrom" }
+      ]
+    }
+  ],
+  "commands": {
+    "write": [["{flashrom}", "-p", "{programmer}", "-w", "{image}"]]
+  }
+}

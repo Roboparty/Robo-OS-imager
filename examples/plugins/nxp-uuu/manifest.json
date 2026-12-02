@@ -1,0 +1,20 @@
+{
+  "id": "nxp-uuu",
+  "name": "NXP i.MX (uuu / mfgtools)",
+  "apiVersion": 1,
+  "kind": "command",
+  "modes": ["write"],
+  "forms": [
+    {
+      "id": "write",
+      "label": "Flash with a uuu script",
+      "fields": [
+        { "name": "script", "label": "uuu script (.lst)", "kind": "file", "required": true },
+        { "name": "uuu", "label": "uuu command (optional)", "kind": "text", "default": "uuu" }
+      ]
+    }
+  ],
+  "commands": {
+    "write": [["{uuu}", "{script}"]]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "generic-fastboot",
+  "name": "Generic Fastboot",
+  "apiVersion": 1,
+  "kind": "command",
+  "modes": ["flash"],
+  "forms": [
+    {
+      "id": "flash",
+      "label": "fastboot flash",
+      "fields": [
+        { "name": "partition", "label": "Partition", "kind": "text", "required": true },
+        { "name": "image", "label": "Image", "kind": "file", "required": true },
+        { "name": "fastboot", "label": "fastboot command (optional)", "kind": "text", "default": "fastboot" }
+      ]
+    }
+  ],
+  "commands": {
+    "flash": [["{fastboot}", "flash", "{partition}", "{image}"]]
+  }
+}
