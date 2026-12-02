@@ -9,7 +9,7 @@ namespace RoboOSImager.Plugins;
 // A token may reference {field}, {image}, {assets} or {pluginDir}.
 public sealed class CommandFlashProvider : IFlashProvider
 {
-    private static readonly Regex Token = new(@"\{([A-Za-z0-9_]+)\}", RegexOptions.Compiled);
+    private static readonly Regex Token = new(@"\{([A-Za-z0-9_.\-]+)\}", RegexOptions.Compiled);
 
     private readonly PluginManifest _manifest;
     private readonly string _pluginDir;

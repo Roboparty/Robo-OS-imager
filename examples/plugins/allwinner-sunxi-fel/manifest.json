@@ -1,0 +1,21 @@
+{
+  "id": "allwinner-sunxi-fel",
+  "name": "Allwinner (sunxi-fel)",
+  "apiVersion": 1,
+  "kind": "command",
+  "modes": ["spiflash"],
+  "forms": [
+    {
+      "id": "spiflash",
+      "label": "SPI flash write (sunxi-fel)",
+      "fields": [
+        { "name": "image", "label": "Image", "kind": "file", "required": true },
+        { "name": "offset", "label": "SPI offset", "kind": "text", "default": "0" },
+        { "name": "sunxi-fel", "label": "sunxi-fel command (optional)", "kind": "text", "default": "sunxi-fel" }
+      ]
+    }
+  ],
+  "commands": {
+    "spiflash": [["{sunxi-fel}", "-p", "spiflash-write", "{offset}", "{image}"]]
+  }
+}

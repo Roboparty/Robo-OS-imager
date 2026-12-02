@@ -150,18 +150,19 @@ rkdeveloptool rd
 | Qualcomm | edl | EDL/Sahara | https://github.com/bkerler/edl | `examples/plugins/qcom-edl`（命令插件） |
 | MediaTek | mtkclient | BROM/Preloader | https://github.com/bkerler/mtkclient | `examples/plugins/mtk`（进程插件） |
 | Allwinner | xfel | FEL | https://github.com/xboot/xfel | `examples/plugins/allwinner-xfel`（命令插件） |
-| Allwinner | sunxi-fel | FEL | https://github.com/linux-sunxi/sunxi-tools | 待加（命令插件模板） |
+| Allwinner | sunxi-fel | FEL | https://github.com/linux-sunxi/sunxi-tools | `examples/plugins/allwinner-sunxi-fel`（命令插件） |
 | NXP i.MX | uuu | SDP/Fastboot | https://github.com/nxp-imx/mfgtools | `examples/plugins/nxp-uuu`（命令插件） |
-| Amlogic | pyamlboot | USB BootROM | https://github.com/superna9999/pyamlboot | 待加 |
+| Amlogic | pyamlboot | USB BootROM | https://github.com/superna9999/pyamlboot | 用 `generic-command` 包装 |
 | Raspberry Pi | rpiboot | USB Boot | https://github.com/raspberrypi/usbboot | `examples/plugins/raspberry-rpiboot`（命令插件） |
-| NVIDIA Tegra | tegrarcm | RCM | https://github.com/NVIDIA/tegrarcm | 待加（进程插件，配 l4t_initrd_flash） |
-| Unisoc | spd_dump | FDL | https://github.com/ilyakurdyukov/spreadtrum_flash | 待加 |
+| NVIDIA Tegra | tegrarcm | RCM | https://github.com/NVIDIA/tegrarcm | 用 `generic-command` 包装（配 l4t_initrd_flash） |
+| Unisoc | spd_dump | FDL | https://github.com/ilyakurdyukov/spreadtrum_flash | 用 `generic-command` 包装 |
 | Samsung | Heimdall | Download | https://github.com/Benjamin-Dobell/Heimdall | `examples/plugins/samsung-heimdall`（命令插件） |
-| 多平台 | snagboot | DFU/SDP/BootROM | https://github.com/bootlin/snagboot | 待加 |
+| 多平台 | snagboot | DFU/SDP/BootROM | https://github.com/bootlin/snagboot | 用 `generic-command` 包装（snagrecover/snagflash） |
 | 通用 | fastboot | Fastboot | https://github.com/nmeum/android-tools | `examples/plugins/generic-fastboot`（命令插件） |
 | 通用 | dfu-util | USB DFU | https://sourceforge.net/p/dfu-util | `examples/plugins/generic-dfu`（命令插件） |
 | 通用 | bmaptool | 块设备 | https://github.com/yoctoproject/bmaptool | `examples/plugins/generic-bmaptool`（命令插件） |
 | 通用 | flashrom | SPI/LPC | https://github.com/flashrom/flashrom | `examples/plugins/generic-flashrom`（命令插件） |
+| 通用 | 任意 CLI | — | — | `examples/plugins/generic-command`（进程插件，free-form args） |
 
 > 标注“命令插件”的为脚手架，命令模板需按对应工具文档核对；除 Rockchip（mock 验证）外均**未真机验证**。新增厂商无需改主程序：复制 `examples/plugins/<id>/` 改 `manifest.json`（`forms` 描述输入；纯 CLI 工具用 `kind:"command"` + `commands` 模板），或写一个遵循 JSON 行协议的可执行（`kind:"process"`）。
 

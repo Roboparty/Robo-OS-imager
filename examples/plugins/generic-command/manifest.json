@@ -1,0 +1,19 @@
+{
+  "id": "generic-command",
+  "name": "Generic external tool (free-form args)",
+  "apiVersion": 1,
+  "exec": "flasher.py",
+  "interpreter": "python3",
+  "modes": ["run"],
+  "forms": [
+    {
+      "id": "run",
+      "label": "Run an external tool",
+      "fields": [
+        { "name": "tool", "label": "Executable", "kind": "text", "required": true, "default": "tool" },
+        { "name": "args", "label": "Arguments (use {image} for the image path)", "kind": "text" },
+        { "name": "image", "label": "Image (optional)", "kind": "file" }
+      ]
+    }
+  ]
+}
