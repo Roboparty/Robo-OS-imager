@@ -65,6 +65,9 @@ def main():
         return 1
 
     if mode == "erase-qspi":
+        if str(options.get("confirm", "")).lower() != "true":
+            emit({"error": "erase-qspi requires confirm=true"})
+            return 1
         steps = [["db", loader], ["cs", "9"], ["ef"], ["rd"]]
     elif mode == "flash":
         image = request.get("image") or ""

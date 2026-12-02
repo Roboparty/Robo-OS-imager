@@ -68,6 +68,20 @@ public static class Cli
                         log($"sha256={result.Sha256}");
                     return 0;
                 }
+                case "providers":
+                {
+                    foreach (var provider in registry.All)
+                    {
+                        Console.WriteLine($"{provider.Id}  ({provider.DisplayName})  modes={string.Join(',', provider.Modes)}");
+                        foreach (var form in provider.Forms)
+                        {
+                            var fields = string.Join(", ", form.Fields.Select(f =>
+                                $"{f.Name}:{f.Kind}{(f.Required ? "*" : "")}"));
+                            Console.WriteLine($"  {form.Id}: {form.Label} [{fields}]");
+                        }
+                    }
+                    return 0;
+                }
                 default:
                     Console.Error.WriteLine($"error: unknown command '{command}'");
                     PrintHelp();
@@ -90,6 +104,7 @@ public static class Cli
               --cli rkflash --image <raw.img> [--storage emmc|sd] [--loader <bin>] [--rkdeveloptool <path>]
               --cli erase-qspi [--loader <bin>] --yes [--rkdeveloptool <path>]
               --cli write --image <img[.xz|.gz|.zip]> --device <path> [--verify]
+              --cli providers
             """);
     }
 

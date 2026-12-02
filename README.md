@@ -68,6 +68,7 @@ dotnet publish -c Release -r win-x64   --self-contained true
 --cli rkflash --image <raw.img> [--storage emmc|sd] [--loader <bin>] [--rkdeveloptool <path>]
 --cli erase-qspi [--loader <bin>] --yes [--rkdeveloptool <path>]
 --cli write --image <img[.xz|.gz|.zip]> --device <path> [--verify]
+--cli providers            # 列出 provider 及其表单
 ```
 
 - `rkflash` 的镜像必须是**原始 `.img`**（不要压缩）；默认用内置 `MiniLoaderAll.bin`。
@@ -115,10 +116,21 @@ rkdeveloptool rd
   "apiVersion": 1,
   "exec": "flasher.py",
   "interpreter": "python3",
-  "modes": ["flash", "erase-qspi"]
+  "modes": ["flash", "erase-qspi"],
+  "forms": [
+    {
+      "id": "flash",
+      "label": "Flash image (eMMC / SD)",
+      "fields": [
+        { "name": "image", "label": "Image (.img)", "kind": "file", "required": true },
+        { "name": "storage", "label": "Storage", "kind": "choice", "default": "emmc", "choices": ["emmc", "sd"] }
+      ]
+    }
+  ]
 }
 ```
 
+- `forms` 可选，用于 GUI 渲染表单；`kind` 支持 `file` / `text` / `bool` / `choice`。不提供时用默认的单个 image 字段。
 - 插件 id 与内置 provider 相同则**替换**内置实现。
 - 协议：一次命令一个进程，stdin 读一行 JSON，stdout 逐行输出 JSON。
   - 请求：`{"cmd":"detect"}` 或 `{"cmd":"flash","mode":...,"image":...,"options":{...}}`

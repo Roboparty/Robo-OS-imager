@@ -4,5 +4,26 @@
   "apiVersion": 1,
   "exec": "flasher.py",
   "interpreter": "python3",
-  "modes": ["flash", "erase-qspi"]
+  "modes": ["flash", "erase-qspi"],
+  "forms": [
+    {
+      "id": "flash",
+      "label": "Flash image (eMMC / SD)",
+      "fields": [
+        { "name": "image", "label": "Image (.img)", "kind": "file", "required": true },
+        { "name": "storage", "label": "Storage", "kind": "choice", "default": "emmc", "choices": ["emmc", "sd"] },
+        { "name": "loader", "label": "Miniloader (optional)", "kind": "text" },
+        { "name": "rkdeveloptool", "label": "rkdeveloptool (optional)", "kind": "text" }
+      ]
+    },
+    {
+      "id": "erase-qspi",
+      "label": "Erase QSPI",
+      "fields": [
+        { "name": "confirm", "label": "I understand this erases QSPI", "kind": "bool", "default": "false" },
+        { "name": "loader", "label": "Miniloader (optional)", "kind": "text" },
+        { "name": "rkdeveloptool", "label": "rkdeveloptool (optional)", "kind": "text" }
+      ]
+    }
+  ]
 }
