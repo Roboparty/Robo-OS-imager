@@ -2,12 +2,14 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
-using RoboOSImager.Services;
+using RoboOSImager.Providers;
 
 namespace RoboOSImager;
 
 public partial class MainWindow : Window
 {
+    private readonly ProviderRegistry _providers = ProviderRegistry.CreateDefault();
+
     public MainWindow()
     {
         InitializeComponent();
@@ -57,19 +59,13 @@ public partial class MainWindow : Window
             return;
         }
 
-        var loader = Paths.FindLoader();
-        if (loader is null)
-        {
-            Log("error: built-in MiniLoaderAll.bin not found");
-            return;
-        }
-
         var storage = this.FindControl<ComboBox>("StorageCombo")!.SelectedIndex == 1 ? "sd" : "emmc";
+        var options = new Dictionary<string, string> { ["storage"] = storage };
         SetBusy(true, "FlashButton");
         try
         {
-            var svc = new RkFlashService();
-            await svc.FlashAsync(loader, image, storage, Log);
+            await _providers.Get("rockchip")
+                .FlashAsync(new FlashRequest("flash", image, options), Log);
             Log("done: miniloader + image written");
         }
         catch (Exception ex)
@@ -90,18 +86,11 @@ public partial class MainWindow : Window
             return;
         }
 
-        var loader = Paths.FindLoader();
-        if (loader is null)
-        {
-            Log("error: built-in MiniLoaderAll.bin not found");
-            return;
-        }
-
         SetBusy(true, "EraseButton");
         try
         {
-            var svc = new RkFlashService();
-            await svc.EraseQspiAsync(loader, Log);
+            await _providers.Get("rockchip")
+                .FlashAsync(new FlashRequest("erase-qspi", string.Empty, new Dictionary<string, string>()), Log);
             Log("done: QSPI flash erased");
         }
         catch (Exception ex)
@@ -125,10 +114,17 @@ public partial class MainWindow : Window
         }
 
         var verify = this.FindControl<CheckBox>("VerifyCheck")!.IsChecked == true;
+        var options = new Dictionary<string, string>
+        {
+            ["device"] = device,
+            ["verify"] = verify ? "true" : "false",
+        };
+
         SetBusy(true, "WriteButton");
         try
         {
-            await DiskImageWriter.WriteAsync(image, device, verify, Log);
+            await _providers.Get("sdcard")
+                .FlashAsync(new FlashRequest("write", image, options), Log);
             Log("done");
         }
         catch (Exception ex)

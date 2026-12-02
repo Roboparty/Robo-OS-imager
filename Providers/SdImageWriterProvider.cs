@@ -1,0 +1,66 @@
+using RoboOSImager.Services;
+
+namespace RoboOSImager.Providers;
+
+public sealed class SdImageWriterProvider : IFlashProvider
+{
+    public string Id => "sdcard";
+    public string DisplayName => "Write SD / USB";
+    public IReadOnlyList<string> Modes { get; } = new[] { "write" };
+
+    public Task<IReadOnlyList<DeviceInfo>> DetectAsync(IReadOnlyDictionary<string, string> options,
+        Action<string> log, CancellationToken ct = default)
+    {
+        var devices = new List<DeviceInfo>();
+        if (!OperatingSystem.IsLinux())
+            return Task.FromResult<IReadOnlyList<DeviceInfo>>(devices);
+
+        const string sysBlock = "/sys/block";
+        if (!Directory.Exists(sysBlock))
+            return Task.FromResult<IReadOnlyList<DeviceInfo>>(devices);
+
+        foreach (var dir in Directory.EnumerateDirectories(sysBlock))
+        {
+            var name = Path.GetFileName(dir);
+            if (name.StartsWith("loop") || name.StartsWith("ram") || name.StartsWith("zram"))
+                continue;
+
+            long bytes = 0;
+            var sizeFile = Path.Combine(dir, "size");
+            if (File.Exists(sizeFile) && long.TryParse(File.ReadAllText(sizeFile).Trim(), out var sectors))
+                bytes = sectors * 512;
+
+            devices.Add(new DeviceInfo($"/dev/{name}", $"{name} ({FormatSize(bytes)})"));
+        }
+
+        return Task.FromResult<IReadOnlyList<DeviceInfo>>(devices);
+    }
+
+    public async Task<FlashResult> FlashAsync(FlashRequest request, Action<string> log,
+        IProgress<FlashProgress>? progress = null, CancellationToken ct = default)
+    {
+        if (request.Mode != "write")
+            throw new ArgumentException($"unsupported mode: {request.Mode}");
+
+        var device = request.Options.Get("device")
+            ?? throw new ArgumentException("missing option: device");
+        var verify = string.Equals(request.Options.Get("verify"), "true", StringComparison.OrdinalIgnoreCase);
+
+        var sha = await DiskImageWriter.WriteAsync(request.ImagePath, device, verify, log, ct)
+            .ConfigureAwait(false);
+        return new FlashResult(true, sha);
+    }
+
+    private static string FormatSize(long bytes)
+    {
+        string[] units = { "B", "KiB", "MiB", "GiB", "TiB" };
+        double value = bytes;
+        var unit = 0;
+        while (value >= 1024 && unit < units.Length - 1)
+        {
+            value /= 1024;
+            unit++;
+        }
+        return $"{value:0.#} {units[unit]}";
+    }
+}

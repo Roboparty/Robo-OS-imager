@@ -1,0 +1,8 @@
+{
+  "id": "rockchip",
+  "name": "Rockchip (maskrom, process plugin)",
+  "apiVersion": 1,
+  "exec": "flasher.py",
+  "interpreter": "python3",
+  "modes": ["flash", "erase-qspi"]
+}

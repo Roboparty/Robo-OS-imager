@@ -24,12 +24,15 @@ Program.cs               GUI / CLI 入口（--cli 走 CLI）
 App.axaml(.cs)           Avalonia 应用
 MainWindow.axaml(.cs)    主窗口
 Cli.cs                   CLI 参数解析
+Providers/               IFlashProvider 抽象 + 内置 provider（rockchip / sdcard）
+Plugins/                 进程插件发现与适配（JSON 行协议）
 Services/
   RkFlashService.cs      调用 rkdeveloptool（ld/db/cs/wl/ef/rd）
   DiskImageWriter.cs      写盘分派（Linux / Windows）
   WindowsRawDisk.cs       Windows 物理盘写入（锁卷/卸载/扇区对齐）
   ImageStreams.cs         .xz/.gz/.zip 解压
   Paths.cs                查找 miniloader / rkdeveloptool
+examples/plugins/rockchip/ 示例外部进程插件（默认不加载）
 Assets/MiniLoaderAll.bin 内置 miniloader
 99-rk-rockusb.rules      Rockusb udev 规则
 app.manifest             Windows UAC（requireAdministrator）
@@ -97,6 +100,31 @@ rkdeveloptool rd
 
 - Linux：`FileStream` 写 `/dev/sdX`，`Flush(true)` 落盘。
 - Windows：打开 `\\.\PhysicalDriveN`，先锁/卸载该盘上的卷，再按扇区对齐写、`FlushFileBuffers`、回读校验。
+
+## 插件
+
+烧录后端通过 `IFlashProvider` 抽象；内置 `rockchip`、`sdcard` 两个 provider，另外支持**外部进程插件**。
+
+- 插件目录：`$ROBOOSIMAGER_PLUGINS`，默认 `<程序目录>/plugins/`。
+- 每个插件一个子目录，含 `manifest.json`：
+
+```json
+{
+  "id": "rockchip",
+  "name": "Rockchip (maskrom, process plugin)",
+  "apiVersion": 1,
+  "exec": "flasher.py",
+  "interpreter": "python3",
+  "modes": ["flash", "erase-qspi"]
+}
+```
+
+- 插件 id 与内置 provider 相同则**替换**内置实现。
+- 协议：一次命令一个进程，stdin 读一行 JSON，stdout 逐行输出 JSON。
+  - 请求：`{"cmd":"detect"}` 或 `{"cmd":"flash","mode":...,"image":...,"options":{...}}`
+  - 响应：`{"log":...}` / `{"devices":[...]}` / `{"progress":{"percent":..,"message":..}}` / `{"done":true}` / `{"error":...}`
+  - 主程序会向 options 注入 `assets`（内置资源目录）和 `pluginDir`。
+- 示例见 `examples/plugins/rockchip/`（默认不加载；设 `ROBOOSIMAGER_PLUGINS` 指向它即可启用）。
 
 ## 已知限制
 

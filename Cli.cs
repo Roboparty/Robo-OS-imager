@@ -1,4 +1,4 @@
-using RoboOSImager.Services;
+using RoboOSImager.Providers;
 
 namespace RoboOSImager;
 
@@ -15,43 +15,56 @@ public static class Cli
             }
 
             var command = args[0];
-            var opts = ParseOptions(args[1..]);
+            var parsed = ParseOptions(args[1..]);
             var log = new Action<string>(Console.WriteLine);
+            var registry = ProviderRegistry.CreateDefault();
 
             switch (command)
             {
                 case "ld":
                 {
-                    var svc = new RkFlashService(Opt(opts, "rkdeveloptool"));
-                    svc.ListDevicesAsync(log).GetAwaiter().GetResult();
+                    var options = Options(("rkdeveloptool", Opt(parsed, "rkdeveloptool")));
+                    var devices = registry.Get("rockchip").DetectAsync(options, log).GetAwaiter().GetResult();
+                    foreach (var d in devices)
+                        Console.WriteLine($"{d.Id}: {d.Name}");
                     return 0;
                 }
                 case "rkflash":
                 {
-                    var image = Require(opts, "image");
-                    var loader = Opt(opts, "loader") ?? Paths.FindLoader()
-                        ?? throw new InvalidOperationException("built-in miniloader not found");
-                    var storage = Opt(opts, "storage");
-                    var svc = new RkFlashService(Opt(opts, "rkdeveloptool"));
-                    svc.FlashAsync(loader, image, storage, log).GetAwaiter().GetResult();
+                    var image = Require(parsed, "image");
+                    var options = Options(
+                        ("loader", Opt(parsed, "loader")),
+                        ("storage", Opt(parsed, "storage")),
+                        ("rkdeveloptool", Opt(parsed, "rkdeveloptool")));
+                    registry.Get("rockchip")
+                        .FlashAsync(new FlashRequest("flash", image, options), log)
+                        .GetAwaiter().GetResult();
                     return 0;
                 }
                 case "erase-qspi":
                 {
-                    if (!opts.ContainsKey("yes"))
+                    if (!parsed.ContainsKey("yes"))
                         throw new InvalidOperationException("erase-qspi wipes SPI NOR flash; pass --yes");
-                    var loader = Opt(opts, "loader") ?? Paths.FindLoader()
-                        ?? throw new InvalidOperationException("built-in miniloader not found");
-                    var svc = new RkFlashService(Opt(opts, "rkdeveloptool"));
-                    svc.EraseQspiAsync(loader, log).GetAwaiter().GetResult();
+                    var options = Options(
+                        ("loader", Opt(parsed, "loader")),
+                        ("rkdeveloptool", Opt(parsed, "rkdeveloptool")));
+                    registry.Get("rockchip")
+                        .FlashAsync(new FlashRequest("erase-qspi", string.Empty, options), log)
+                        .GetAwaiter().GetResult();
                     return 0;
                 }
                 case "write":
                 {
-                    var image = Require(opts, "image");
-                    var device = Require(opts, "device");
-                    DiskImageWriter.WriteAsync(image, device, opts.ContainsKey("verify"), log)
+                    var image = Require(parsed, "image");
+                    var device = Require(parsed, "device");
+                    var options = Options(
+                        ("device", device),
+                        ("verify", parsed.ContainsKey("verify") ? "true" : "false"));
+                    var result = registry.Get("sdcard")
+                        .FlashAsync(new FlashRequest("write", image, options), log)
                         .GetAwaiter().GetResult();
+                    if (result.Sha256 is not null)
+                        log($"sha256={result.Sha256}");
                     return 0;
                 }
                 default:
@@ -77,6 +90,15 @@ public static class Cli
               --cli erase-qspi [--loader <bin>] --yes [--rkdeveloptool <path>]
               --cli write --image <img[.xz|.gz|.zip]> --device <path> [--verify]
             """);
+    }
+
+    private static IReadOnlyDictionary<string, string> Options(params (string Key, string? Value)[] items)
+    {
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (key, value) in items)
+            if (!string.IsNullOrEmpty(value))
+                map[key] = value!;
+        return map;
     }
 
     private static Dictionary<string, string?> ParseOptions(string[] args)
