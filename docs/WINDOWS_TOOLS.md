@@ -1,5 +1,33 @@
 # Windows 工具准备（17 个）
 
+## 快速开始（Windows）
+
+1. 安装 **.NET SDK 10**。
+2. 获取并构建：
+   ```powershell
+   git clone git@github.com:Roboparty/Robo-OS-imager.git
+   cd Robo-OS-imager
+   dotnet publish -c Release -r win-x64 --self-contained true -o out
+   ```
+3. 运行 `out\roboparty-imager.exe`（会请求管理员权限）。
+4. 厂商工具：把 `xxx.exe` 放进 `out\tools\windows\`（或加入 PATH）。Python 工具：
+   ```powershell
+   py -3 -m pip install git+https://github.com/bkerler/edl.git
+   py -3 -m pip install git+https://github.com/bkerler/mtkclient.git
+   py -3 -m pip install pyamlboot
+   py -3 tools\fix_edl_moduletype.py
+   ```
+5. 检查工具：
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File out\tools\windows\check-tools.ps1
+   ```
+6. 命令行：
+   ```powershell
+   out\roboparty-imager.exe --version
+   out\roboparty-imager.exe --cli providers
+   ```
+7. maskrom：装 Rockchip DriverAssistant；写盘目标为 `\\.\PhysicalDriveN`（需管理员）。
+
 主程序是跨平台的；但厂商工具在 Windows 上的可用性不同。这里给出 17 个工具在 Windows 的方案，机器可读清单见 `tools/windows/tools.manifest.json`，检查脚本 `tools/windows/check-tools.ps1`。
 
 ## 分类

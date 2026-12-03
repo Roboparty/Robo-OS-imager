@@ -103,6 +103,8 @@ dotnet publish -c Release -r linux-x64 --self-contained true
 dotnet publish -c Release -r win-x64   --self-contained true
 ```
 
+Windows 上手（构建、放工具、检查）：见 [docs/WINDOWS_TOOLS.md](docs/WINDOWS_TOOLS.md) 的“快速开始”。
+
 ## CLI
 
 ```
