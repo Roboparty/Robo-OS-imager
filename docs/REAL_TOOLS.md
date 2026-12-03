@@ -45,6 +45,7 @@ tools/build-tools.sh --only qdl,xfel
 - 源码构建（rkdeveloptool/xfel/qdl/spd_dump/tegrarcm）与 pip 工具（mtkclient/edl/pyamlboot/snagboot）产物在 `tools/linux/`（已 gitignore）；apt 工具（uuu/rpiboot/heimdall/bmaptool/flashrom/fastboot/dfu-util/sunxi-fel）走系统 PATH。
 - 程序会依次在 `<程序目录>/tools/<os>`、`tools/windows`、`tools`、当前目录同理、以及 PATH 查找；从仓库根运行即可直接用 `tools/linux`。
 - 安装 edl 后脚本会自动运行 `tools/fix_edl_moduletype.py` 修复上游导入问题。
+- CI：GitHub Actions 手动运行 **Vendor Tools** 工作流（`.github/workflows/tools.yml`），可传 `only` 子集；默认构建源码工具并上传 `vendor-tools-linux-x64` 产物。
 
 ## 仍需按机型准备的文件
 
