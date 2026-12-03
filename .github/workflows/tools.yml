@@ -1,0 +1,36 @@
+name: Vendor Tools
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated tool ids (empty = source tools)"
+        required: false
+        default: "rkdeveloptool,xfel,qdl,spd_dump,tegrarcm"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git pkg-config autoconf automake libtool \
+            libusb-1.0-0-dev libudev-dev libxml2-dev libzip-dev meson ninja-build \
+            libssl-dev libpopt-dev libcrypto++-dev
+
+      - name: Build selected tools
+        run: tools/build-tools.sh --only "${{ github.event.inputs.only }}"
+
+      - name: Check
+        run: tools/build-tools.sh --only "${{ github.event.inputs.only }}" --check
+
+      - name: Upload tools
+        uses: actions/upload-artifact@v4
+        with:
+          name: vendor-tools-linux-x64
+          path: tools/linux/
+          if-no-files-found: error
