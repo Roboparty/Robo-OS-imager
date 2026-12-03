@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "note": "Windows-side plan for the 17 catalog tools. native = Windows .exe; python = pip + libusb driver; wsl = run under WSL; none = not practical on Windows.",
+  "tools": [
+    { "id": "rkdeveloptool", "plugin": "rockchip", "exe": "rkdeveloptool.exe", "windows": "wsl-or-community", "source": "https://github.com/rockchip-linux/rkdeveloptool" },
+    { "id": "qdl", "plugin": "qcom", "exe": "qdl.exe", "windows": "wsl", "source": "https://github.com/linux-msm/qdl" },
+    { "id": "edl", "plugin": "qcom-edl", "exe": "edl", "windows": "python", "source": "https://github.com/bkerler/edl", "notes": "pip; run tools/fix_edl_moduletype.py after install" },
+    { "id": "mtkclient", "plugin": "mtk", "exe": "mtk", "windows": "python", "source": "https://github.com/bkerler/mtkclient", "notes": "pip; needs libusb/USB driver" },
+    { "id": "xfel", "plugin": "allwinner-xfel", "exe": "xfel.exe", "windows": "wsl", "source": "https://github.com/xboot/xfel" },
+    { "id": "sunxi-fel", "plugin": "allwinner-sunxi-fel", "exe": "sunxi-fel.exe", "windows": "wsl", "source": "https://github.com/linux-sunxi/sunxi-tools" },
+    { "id": "uuu", "plugin": "nxp-uuu", "exe": "uuu.exe", "windows": "native", "source": "https://github.com/nxp-imx/mfgtools" },
+    { "id": "pyamlboot", "plugin": "generic-command", "exe": "boot-g12.py", "windows": "python", "source": "https://github.com/superna9999/pyamlboot", "notes": "pip; needs libusb/USB driver" },
+    { "id": "rpiboot", "plugin": "raspberry-rpiboot", "exe": "rpiboot.exe", "windows": "native", "source": "https://github.com/raspberrypi/usbboot" },
+    { "id": "tegrarcm", "plugin": "generic-command", "exe": "tegrarcm.exe", "windows": "wsl", "source": "https://github.com/NVIDIA/tegrarcm" },
+    { "id": "spd_dump", "plugin": "generic-command", "exe": "spd_dump.exe", "windows": "wsl", "source": "https://github.com/ilyakurdyukov/spreadtrum_flash" },
+    { "id": "heimdall", "plugin": "samsung-heimdall", "exe": "heimdall.exe", "windows": "native-community", "source": "https://github.com/Benjamin-Dobell/Heimdall" },
+    { "id": "snagboot", "plugin": "generic-command", "exe": "snagrecover snagflash", "windows": "wsl", "source": "https://github.com/bootlin/snagboot" },
+    { "id": "fastboot", "plugin": "generic-fastboot", "exe": "fastboot.exe", "windows": "native", "source": "https://github.com/nmeum/android-tools" },
+    { "id": "dfu-util", "plugin": "generic-dfu", "exe": "dfu-util.exe", "windows": "native", "source": "https://sourceforge.net/p/dfu-util" },
+    { "id": "bmaptool", "plugin": "generic-bmaptool", "exe": "bmaptool.exe", "windows": "none", "source": "https://github.com/yoctoproject/bmaptool", "notes": "Linux block-device tool" },
+    { "id": "flashrom", "plugin": "generic-flashrom", "exe": "flashrom.exe", "windows": "native-partial", "source": "https://github.com/flashrom/flashrom", "notes": "Windows builds support only some programmers" }
+  ]
+}

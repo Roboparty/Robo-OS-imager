@@ -7,7 +7,7 @@ RoboParty 的跨平台烧录工具，C# / .NET 10 + Avalonia。后端通过 `IFl
 - 跨平台：Linux + Windows（Windows 物理盘写入、UAC 提权）。
 - 不含树莓派 OS 列表、在线下载、Pi Connect、定制等上游功能。
 
-> 文档：[插件开发指南](docs/PLUGINS.md) · [架构说明](docs/ARCHITECTURE.md) · [版本与发布](docs/RELEASING.md) · [真实工具验证](docs/REAL_TOOLS.md)
+> 文档：[插件开发指南](docs/PLUGINS.md) · [架构说明](docs/ARCHITECTURE.md) · [版本与发布](docs/RELEASING.md) · [真实工具验证](docs/REAL_TOOLS.md) · [Windows 工具](docs/WINDOWS_TOOLS.md)
 
 ## 特性
 
@@ -80,7 +80,7 @@ docs/                     插件指南、架构、发布说明
 - **.NET SDK 10**。
 - **Rockchip**：`rkdeveloptool`（GPL-2.0，独立进程调用）。可放 `PATH`，或用 `RKDEVELOPTOOL` / `--rkdeveloptool` 指定；Windows 用 `rkdeveloptool.exe`（放程序同目录或 `tools/`）。
 - **Linux**：写 `/dev/sdX` 需 root；把 `99-rk-rockusb.rules` 放到 `/etc/udev/rules.d/` 可放宽 maskrom 设备权限。
-- **Windows**：写 `\\.\PhysicalDriveN` 需管理员（manifest 已要求 UAC）；maskrom 需先装 Rockchip USB 驱动（`tools/Rockchip_DriverAssitant_*.zip`）。
+- **Windows**：写 `\\.\PhysicalDriveN` 需管理员（manifest 已要求 UAC）；maskrom 需先装 Rockchip USB 驱动（`tools/Rockchip_DriverAssitant_*.zip`）。厂商工具放 `tools\windows\` 即可被找到；清单/检查见 [docs/WINDOWS_TOOLS.md](docs/WINDOWS_TOOLS.md)。
 
 ## 构建 / 运行 / 发布
 

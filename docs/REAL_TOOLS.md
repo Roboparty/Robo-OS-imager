@@ -18,7 +18,7 @@
 | xfel | 1.4.0 | `write <addr> <file>` / `exec <addr>` | 源码（xboot/xfel） |
 | qdl | 源码构建（linux-msm） | `<prog.mbn> <program-xml> <patch-xml>` | 源码（meson/ninja，依赖 libusb/libxml2/libzip） |
 | mtkclient (`mtk`) | 1.x（git） | `w <partition> <file>` | pip（git+https://github.com/bkerler/mtkclient.git） |
-| edl | git | `--loader=<file> w <partition> <file>` | pip（bkerler/edl；部分版本需修正 `ModuleType` 导入顺序） |
+| edl | git | `--loader=<file> w <partition> <file>` | pip（bkerler/edl；用仓库自带 `tools/fix_edl_moduletype.py` 或 `patches/edl-moduletype-import.patch` 修 `ModuleType` 导入顺序） |
 | pyamlboot | 1.0.0 | `boot-g12.py <binary>` 等 | pip（pyamlboot） |
 | snagboot | 3.1.0 | `snagrecover ...` + `snagflash ...` | pip（snagboot） |
 | spd_dump | 源码构建 | 运行后等待设备（`libusb`） | 源码（ilyakurdyukov/spreadtrum_flash） |

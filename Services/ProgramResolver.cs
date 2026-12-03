@@ -1,7 +1,7 @@
 namespace RoboOSImager.Services;
 
-// Resolves bare program names through PATH. On Windows, appends known
-// extensions and falls back from python3 to python/py.
+// Resolves bare program names through bundled tools/ and PATH. On Windows,
+// appends known extensions and falls back from python3 to python/py.
 public static class ProgramResolver
 {
     public static string Resolve(string name)
@@ -11,12 +11,11 @@ public static class ProgramResolver
         if (name.Contains('/') || name.Contains('\\'))
             return name;
 
-        var path = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
         var extensions = OperatingSystem.IsWindows()
             ? new[] { ".exe", ".cmd", ".bat", string.Empty }
             : new[] { string.Empty };
 
-        foreach (var dir in path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        foreach (var dir in SearchDirectories())
         {
             foreach (var ext in extensions)
             {
@@ -54,4 +53,21 @@ public static class ProgramResolver
         candidate.Contains('/') || candidate.Contains('\\')
             ? File.Exists(candidate)
             : false;
+
+    private static IEnumerable<string> SearchDirectories()
+    {
+        var osName = OperatingSystem.IsWindows() ? "windows"
+            : OperatingSystem.IsMacOS() ? "macos"
+            : OperatingSystem.IsLinux() ? "linux" : "other";
+
+        var baseDir = AppContext.BaseDirectory;
+        yield return Path.Combine(baseDir, "tools", osName);
+        yield return Path.Combine(baseDir, "tools", "windows");
+        yield return Path.Combine(baseDir, "tools");
+        yield return baseDir;
+
+        foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
+                     .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+            yield return dir;
+    }
 }

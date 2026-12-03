@@ -1,0 +1,16 @@
+bkerler/edl: import ModuleType before use in seriallib.py
+
+Some edl versions annotate `termios: ModuleType | None` before importing
+`ModuleType`, so the edl entrypoint raises NameError. Apply this (or use
+tools/fix_edl_moduletype.py, which is version-tolerant).
+
+--- a/edlclient/Library/Connection/seriallib.py
++++ b/edlclient/Library/Connection/seriallib.py
+@@ -6,6 +6,7 @@
+ # !!!!! If you use this code in commercial products, your product is automatically
+ # GPLv3 and has to be open sourced under GPLv3 as well. !!!!!
+ import sys
++from types import ModuleType
+ 
+ termios: ModuleType | None = None
+ if not sys.platform.startswith('win32'):
