@@ -32,6 +32,20 @@
 - CI 在 `windows-latest` 上 build + test 通过。
 - 厂商工具需各自提供 Windows 版（`.exe`）与驱动；Linux-first 工具见 README 平台说明。
 
+## 复现构建（Linux）
+
+版本/提交固定在 `tools/tools.lock.json`，用脚本一次构建：
+
+```bash
+tools/build-tools.sh --check        # 看哪些可用
+tools/build-tools.sh                # 全部
+tools/build-tools.sh --only qdl,xfel
+```
+
+- 源码构建（rkdeveloptool/xfel/qdl/spd_dump/tegrarcm）与 pip 工具（mtkclient/edl/pyamlboot/snagboot）产物在 `tools/linux/`（已 gitignore）；apt 工具（uuu/rpiboot/heimdall/bmaptool/flashrom/fastboot/dfu-util/sunxi-fel）走系统 PATH。
+- 程序会依次在 `<程序目录>/tools/<os>`、`tools/windows`、`tools`、当前目录同理、以及 PATH 查找；从仓库根运行即可直接用 `tools/linux`。
+- 安装 edl 后脚本会自动运行 `tools/fix_edl_moduletype.py` 修复上游导入问题。
+
 ## 仍需按机型准备的文件
 
 - loader / programmer / BCT / rawprogram / scatter 等机型相关文件。

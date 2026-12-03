@@ -156,6 +156,8 @@ rkdeveloptool rd            # 复位
 
 详见 [docs/RELEASING.md](docs/RELEASING.md)。
 
+厂商工具可一键构建/核对：`tools/build-tools.sh --check` / `tools/build-tools.sh`（版本锁定在 `tools/tools.lock.json`，见 [docs/REAL_TOOLS.md](docs/REAL_TOOLS.md)）。
+
 ## 测试
 
 ```bash

@@ -61,10 +61,14 @@ public static class ProgramResolver
             : OperatingSystem.IsLinux() ? "linux" : "other";
 
         var baseDir = AppContext.BaseDirectory;
-        yield return Path.Combine(baseDir, "tools", osName);
-        yield return Path.Combine(baseDir, "tools", "windows");
-        yield return Path.Combine(baseDir, "tools");
-        yield return baseDir;
+        var cwd = Directory.GetCurrentDirectory();
+        foreach (var root in new[] { baseDir, cwd })
+        {
+            yield return Path.Combine(root, "tools", osName);
+            yield return Path.Combine(root, "tools", "windows");
+            yield return Path.Combine(root, "tools");
+            yield return root;
+        }
 
         foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
                      .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))

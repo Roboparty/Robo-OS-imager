@@ -12,7 +12,7 @@ public sealed class RkFlashService
 
     public RkFlashService(string? tool = null)
     {
-        Tool = tool ?? Paths.FindRkTool();
+        Tool = ProgramResolver.Resolve(tool ?? Paths.FindRkTool());
     }
 
     public async Task<IReadOnlyList<string>> ListDevicesAsync(Action<string> log, CancellationToken ct = default)
