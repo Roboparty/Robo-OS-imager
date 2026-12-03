@@ -50,6 +50,17 @@ RoboParty 的跨平台烧录工具，C# / .NET 10 + Avalonia。后端通过 `IFl
 - 插件可声明 `platforms`（`linux`/`windows`/`macos`），不匹配自动跳过；`--cli providers` 显示如 `[linux]`。
 - Linux-first 工具（bmaptool、flashrom、xfel、sunxi-fel、qdl 等）在 Windows 需自备工具或 WSL；Python 插件在 Windows 需 Python（解释器自动 `python3→python` 回退）。
 
+## x86 怎么烧录
+
+x86 没有 maskrom/BROM，不需要厂商烧录协议。按用途分：
+
+1. **U 盘 / 硬盘（启动盘或系统盘）**：用内置 `Write SD / USB`（`sdcard`），把 `.img/.img.xz/.img.gz/.zip` 或 **hybrid `.iso`** 原始写入目标盘。Linux 选 `/dev/sdX`，Windows 选 `\\.\PhysicalDriveN`。
+2. **装到本机磁盘**：同上，选目标磁盘；务必确认设备号，别写到系统盘。
+3. **BIOS/SPI 固件**：用 `generic-flashrom`（Linux，`flashrom -p internal -w <fw>`）。
+4. **虚拟机 / 仿真**：同一镜像直接给 QEMU，或用 `qemu-img` 转换。
+
+> 非 hybrid 的 ISO 直接写 U 盘可能无法 UEFI 启动，需 isohybrid/Rufus 等先处理。x86 镜像也走内置写盘，不需要额外插件。
+
 ## 目录结构
 
 ```

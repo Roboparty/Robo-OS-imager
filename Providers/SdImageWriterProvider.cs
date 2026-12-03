@@ -12,7 +12,7 @@ public sealed class SdImageWriterProvider : IFlashProvider
     {
         new ModeSpec("write", "Write image", new FieldSpec[]
         {
-            new("image", "Image (.img / .img.xz / .img.gz / .zip)", FieldKind.File, Required: true),
+            new("image", "Image (.img / .img.xz / .img.gz / .zip / hybrid .iso)", FieldKind.File, Required: true),
             new("device",
                 OperatingSystem.IsWindows() ? @"Physical drive (\\.\PhysicalDriveN)" : "Device (/dev/sdX)",
                 FieldKind.Text, Required: true),
