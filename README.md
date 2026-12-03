@@ -42,7 +42,7 @@ RoboParty 的跨平台烧录工具，C# / .NET 10 + Avalonia。后端通过 `IFl
 | 通用 | flashrom | SPI/LPC | https://github.com/flashrom/flashrom | `generic-flashrom`（命令插件） |
 | 通用 | 任意 CLI | — | — | `generic-command`（进程插件，free-form args） |
 
-已用**真实 CLI** 核对命令模板：rkdeveloptool（源码构建）、fastboot、dfu-util、sunxi-fel、bmaptool、flashrom、heimdall、uuu、rpiboot、xfel、qdl（见 [docs/REAL_TOOLS.md](docs/REAL_TOOLS.md)）。无设备时这些工具会报“未找到设备”；**真机刷写仍需硬件验收**。
+已用**真实 CLI** 核对命令模板：rkdeveloptool（源码构建）、fastboot、dfu-util、sunxi-fel、bmaptool、flashrom、heimdall、uuu、rpiboot、xfel、qdl、mtkclient、edl、pyamlboot、snagboot、spd_dump、tegrarcm（见 [docs/REAL_TOOLS.md](docs/REAL_TOOLS.md)）。已用自包含 `win-x64` 验证 Windows 编译。无设备时这些工具会报“未找到设备”；**真机刷写仍需硬件验收**。
 
 ### 平台
 

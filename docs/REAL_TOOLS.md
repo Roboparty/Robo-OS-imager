@@ -17,14 +17,25 @@
 | rpiboot | 2022-03 | `-d <directory>` | apt |
 | xfel | 1.4.0 | `write <addr> <file>` / `exec <addr>` | 源码（xboot/xfel） |
 | qdl | 源码构建（linux-msm） | `<prog.mbn> <program-xml> <patch-xml>` | 源码（meson/ninja，依赖 libusb/libxml2/libzip） |
+| mtkclient (`mtk`) | 1.x（git） | `w <partition> <file>` | pip（git+https://github.com/bkerler/mtkclient.git） |
+| edl | git | `--loader=<file> w <partition> <file>` | pip（bkerler/edl；部分版本需修正 `ModuleType` 导入顺序） |
+| pyamlboot | 1.0.0 | `boot-g12.py <binary>` 等 | pip（pyamlboot） |
+| snagboot | 3.1.0 | `snagrecover ...` + `snagflash ...` | pip（snagboot） |
+| spd_dump | 源码构建 | 运行后等待设备（`libusb`） | 源码（ilyakurdyukov/spreadtrum_flash） |
+| tegrarcm | 源码构建 | `--bct=<bct> --bootloader=<bl> --loadaddr=<addr>` | 源码（需 libcrypto++/libcryptopp） |
 
 验证方法：安装/编译真实工具后，对照其 `--help`/usage 与 `examples/plugins/` 中的命令模板；再用 `--cli run` 调用（无设备时工具报“未找到设备”，说明参数被正确接受）。
 
-## 未安装 / 需另行准备
+## Windows 编译
 
-- `mtkclient`（Python）、`edl`（Python）、`pyamlboot`、`snagboot`：pip/git 获取。
-- `spd_dump`、`tegrarcm`：源码构建。
-- 各工具所需的 loader / programmer / rawprogram / scatter 等文件需按机型准备。
+- 本工程已用 `dotnet publish -c Release -r win-x64 --self-contained true` 验证：产出约 106 MB 目录（含 `roboparty-imager.exe` 与 Avalonia 原生库）。
+- CI 在 `windows-latest` 上 build + test 通过。
+- 厂商工具需各自提供 Windows 版（`.exe`）与驱动；Linux-first 工具见 README 平台说明。
+
+## 仍需按机型准备的文件
+
+- loader / programmer / BCT / rawprogram / scatter 等机型相关文件。
+- Windows 版工具与驱动（如 Rockchip USB 驱动）。
 
 ## 真实效果说明
 
