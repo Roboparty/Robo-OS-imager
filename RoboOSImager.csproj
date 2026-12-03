@@ -24,6 +24,7 @@
     <None Include="Assets/MiniLoaderAll.bin" CopyToOutputDirectory="PreserveNewest" />
     <None Include="99-rk-rockusb.rules" CopyToOutputDirectory="PreserveNewest" />
     <None Include="tools/windows/tools.manifest.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="tools/windows/Rockchip_DriverAssitant_*.zip" CopyToOutputDirectory="PreserveNewest" />
     <None Include="tools/windows/check-tools.ps1" CopyToOutputDirectory="PreserveNewest" />
     <None Include="tools/fix_edl_moduletype.py" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

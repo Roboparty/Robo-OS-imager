@@ -91,7 +91,7 @@ docs/                     插件指南、架构、发布说明
 - **.NET SDK 10**。
 - **Rockchip**：`rkdeveloptool`（GPL-2.0，独立进程调用）。可放 `PATH`，或用 `RKDEVELOPTOOL` / `--rkdeveloptool` 指定；Windows 用 `rkdeveloptool.exe`（放程序同目录或 `tools/`）。
 - **Linux**：写 `/dev/sdX` 需 root；把 `99-rk-rockusb.rules` 放到 `/etc/udev/rules.d/` 可放宽 maskrom 设备权限。
-- **Windows**：写 `\\.\PhysicalDriveN` 需管理员（manifest 已要求 UAC）；maskrom 需先装 Rockchip USB 驱动（`tools/Rockchip_DriverAssitant_*.zip`）。厂商工具放 `tools\windows\` 即可被找到；清单/检查见 [docs/WINDOWS_TOOLS.md](docs/WINDOWS_TOOLS.md)。
+- **Windows**：写 `\\.\PhysicalDriveN` 需管理员（manifest 已要求 UAC）；maskrom 需先装 Rockchip USB 驱动（`tools/windows/Rockchip_DriverAssitant_*.zip`）。厂商工具放 `tools\windows\` 即可被找到；清单/检查见 [docs/WINDOWS_TOOLS.md](docs/WINDOWS_TOOLS.md)。
 
 ## 构建 / 运行 / 发布
 
