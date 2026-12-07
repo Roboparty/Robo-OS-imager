@@ -13,3 +13,9 @@ tools/windows/**/*.exe
 tools/windows/**/*.dll
 dist/
 publish/
+
+tools/windows/**/*.obj
+tools/windows/**/*.lib
+tools/windows/**/*.pdb
+tools/windows/**/*.exp
+tools/windows/**/*.ilk
