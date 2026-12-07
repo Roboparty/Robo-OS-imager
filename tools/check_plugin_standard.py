@@ -26,7 +26,11 @@ def load_tools():
     try:
         with open(TOOLS_MANIFEST, encoding="utf-8-sig") as f:
             j = json.load(f)
-        return {t["plugin"]: t.get("windows", "?") for t in j.get("tools", [])}
+        m = {}
+        for t in j.get("tools", []):
+            m[t.get("plugin")] = t.get("windows", "?")
+            m[t.get("id")] = t.get("windows", "?")
+        return m
     except Exception:
         return {}
 

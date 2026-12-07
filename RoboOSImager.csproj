@@ -43,6 +43,8 @@
     <None Include="tools/windows/tegrarcm/**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="tools/windows/uuu/**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="tools/windows/pyamlboot/**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="tools/windows/fastboot/**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="tools/windows/dfu-util/**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="tools/fix_edl_moduletype.py" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

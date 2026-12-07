@@ -107,14 +107,16 @@
       "plugin": "generic-fastboot",
       "exe": "fastboot.exe",
       "windows": "native",
-      "source": "https://github.com/nmeum/android-tools"
+      "source": "https://github.com/nmeum/android-tools",
+      "notes": "bundled Android platform-tools fastboot.exe 37.0.3 (+ AdbWinApi/AdbWinUsbApi) in tools/windows/fastboot/"
     },
     {
       "id": "dfu-util",
       "plugin": "generic-dfu",
       "exe": "dfu-util.exe",
       "windows": "native",
-      "source": "https://sourceforge.net/p/dfu-util"
+      "source": "https://sourceforge.net/p/dfu-util",
+      "notes": "bundled dfu-util 0.11 (static) in tools/windows/dfu-util/"
     },
     {
       "id": "bmaptool",
@@ -139,6 +141,30 @@
       "windows": "native",
       "source": "https://github.com/grinn-global/mtk-flash",
       "notes": "bundled Windows build with patches/mtk-flash-windows.patch (BROM via usbser + Fastboot via WinUSB)"
+    },
+    {
+      "id": "dd",
+      "plugin": "sdcard",
+      "exe": "dd",
+      "windows": "native-inapp",
+      "source": "https://www.gnu.org/software/coreutils/",
+      "notes": "Linux uses dd; Windows uses the imager's built-in raw-disk writer (WindowsRawDisk)"
+    },
+    {
+      "id": "usb_dl",
+      "plugin": "sophgo",
+      "exe": "usb_dl.exe",
+      "windows": "native-vendor",
+      "source": "https://doc.sophgo.com",
+      "notes": "vendor CviBurn usb_dl.exe (from the SDK; not bundled)"
+    },
+    {
+      "id": "aicupg",
+      "plugin": "artinchip",
+      "exe": "aicupg",
+      "windows": "native-vendor",
+      "source": "https://gitee.com/artinchip/tools",
+      "notes": "Luban-Lite SDK / AiBurn (vendor tool)"
     }
   ]
 }
