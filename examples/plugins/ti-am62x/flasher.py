@@ -46,8 +46,13 @@ def plugin_boot_dir() -> Path:
 
 
 def find_binary(name: str) -> str:
-    p = plugin_boot_dir() / name
-    return str(p) if p.is_file() else ""
+    boot = plugin_boot_dir()
+    for cand in (boot / name, boot / "am62x" / name):
+        if cand.is_file():
+            return str(cand)
+    for cand in sorted(boot.glob("*/" + name)):
+        return str(cand)
+    return ""
 
 
 def extract_from_image(image_path: Path, names, temp_dir: Path):

@@ -1,4 +1,4 @@
-# TI AM62x boot binaries (bundled)
+# TI AM62x boot binaries (bundled, `am62x/`)
 
 K3 boot chain for AM62x (BeaglePlay / SK-AM62), downloaded over USB DFU in this
 order by `flasher.py`:
@@ -9,19 +9,14 @@ order by `flasher.py`:
 | `tispl.bin`   | A53 SPL + ATF (ARM Trusted Firmware) |
 | `u-boot.img`  | U-Boot proper |
 
-## Where they come from
+## Source
 
-These are board-specific and signed; source them from one of:
+`beagleboard/u-boot-beagleplay` release `v2026.10-Beagle-lts-…` (prebuilt
+`tiboot3.bin` / `tispl.bin` / `u-boot.img`), a fork of the TI U-Boot for
+BeaglePlay. Also buildable from the board's Armbian/Yocto image.
 
-1. **The board's Armbian image** — `flasher.py` auto-extracts them (7z), so
-   they normally don't need to be bundled here.
-2. **TI Processor SDK / Yocto** (`tisdk-*-am62xx` or the Yocto `boot` output).
-3. **U-Boot + ATF + ti-linux-firmware build** (`make am62x_evm_a53_defconfig`,
-   plus `ti-linux-firmware` for the TI-SCI `tiboot3.bin`).
-
-Drop the three files in this directory to make the plugin self-contained (the
-"binary part" of the mandatory tool + binary pair). Without them the plugin
-still works by extracting from the image at flash time.
+`flasher.py` also auto-extracts them from an Armbian image (7z) if the bundled
+ones are absent.
 
 ## Verification
 
