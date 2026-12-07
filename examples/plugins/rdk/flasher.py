@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""D-Robotics RDK X3/X5 (地瓜 / hobot) process plugin.
+
+Flashes via the board's U-Boot fastboot. Put the board in fastboot:
+power on, hit a key to stop autoboot, then `fastboot 0` in U-Boot.
+
+Images are flashed by their file stem -> partition name, e.g.
+`miniboot.img` -> `fastboot flash miniboot miniboot.img`.
+
+SCAFFOLD: verify partition names against the XBurn `product_*.zip` config.
+The vendor GUI tools (XBurn / hbupdate) use the same fastboot underneath.
+"""
+
+import glob
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+
+def emit(obj):
+    sys.stdout.write(json.dumps(obj) + "\n")
+    sys.stdout.flush()
+
+
+def run(argv):
+    emit({"log": "+ " + " ".join(argv)})
+    try:
+        proc = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    except FileNotFoundError:
+        emit({"error": "command not found: " + argv[0]})
+        return 127
+    for line in (proc.stdout or "").splitlines():
+        emit({"log": line})
+    return proc.returncode
+
+
+def main():
+    raw = sys.stdin.readline()
+    if not raw:
+        return 2
+    request = json.loads(raw)
+    options = request.get("options") or {}
+    command = request.get("cmd")
+    fastboot = options.get("fastboot") or "fastboot"
+
+    if command == "detect":
+        code = run([fastboot, "devices"])
+        emit({"devices": []})
+        emit({"done": True})
+        return 0 if code == 0 else 1
+
+    if command != "flash":
+        emit({"error": "unknown cmd: " + str(command)})
+        return 2
+
+    pkg = (options.get("package") or "").strip()
+    base = pkg if pkg and os.path.isdir(pkg) else str(Path(__file__).resolve().parent / "boot")
+    if not os.path.isdir(base):
+        emit({"error": "package not found: " + base})
+        return 1
+
+    files = sorted(glob.glob(os.path.join(base, "*.img")) +
+                   glob.glob(os.path.join(base, "*.bin")))
+    if not files:
+        emit({"error": "no *.img/*.bin found in " + base})
+        return 1
+
+    # miniboot first (bootloader), then the rest
+    files.sort(key=lambda p: (0 if "mini" in os.path.basename(p).lower() else 1, p))
+
+    for f in files:
+        stem = os.path.splitext(os.path.basename(f))[0]
+        code = run([fastboot, "flash", stem, f])
+        if code != 0:
+            emit({"error": "fastboot flash failed: " + stem})
+            return 1
+
+    emit({"done": True})
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

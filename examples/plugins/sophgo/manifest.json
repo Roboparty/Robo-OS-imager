@@ -1,0 +1,66 @@
+{
+  "id": "sophgo",
+  "name": "Sophgo / CVITEK (算能 CV180x/CV181x/SG200x)",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "kind": "command",
+  "class": "board",
+  "modes": [
+    "flash"
+  ],
+  "forms": [
+    {
+      "id": "flash",
+      "label": "USB download via usb_dl (CviBurn CLI)",
+      "fields": [
+        {
+          "name": "image_dir",
+          "label": "Firmware dir (upgrade.zip extracted: fip.bin/boot/rootfs)",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "chip",
+          "label": "Chip",
+          "kind": "choice",
+          "default": "cv181x",
+          "choices": [
+            "cv180x",
+            "cv181x",
+            "cv182x",
+            "cv183x"
+          ]
+        },
+        {
+          "name": "usb_dl",
+          "label": "usb_dl command (optional)",
+          "kind": "text",
+          "default": "usb_dl.exe"
+        }
+      ]
+    }
+  ],
+  "commands": {
+    "flash": [
+      [
+        "{usb_dl}",
+        "-s",
+        "linux",
+        "-c",
+        "{chip}",
+        "-i",
+        "{image_dir}"
+      ]
+    ]
+  },
+  "platforms": [
+    "linux",
+    "windows"
+  ],
+  "tool": {
+    "name": "usb_dl",
+    "version": "1.0.0",
+    "url": "https://doc.sophgo.com/cvitek-develop-docs"
+  },
+  "icon": "icon.png"
+}

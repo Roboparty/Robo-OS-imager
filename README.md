@@ -35,6 +35,10 @@ Robo-OS 的跨平台烧录工具，C# / .NET 10 + Avalonia。后端通过 `IFlas
 | Raspberry Pi | rpiboot | USB Boot | https://github.com/raspberrypi/usbboot | `raspberry-rpiboot`（命令插件） |
 | NVIDIA Jetson | tegrarcm | RCM | https://github.com/NVIDIA/tegrarcm | `nvidia-tegra`（命令插件，配 l4t_initrd_flash） |
 | TI AM62x | dfu-util | USB DFU (tiboot3→tispl→u-boot) | https://sourceforge.net/p/dfu-util | `ti-am62x`（进程插件，脚手架） |
+| CIX CD8180 | dd | 存储写盘（BIOS/OS） | — | `cix`（命令插件，脚手架） |
+| D-Robotics RDK X3/X5 | fastboot | Fastboot (hobot-miniboot) | https://github.com/nmeum/android-tools | `rdk`（进程插件，脚手架） |
+| OPI RV2 (SpacemiT K1) | fastboot | Fastboot | https://github.com/nmeum/android-tools | `opirv2`（进程插件，脚手架） |
+| 算能 Sophgo / CVITEK | usb_dl | USB download | https://doc.sophgo.com | `sophgo`（命令插件，脚手架） |
 | Unisoc | spd_dump | FDL | https://github.com/ilyakurdyukov/spreadtrum_flash | 用 `generic-command` 包装 |
 | Samsung | Heimdall | Download | https://github.com/Benjamin-Dobell/Heimdall | `samsung-heimdall`（命令插件） |
 | 多平台 | snagboot | DFU/SDP/BootROM | https://github.com/bootlin/snagboot | 用 `generic-command` 包装 |
@@ -47,8 +51,8 @@ Robo-OS 的跨平台烧录工具，C# / .NET 10 + Avalonia。后端通过 `IFlas
 ### 支持路线图
 
 - **当前重点（先真机验收）**：MTK · 高通 Qualcomm · Rockchip · 全志 Allwinner · 树莓派 Raspberry Pi · NVIDIA Jetson · TI AM62x —— 平台软件已就绪，待真机刷写验证。
-- **后续加入**：CIX · 地瓜(D-Robotics) · fastboot 专用流 · OPI RV2 · K230 · STM。
-- **暂不优先（插件保留，不删）**：紫光(Unisoc) · 龙芯(Loongson) · 晶晨(Amlogic) · NXP · 算能 · 小米 · 三星(Samsung) · 麒麟 · 昇腾 · 海思 · 匠芯创 · C905。
+- **后续加入**：CIX（✅脚手架）· 地瓜(D-Robotics)（✅脚手架）· OPI RV2（✅脚手架）· K230 · STM · fastboot 专用流。
+- **暂不优先（插件保留，不删）**：紫光(Unisoc) · 龙芯(Loongson) · 晶晨(Amlogic) · NXP · 算能(✅脚手架) · 小米 · 三星(Samsung) · 麒麟 · 昇腾 · 海思 · 匠芯创 · C905。
 
 已用**真实 CLI** 核对命令模板：rkdeveloptool（源码构建）、fastboot、dfu-util、sunxi-fel、bmaptool、flashrom、heimdall、uuu、rpiboot、xfel、qdl、mtkclient、edl、pyamlboot、snagboot、spd_dump、tegrarcm（见 [docs/REAL_TOOLS.md](docs/REAL_TOOLS.md)）。已用自包含 `win-x64` 验证 Windows 编译。无设备时这些工具会报“未找到设备”；**真机刷写仍需硬件验收**。
 

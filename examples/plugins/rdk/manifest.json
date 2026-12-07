@@ -1,0 +1,49 @@
+{
+  "id": "rdk",
+  "name": "D-Robotics RDK X3/X5 (地瓜, fastboot)",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "kind": "process",
+  "class": "board",
+  "exec": "flasher.py",
+  "interpreter": "python3",
+  "modes": [
+    "flash",
+    "detect"
+  ],
+  "forms": [
+    {
+      "id": "flash",
+      "label": "Flash miniboot/system via U-Boot fastboot (fastboot 0)",
+      "fields": [
+        {
+          "name": "package",
+          "label": "Package dir (miniboot.img + system images)",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "fastboot",
+          "label": "fastboot command (optional)",
+          "kind": "text",
+          "default": "fastboot"
+        }
+      ]
+    },
+    {
+      "id": "detect",
+      "label": "List fastboot devices",
+      "fields": []
+    }
+  ],
+  "platforms": [
+    "linux",
+    "windows"
+  ],
+  "tool": {
+    "name": "fastboot",
+    "version": "1.0.0",
+    "url": "https://github.com/nmeum/android-tools"
+  },
+  "icon": "icon.png"
+}

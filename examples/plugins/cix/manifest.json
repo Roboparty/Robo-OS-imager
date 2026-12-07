@@ -1,0 +1,57 @@
+{
+  "id": "cix",
+  "name": "CIX CD8180 (Orange Pi 6 Plus / Radxa Orion O6)",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "kind": "command",
+  "class": "storage",
+  "modes": [
+    "flash"
+  ],
+  "forms": [
+    {
+      "id": "flash",
+      "label": "Write CIX BIOS/OS image to SD/NVMe (dd)",
+      "fields": [
+        {
+          "name": "image",
+          "label": "Image (.img, e.g. opi6plus_bios_image_for_linux_*.img or OS image)",
+          "kind": "file",
+          "required": true
+        },
+        {
+          "name": "device",
+          "label": "Target block device (/dev/sdX, /dev/nvme0n1)",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "dd",
+          "label": "dd command (optional)",
+          "kind": "text",
+          "default": "dd"
+        }
+      ]
+    }
+  ],
+  "commands": {
+    "flash": [
+      [
+        "{dd}",
+        "if={image}",
+        "of={device}",
+        "bs=4M",
+        "oflag=sync"
+      ]
+    ]
+  },
+  "platforms": [
+    "linux"
+  ],
+  "tool": {
+    "name": "dd",
+    "version": "1.0.0",
+    "url": "https://www.gnu.org/software/coreutils/"
+  },
+  "icon": "icon.png"
+}
