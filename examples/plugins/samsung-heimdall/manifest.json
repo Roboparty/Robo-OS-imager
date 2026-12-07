@@ -12,6 +12,11 @@
       "label": "Flash a partition",
       "fields": [
         {
+          "name": "device",
+          "label": "目标设备 (fastboot serial，可空=auto)",
+          "kind": "text"
+        },
+        {
           "name": "partition",
           "label": "Partition (e.g. BOOT)",
           "kind": "text",

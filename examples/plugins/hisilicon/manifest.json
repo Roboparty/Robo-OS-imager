@@ -5,20 +5,58 @@
   "apiVersion": 1,
   "kind": "command",
   "class": "board",
-  "modes": ["flash"],
+  "modes": [
+    "flash"
+  ],
   "forms": [
     {
       "id": "flash",
       "label": "Flash a partition via fastboot",
       "fields": [
-        { "name": "image", "label": "Image / partition image", "kind": "file", "required": true },
-        { "name": "partition", "label": "Partition", "kind": "text", "required": true },
-        { "name": "fastboot", "label": "fastboot command (optional)", "kind": "text", "default": "fastboot" }
+        {
+          "name": "device",
+          "label": "目标设备 (fastboot serial，可空=auto)",
+          "kind": "text"
+        },
+        {
+          "name": "image",
+          "label": "Image / partition image",
+          "kind": "file",
+          "required": true
+        },
+        {
+          "name": "partition",
+          "label": "Partition",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "fastboot",
+          "label": "fastboot command (optional)",
+          "kind": "text",
+          "default": "fastboot"
+        }
       ]
     }
   ],
-  "commands": { "flash": [["{fastboot}", "flash", "{partition}", "{image}"]] },
-  "platforms": ["linux", "windows"],
-  "tool": { "name": "fastboot", "version": "1.0.0", "url": "https://github.com/nmeum/android-tools" },
+  "commands": {
+    "flash": [
+      [
+        "{fastboot}",
+        "flash",
+        "{partition}",
+        "{image}"
+      ]
+    ]
+  },
+  "platforms": [
+    "linux",
+    "windows"
+  ],
+  "tool": {
+    "name": "fastboot",
+    "version": "1.0.0",
+    "url": "https://github.com/nmeum/android-tools"
+  },
   "icon": "icon.png"
 }
