@@ -21,6 +21,7 @@ internal static class WindowsRawDisk
     private const uint FSCTL_DISMOUNT_VOLUME = 0x00090020;
     private const uint IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS = 0x00560000;
     private const uint IOCTL_DISK_GET_DRIVE_GEOMETRY = 0x00070000;
+    private const uint IOCTL_DISK_GET_LENGTH_INFO = 0x0007405C;
 
     private static readonly IntPtr InvalidHandleValue = new(-1);
 
@@ -31,6 +32,10 @@ internal static class WindowsRawDisk
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool DeviceIoControl(SafeFileHandle device, uint code,
         IntPtr inBuffer, int inSize, IntPtr outBuffer, int outSize, out int returned, IntPtr overlapped);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool DeviceIoControl(SafeFileHandle device, uint code,
+        IntPtr inBuffer, int inSize, out long outBuffer, int outSize, out int returned, IntPtr overlapped);
 
     [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
     private static extern IntPtr FindFirstVolumeW(StringBuilder volume, uint length);
@@ -242,6 +247,27 @@ internal static class WindowsRawDisk
             gch.Free();
         }
         return 512;
+    }
+
+    // Lists physical drives. Uses zero-access handles so it works without
+    // Administrator; only metadata (size) is read.
+    internal static IReadOnlyList<(int Number, long Size)> EnumerateDisks()
+    {
+        var result = new List<(int Number, long Size)>();
+
+        for (var number = 0; number < 32; number++)
+        {
+            using var handle = CreateFileW($@"\\.\PhysicalDrive{number}", 0,
+                FILE_SHARE_READ | FILE_SHARE_WRITE, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
+            if (handle.IsInvalid)
+                continue;
+
+            if (DeviceIoControl(handle, IOCTL_DISK_GET_LENGTH_INFO, IntPtr.Zero, 0,
+                    out var length, sizeof(long), out _, IntPtr.Zero))
+                result.Add((number, length));
+        }
+
+        return result;
     }
 
     private static int ParseDiskNumber(string devicePath)

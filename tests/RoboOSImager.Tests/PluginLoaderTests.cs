@@ -49,4 +49,21 @@ public class PluginLoaderTests
 
         Assert.Empty(PluginLoader.Discover(temp.Path));
     }
+
+    [Fact]
+    public void LoadsPluginEvenWhenPlatformListExcludesCurrentOs()
+    {
+        using var temp = new TempDir();
+        var dir = Path.Combine(temp.Path, "linux-only");
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "manifest.json"),
+            """
+            { "id": "linux-only", "name": "Linux only", "apiVersion": 1,
+              "kind": "command", "platforms": ["plan9"], "modes": ["run"],
+              "commands": { "run": [["echo", "hi"]] } }
+            """);
+
+        var plugin = Assert.Single(PluginLoader.Discover(temp.Path));
+        Assert.Equal("linux-only", plugin.Id);
+    }
 }

@@ -1,9 +1,10 @@
 {
   "id": "generic-bmaptool",
   "name": "Generic image write (bmaptool)",
-  "version": "0.1.0",
+  "version": "3.9.0",
   "apiVersion": 1,
   "kind": "command",
+  "class": "storage",
   "modes": [
     "write"
   ],
@@ -20,7 +21,7 @@
         },
         {
           "name": "device",
-          "label": "Device (/dev/sdX)",
+          "label": "Device (/dev/sdX or \\\\.\\PhysicalDriveN)",
           "kind": "text",
           "required": true
         },
@@ -44,6 +45,13 @@
     ]
   },
   "platforms": [
-    "linux"
-  ]
+    "linux",
+    "windows"
+  ],
+  "tool": {
+    "name": "bmaptool",
+    "version": "3.9.0",
+    "url": "https://github.com/yoctoproject/bmaptool"
+  },
+  "icon": "icon.png"
 }

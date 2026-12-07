@@ -3,6 +3,7 @@
   "name": "Qualcomm (edl / bkerler)",
   "apiVersion": 1,
   "kind": "command",
+  "class": "board",
   "modes": [
     "flash"
   ],
@@ -53,5 +54,12 @@
     "linux",
     "windows",
     "macos"
-  ]
+  ],
+  "version": "3.62",
+  "tool": {
+    "name": "edl",
+    "version": "3.62",
+    "url": "https://github.com/bkerler/edl"
+  },
+  "icon": "icon.png"
 }

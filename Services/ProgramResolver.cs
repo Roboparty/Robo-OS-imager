@@ -54,7 +54,37 @@ public static class ProgramResolver
             ? File.Exists(candidate)
             : false;
 
-    private static IEnumerable<string> SearchDirectories()
+    // Directories that should be on PATH for child processes (plugins may
+    // launch tools like qdl themselves instead of going through Resolve).
+    public static IReadOnlyList<string> ToolDirectories()
+    {
+        var osName = OperatingSystem.IsWindows() ? "windows"
+            : OperatingSystem.IsMacOS() ? "macos"
+            : OperatingSystem.IsLinux() ? "linux" : "other";
+
+        var dirs = new List<string>();
+        foreach (var root in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
+        {
+            foreach (var dir in new[]
+                     {
+                         Path.Combine(root, "tools", osName),
+                         Path.Combine(root, "tools", "windows"),
+                         Path.Combine(root, "tools"),
+                     })
+            {
+                if (Directory.Exists(dir))
+                    dirs.Add(dir);
+            }
+
+            var osTools = Path.Combine(root, "tools", osName);
+            if (Directory.Exists(osTools))
+                dirs.AddRange(Directory.EnumerateDirectories(osTools));
+        }
+
+        return dirs.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    public static IEnumerable<string> SearchDirectories()
     {
         var osName = OperatingSystem.IsWindows() ? "windows"
             : OperatingSystem.IsMacOS() ? "macos"
@@ -68,10 +98,26 @@ public static class ProgramResolver
             yield return Path.Combine(root, "tools", "windows");
             yield return Path.Combine(root, "tools");
             yield return root;
+
+            // tools/windows/<tool>/ one level deep, so bundles can ship their
+            // own libusb dll without colliding with each other.
+            var osTools = Path.Combine(root, "tools", osName);
+            if (Directory.Exists(osTools))
+            {
+                foreach (var sub in Directory.EnumerateDirectories(osTools))
+                    yield return sub;
+            }
         }
 
         foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
                      .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        {
+            // Skip the Microsoft Store "python.exe" app-execution alias; it is
+            // a stub that opens the Store instead of running Python.
+            if (OperatingSystem.IsWindows() &&
+                dir.Contains(@"\WindowsApps", StringComparison.OrdinalIgnoreCase))
+                continue;
             yield return dir;
+        }
     }
 }

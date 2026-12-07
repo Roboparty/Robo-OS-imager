@@ -3,13 +3,27 @@
   "name": "Raspberry Pi (rpiboot)",
   "apiVersion": 1,
   "kind": "command",
+  "class": "storage",
   "modes": [
-    "expose"
+    "expose",
+    "recovery"
   ],
   "forms": [
     {
       "id": "expose",
-      "label": "Expose eMMC as a block device",
+      "label": "Expose eMMC as a block device (mass-storage-gadget)",
+      "fields": [
+        {
+          "name": "rpiboot",
+          "label": "rpiboot command (optional)",
+          "kind": "text",
+          "default": "rpiboot"
+        }
+      ]
+    },
+    {
+      "id": "recovery",
+      "label": "Boot from a custom directory (EEPROM recovery etc.)",
       "fields": [
         {
           "name": "directory",
@@ -29,6 +43,11 @@
   "commands": {
     "expose": [
       [
+        "{rpiboot}"
+      ]
+    ],
+    "recovery": [
+      [
         "{rpiboot}",
         "-d",
         "{directory}"
@@ -39,5 +58,12 @@
     "linux",
     "windows",
     "macos"
-  ]
+  ],
+  "version": "2026.11.3",
+  "tool": {
+    "name": "rpiboot",
+    "version": "2026.11.3",
+    "url": "https://github.com/raspberrypi/usbboot"
+  },
+  "icon": "icon.png"
 }

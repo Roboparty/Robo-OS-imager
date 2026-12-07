@@ -3,6 +3,7 @@
   "name": "Allwinner (FEL, xfel)",
   "apiVersion": 1,
   "kind": "command",
+  "class": "board",
   "modes": [
     "write"
   ],
@@ -45,9 +46,23 @@
         "exec",
         "{address}"
       ]
+    ],
+    "detect": [
+      [
+        "{xfel}",
+        "version"
+      ]
     ]
   },
   "platforms": [
-    "linux"
-  ]
+    "linux",
+    "windows"
+  ],
+  "version": "1.4.0",
+  "tool": {
+    "name": "xfel",
+    "version": "1.4.0",
+    "url": "https://github.com/xboot/xfel"
+  },
+  "icon": "icon.png"
 }

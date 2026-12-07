@@ -25,6 +25,7 @@ public sealed class ProcessFlashProvider : IFlashProvider
     public string? Version => _manifest.Version;
     public IReadOnlyList<string>? Platforms => _manifest.Platforms;
     public IReadOnlyList<string> Modes => _manifest.Modes;
+    public FlashClass Class => _manifest.ResolvedClass;
     public IReadOnlyList<ModeSpec> Forms { get; }
 
     public async Task<IReadOnlyList<DeviceInfo>> DetectAsync(
@@ -62,7 +63,11 @@ public sealed class ProcessFlashProvider : IFlashProvider
     private async Task<PluginResult> ExecuteAsync(object command, Action<string> log,
         IProgress<FlashProgress>? progress, CancellationToken ct)
     {
-        var exec = Path.Combine(_pluginDir, _manifest.Exec);
+        var exec = Path.Combine(_pluginDir, _manifest.EffectiveExec);
+        if (!File.Exists(exec))
+            throw new InvalidOperationException($"插件 {Id} 缺少文件: {exec}");
+
+        var interpreter = _manifest.EffectiveInterpreter;
         var psi = new ProcessStartInfo
         {
             RedirectStandardInput = true,
@@ -71,14 +76,22 @@ public sealed class ProcessFlashProvider : IFlashProvider
             UseShellExecute = false,
             WorkingDirectory = _pluginDir,
         };
-        if (!string.IsNullOrEmpty(_manifest.Interpreter))
+        if (!string.IsNullOrEmpty(interpreter))
         {
-            psi.FileName = ProgramResolver.ResolveInterpreter(_manifest.Interpreter);
+            psi.FileName = ProgramResolver.ResolveInterpreter(interpreter);
             psi.ArgumentList.Add(exec);
         }
         else
         {
             psi.FileName = exec;
+        }
+
+        var toolDirs = ProgramResolver.ToolDirectories();
+        if (toolDirs.Count > 0)
+        {
+            var existingPath = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+            psi.Environment["PATH"] = string.Join(Path.PathSeparator, toolDirs)
+                                      + Path.PathSeparator + existingPath;
         }
 
         Process proc;

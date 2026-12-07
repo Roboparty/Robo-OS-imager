@@ -27,12 +27,14 @@ public sealed class CommandFlashProvider : IFlashProvider
     public string? Version => _manifest.Version;
     public IReadOnlyList<string>? Platforms => _manifest.Platforms;
     public IReadOnlyList<string> Modes => _manifest.Modes;
+    public FlashClass Class => _manifest.ResolvedClass;
     public IReadOnlyList<ModeSpec> Forms { get; }
 
     public async Task<IReadOnlyList<DeviceInfo>> DetectAsync(
         IReadOnlyDictionary<string, string> options, Action<string> log, CancellationToken ct = default)
     {
-        if (_manifest.Commands is null || !_manifest.Commands.TryGetValue("detect", out var steps))
+        if (_manifest.EffectiveCommands is null ||
+            !_manifest.EffectiveCommands.TryGetValue("detect", out var steps))
             return Array.Empty<DeviceInfo>();
 
         var output = await RunStepsAsync(steps, string.Empty, WithAssets(options), log, ct).ConfigureAwait(false);
@@ -46,7 +48,8 @@ public sealed class CommandFlashProvider : IFlashProvider
     public async Task<FlashResult> FlashAsync(FlashRequest request, Action<string> log,
         IProgress<FlashProgress>? progress = null, CancellationToken ct = default)
     {
-        if (_manifest.Commands is null || !_manifest.Commands.TryGetValue(request.Mode, out var steps))
+        if (_manifest.EffectiveCommands is null ||
+            !_manifest.EffectiveCommands.TryGetValue(request.Mode, out var steps))
             throw new InvalidOperationException($"{Id}: no command template for mode '{request.Mode}'");
 
         await RunStepsAsync(steps, request.ImagePath, WithAssets(request.Options), log, ct).ConfigureAwait(false);
@@ -56,6 +59,14 @@ public sealed class CommandFlashProvider : IFlashProvider
     private Dictionary<string, string> WithAssets(IReadOnlyDictionary<string, string> options)
     {
         var merged = new Dictionary<string, string>(options);
+
+        // Apply form defaults (tool paths, addresses, ...) so detect/detect-like
+        // commands and CLI calls do not fail on missing {tokens}.
+        foreach (var form in Forms)
+            foreach (var field in form.Fields)
+                if (!merged.ContainsKey(field.Name) && !string.IsNullOrEmpty(field.Default))
+                    merged[field.Name] = field.Default!;
+
         merged.TryAdd("assets", Path.Combine(AppContext.BaseDirectory, "Assets"));
         merged.TryAdd("pluginDir", _pluginDir);
         return merged;
@@ -90,15 +101,39 @@ public sealed class CommandFlashProvider : IFlashProvider
     private async Task<(int Code, string Output)> RunAsync(List<string> argv,
         Action<string> log, CancellationToken ct)
     {
+        var program = ProgramResolver.Resolve(argv[0]);
+        if (!ProgramResolver.IsResolved(program) &&
+            !program.Contains('/') && !program.Contains('\\'))
+        {
+            var hint = OperatingSystem.IsWindows()
+                ? @"把可执行文件放到 tools\windows\ 或加入 PATH"
+                : "安装到 PATH 或放到 tools/linux/";
+            throw new InvalidOperationException(
+                $"找不到工具 '{argv[0]}'（插件 {Id}）。{hint}。");
+        }
+
+        var arguments = argv.Skip(1).ToList();
+        if (program.EndsWith(".py", StringComparison.OrdinalIgnoreCase))
+        {
+            // Windows cannot execute a .py file directly (no shebang support),
+            // so run it through the Python interpreter.
+            var interpreter = ProgramResolver.ResolveInterpreter("python3");
+            if (!ProgramResolver.IsResolved(interpreter))
+                throw new InvalidOperationException(
+                    $"插件 {Id} 需要 Python 来运行 {program}，但找不到解释器。");
+            arguments.Insert(0, program);
+            program = interpreter;
+        }
+
         var psi = new ProcessStartInfo
         {
-            FileName = ProgramResolver.Resolve(argv[0]),
+            FileName = program,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
             WorkingDirectory = _pluginDir,
         };
-        foreach (var arg in argv.Skip(1))
+        foreach (var arg in arguments)
             psi.ArgumentList.Add(arg);
 
         log("+ " + string.Join(' ', argv));

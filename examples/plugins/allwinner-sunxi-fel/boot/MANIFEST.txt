@@ -1,0 +1,6 @@
+37a0e039ff60b28b2f64f36ef509238842cf65d2bf5802f607464a7a97edab2e  emmc-thunk.bin
+version:     0.3.0
+march:       armv7-a
+cross:       arm-none-eabi-
+toolchain:   arm-none-eabi-gcc (15:10.3-2021.07-4) 10.3.1 20210621 (release)
+size:        2053 bytes

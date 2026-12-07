@@ -1,0 +1,65 @@
+{
+  "id": "mtk-genio",
+  "name": "MediaTek Genio (mtk-flash)",
+  "version": "1.3.0",
+  "apiVersion": 1,
+  "kind": "process",
+  "class": "board",
+  "exec": "flasher.py",
+  "interpreter": "python3",
+  "modes": [
+    "flash"
+  ],
+  "forms": [
+    {
+      "id": "flash",
+      "label": "Flash Armbian / raw image (BROM -> Fastboot)",
+      "fields": [
+        {
+          "name": "image",
+          "label": "System image (.img, Armbian auto-extracts lk.bin/fip.img)",
+          "kind": "file",
+          "required": true
+        },
+        {
+          "name": "da",
+          "label": "DA / lk.bin (optional, auto-extracted from Armbian .img)",
+          "kind": "file"
+        },
+        {
+          "name": "fip",
+          "label": "FIP / fip.img (optional, auto-extracted from Armbian .img)",
+          "kind": "file"
+        },
+        {
+          "name": "dev",
+          "label": "Serial device (auto / COM13 / /dev/ttyACM0)",
+          "kind": "text",
+          "default": "auto"
+        },
+        {
+          "name": "preserve_boot1",
+          "label": "Preserve mmc0boot1 (keep U-Boot env)",
+          "kind": "bool",
+          "default": "true"
+        },
+        {
+          "name": "mtk_flash",
+          "label": "mtk-flash command (optional)",
+          "kind": "text",
+          "default": "mtk-flash"
+        }
+      ]
+    }
+  ],
+  "platforms": [
+    "linux",
+    "windows"
+  ],
+  "tool": {
+    "name": "mtk-flash",
+    "version": "1.3.0",
+    "url": "https://github.com/grinn-global/mtk-flash"
+  },
+  "icon": "icon.png"
+}

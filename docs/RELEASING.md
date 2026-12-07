@@ -4,7 +4,7 @@
 
 - 语义化版本 `MAJOR.MINOR.PATCH`，例如 `0.1.0`。
 - 唯一来源：`RoboOSImager.csproj` 的 `<Version>`。
-- 查看：`roboparty-imager --version` 或 `--cli version`。
+- 查看：`robo-os-imager --version` 或 `--cli version`。
 
 | 变更 | 升级位 |
 |---|---|
@@ -24,7 +24,7 @@
 
 1. 两个平台跑测试；
 2. `dotnet publish -c Release -r <rid> --self-contained true`；
-3. 打包 `roboparty-imager-linux-x64.tar.gz` / `roboparty-imager-win-x64.zip`；
+3. 打包 `robo-os-imager-linux-x64.tar.gz` / `robo-os-imager-win-x64.zip`；
 4. 创建 GitHub Release，附带两个包和自动生成说明。
 
 发布步骤：
@@ -59,7 +59,7 @@ git push origin main --tags
 查看当前加载的插件与版本：
 
 ```bash
-roboparty-imager --cli providers
+robo-os-imager --cli providers
 ```
 
 ## 发布前检查清单

@@ -68,6 +68,23 @@ public static class Cli
                         log($"sha256={result.Sha256}");
                     return 0;
                 }
+                case "detect":
+                {
+                    var providerId = Opt(parsed, "provider")
+                        ?? throw new ArgumentException("detect needs --provider <id>");
+                    var options = new Dictionary<string, string>(StringComparer.Ordinal);
+                    foreach (var pair in parsed)
+                        if (pair.Key != "provider" && !string.IsNullOrEmpty(pair.Value))
+                            options[pair.Key] = pair.Value!;
+
+                    var devices = registry.Get(providerId)
+                        .DetectAsync(options, log).GetAwaiter().GetResult();
+                    foreach (var device in devices)
+                        Console.WriteLine($"{device.Id}: {device.Name}");
+                    if (devices.Count == 0)
+                        Console.WriteLine("no devices");
+                    return 0;
+                }
                 case "run":
                 {
                     var (providerId, mode, image, options) = ParseRunArgs(args[1..]);
@@ -79,7 +96,7 @@ public static class Cli
                     return 0;
                 }
                 case "version":
-                    Console.WriteLine($"roboparty-imager {AppInfo.Version}");
+                    Console.WriteLine($"robo-os-imager {AppInfo.Version}");
                     return 0;
                 case "providers":
                 {
@@ -87,7 +104,8 @@ public static class Cli
                     {
                         var ver = string.IsNullOrEmpty(provider.Version) ? string.Empty : $" v{provider.Version}";
                         var os = provider.Platforms is { Count: > 0 } pl ? $" [{string.Join(',', pl)}]" : string.Empty;
-                        Console.WriteLine($"{provider.Id}{ver}  ({provider.DisplayName}){os}  modes={string.Join(',', provider.Modes)}");
+                        var cls = provider.Class == FlashClass.Storage ? " [storage]" : " [board]";
+                        Console.WriteLine($"{provider.Id}{ver}  ({provider.DisplayName}){os}{cls}  modes={string.Join(',', provider.Modes)}");
                         foreach (var form in provider.Forms)
                         {
                             var fields = string.Join(", ", form.Fields.Select(f =>
@@ -113,12 +131,13 @@ public static class Cli
     private static void PrintHelp()
     {
         Console.WriteLine("""
-            RoboParty Imager (C#) CLI
+            Robo-OS Imager (C#) CLI
 
               --cli ld
               --cli rkflash --image <raw.img> [--storage emmc|sd] [--loader <bin>] [--rkdeveloptool <path>]
               --cli erase-qspi [--loader <bin>] --yes [--rkdeveloptool <path>]
               --cli write --image <img[.xz|.gz|.zip]> --device <path> [--verify]
+              --cli detect --provider <id> [--opt key=value ...]
               --cli version
               --cli providers
               --cli run --provider <id> --mode <mode> [--image <path>] [--opt key=value ...]

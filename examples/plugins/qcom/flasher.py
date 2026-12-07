@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
-"""Example Qualcomm process plugin (wrapper around `qdl`, Linaro).
+"""Qualcomm process plugin (wrapper around qdl).
 
-SCAFFOLD: not validated on hardware. The device must be in EDL mode and `qdl`
-must be installed. Flashes using rawprogram/patch XML (qdl handles the images).
+Flashes a Qualcomm device in EDL/9008 mode via the Firehose protocol.
+Given a FlatBuild directory (e.g. the extracted Thundercomm image package's
+`ufs/` dir, or the rubikpi-ai/boot-assets tree), it auto-discovers:
+    - prog_firehose_ddr.elf / prog_firehose_lite.elf
+    - rawprogram*.xml
+    - patch*.xml
+and runs:
+    qdl --storage <ufs|emmc|nand|...> <firehose> <rawprograms...> <patches...>
 """
 
+import glob
 import json
 import os
 import shlex
@@ -29,6 +36,14 @@ def run(argv):
     return proc.returncode
 
 
+def first(patterns):
+    for pat in patterns:
+        matches = sorted(glob.glob(pat))
+        if matches:
+            return matches[0]
+    return None
+
+
 def main():
     raw = sys.stdin.readline()
     if not raw:
@@ -39,6 +54,7 @@ def main():
     tool = shlex.split(options.get("qdl") or "qdl")
 
     if command == "detect":
+        emit({"log": "qdl has no passive device scan; put the board in EDL/9008 mode, then flash."})
         emit({"devices": []})
         emit({"done": True})
         return 0
@@ -47,26 +63,51 @@ def main():
         emit({"error": "unknown cmd: " + str(command)})
         return 2
 
-    if request.get("mode") != "flash":
-        emit({"error": "unsupported mode: " + str(request.get("mode"))})
-        return 1
-
+    storage = options.get("storage") or "ufs"
+    directory = options.get("directory") or os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "boot")
     programmer = options.get("programmer") or ""
     rawprogram = options.get("rawprogram") or ""
     patch = options.get("patch") or ""
 
-    for label, path in (("programmer", programmer), ("rawprogram", rawprogram)):
-        if not path or not os.path.isfile(path):
-            emit({"error": label + " not found: " + path})
-            return 1
-    if patch and not os.path.isfile(patch):
-        emit({"error": "patch not found: " + patch})
+    if not os.path.isdir(directory):
+        emit({"error": "directory not found: " + directory})
         return 1
 
-    argv = tool + [programmer, rawprogram] + ([patch] if patch else [])
+    # Firehose programmer: explicit path, else auto-discover.
+    if not programmer or not os.path.isfile(programmer):
+        programmer = first([
+            os.path.join(directory, "prog_firehose_ddr.elf"),
+            os.path.join(directory, "prog_firehose_lite.elf"),
+            os.path.join(directory, "prog_firehose_*.elf"),
+            os.path.join(directory, "prog_firehose_*.mbn"),
+        ])
+    if not programmer:
+        emit({"error": "no prog_firehose_*.elf/.mbn found in " + directory})
+        return 1
+
+    # rawprogram / patch: explicit (space or comma separated) else glob.
+    rawprograms = [p for p in shlex.split(rawprogram.replace(",", " ")) if os.path.isfile(p)]
+    if not rawprograms:
+        rawprograms = sorted(glob.glob(os.path.join(directory, "rawprogram*.xml")))
+
+    patches = [p for p in shlex.split(patch.replace(",", " ")) if os.path.isfile(p)]
+    if not patches:
+        patches = sorted(glob.glob(os.path.join(directory, "patch*.xml")))
+
+    if not rawprograms:
+        emit({"error": "no rawprogram*.xml found in " + directory})
+        return 1
+
+    emit({"log": "programmer: " + programmer})
+    emit({"log": "storage: " + storage})
+    emit({"log": "rawprograms: " + ", ".join(rawprograms)})
+    emit({"log": "patches: " + ", ".join(patches)})
+
+    argv = tool + ["--storage", storage, programmer] + rawprograms + patches
     code = run(argv)
     if code != 0:
-        emit({"error": "qdl failed"})
+        emit({"error": "qdl failed (is the device in 9008 mode?)"})
         return 1
 
     emit({"done": True})

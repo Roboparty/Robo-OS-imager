@@ -1,8 +1,15 @@
 bin/
 obj/
 .test-tmp/
+__pycache__/
+*.pyc
+*.log
 tools/linux/
 tools/_build/
 tools/windows/*.exe
 tools/windows/*.cmd
 tools/windows/*.dll
+tools/windows/**/*.exe
+tools/windows/**/*.dll
+dist/
+publish/

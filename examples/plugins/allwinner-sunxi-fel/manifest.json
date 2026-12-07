@@ -44,6 +44,14 @@
     ]
   },
   "platforms": [
-    "linux"
-  ]
+    "linux",
+    "windows"
+  ],
+  "version": "1.4.2",
+  "tool": {
+    "name": "sunxi-fel",
+    "version": "1.4.2",
+    "url": "https://github.com/linux-sunxi/sunxi-tools"
+  },
+  "icon": "icon.png"
 }

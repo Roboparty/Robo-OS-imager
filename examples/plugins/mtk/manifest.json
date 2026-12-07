@@ -37,5 +37,12 @@
     "linux",
     "windows",
     "macos"
-  ]
+  ],
+  "version": "2.1.4",
+  "tool": {
+    "name": "mtkclient",
+    "version": "2.1.4",
+    "url": "https://github.com/bkerler/mtkclient"
+  },
+  "icon": "icon.png"
 }

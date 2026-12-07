@@ -1,0 +1,91 @@
+{
+  "id": "generic-snagboot",
+  "name": "Snagboot (DFU / SDP / BootROM)",
+  "version": "3.1.0",
+  "apiVersion": 1,
+  "kind": "command",
+  "platforms": [
+    "linux",
+    "windows"
+  ],
+  "modes": [
+    "recover",
+    "flash"
+  ],
+  "forms": [
+    {
+      "id": "recover",
+      "label": "Recover SoC (load U-Boot)",
+      "fields": [
+        {
+          "name": "soc",
+          "label": "SoC (e.g. am335x, sunxi, stm32mp1)",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "firmware",
+          "label": "Firmware config (.yaml)",
+          "kind": "file",
+          "required": true
+        },
+        {
+          "name": "snagrecover",
+          "label": "snagrecover (optional)",
+          "kind": "text",
+          "default": "snagrecover"
+        }
+      ]
+    },
+    {
+      "id": "flash",
+      "label": "Flash via DFU",
+      "fields": [
+        {
+          "name": "image",
+          "label": "Image",
+          "kind": "file",
+          "required": true
+        },
+        {
+          "name": "altsetting",
+          "label": "DFU altsetting",
+          "kind": "text",
+          "default": "0"
+        },
+        {
+          "name": "snagflash",
+          "label": "snagflash (optional)",
+          "kind": "text",
+          "default": "snagflash"
+        }
+      ]
+    }
+  ],
+  "commands": {
+    "recover": [
+      [
+        "{snagrecover}",
+        "-s",
+        "{soc}",
+        "-f",
+        "{firmware}"
+      ]
+    ],
+    "flash": [
+      [
+        "{snagflash}",
+        "-P",
+        "dfu",
+        "-D",
+        "{altsetting}:{image}"
+      ]
+    ]
+  },
+  "tool": {
+    "name": "snagboot",
+    "version": "3.1.0",
+    "url": "https://github.com/bootlin/snagboot"
+  },
+  "icon": "icon.png"
+}

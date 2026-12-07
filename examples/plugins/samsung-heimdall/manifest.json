@@ -40,10 +40,24 @@
         "--{partition}",
         "{image}"
       ]
+    ],
+    "detect": [
+      [
+        "{heimdall}",
+        "detect"
+      ]
     ]
   },
   "platforms": [
     "linux",
-    "macos"
-  ]
+    "macos",
+    "windows"
+  ],
+  "version": "1.4.2",
+  "tool": {
+    "name": "heimdall",
+    "version": "1.4.2",
+    "url": "https://github.com/Benjamin-Dobell/Heimdall"
+  },
+  "icon": "icon.png"
 }

@@ -9,7 +9,7 @@
    cd Robo-OS-imager
    dotnet publish -c Release -r win-x64 --self-contained true -o out
    ```
-3. 运行 `out\roboparty-imager.exe`（会请求管理员权限）。
+3. 运行 `out\robo-os-imager.exe`（会请求管理员权限）。
 4. 厂商工具：把 `xxx.exe` 放进 `out\tools\windows\`（或加入 PATH）。Python 工具：
    ```powershell
    py -3 -m pip install git+https://github.com/bkerler/edl.git
@@ -23,8 +23,8 @@
    ```
 6. 命令行：
    ```powershell
-   out\roboparty-imager.exe --version
-   out\roboparty-imager.exe --cli providers
+   out\robo-os-imager.exe --version
+   out\robo-os-imager.exe --cli providers
    ```
 7. maskrom：装 Rockchip DriverAssistant；写盘目标为 `\\.\PhysicalDriveN`（需管理员）。
 

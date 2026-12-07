@@ -24,3 +24,6 @@ jobs:
 
       - name: Test
         run: dotnet test tests/RoboOSImager.Tests -c Release --no-build
+
+      - name: Validate plugins
+        run: python tools/build_plugins.py --check

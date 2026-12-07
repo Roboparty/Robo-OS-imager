@@ -1,3 +1,5 @@
+using System.Management;
+using System.Runtime.Versioning;
 using RoboOSImager.Services;
 
 namespace RoboOSImager.Providers;
@@ -7,6 +9,7 @@ public sealed class SdImageWriterProvider : IFlashProvider
     public string Id => "sdcard";
     public string DisplayName => "Write SD / USB";
     public IReadOnlyList<string> Modes { get; } = new[] { "write" };
+    public FlashClass Class => FlashClass.Storage;
 
     public IReadOnlyList<ModeSpec> Forms { get; } = new[]
     {
@@ -24,6 +27,19 @@ public sealed class SdImageWriterProvider : IFlashProvider
         Action<string> log, CancellationToken ct = default)
     {
         var devices = new List<DeviceInfo>();
+
+        if (OperatingSystem.IsWindows())
+        {
+            var windowsDevices = DetectWindowsDisks();
+            if (windowsDevices.Count == 0)
+            {
+                foreach (var (number, size) in WindowsRawDisk.EnumerateDisks())
+                    windowsDevices.Add(new DeviceInfo($@"\\.\PhysicalDrive{number}",
+                        $"PhysicalDrive{number} ({FormatSize(size)})"));
+            }
+            return Task.FromResult<IReadOnlyList<DeviceInfo>>(windowsDevices);
+        }
+
         if (!OperatingSystem.IsLinux())
             return Task.FromResult<IReadOnlyList<DeviceInfo>>(devices);
 
@@ -61,6 +77,42 @@ public sealed class SdImageWriterProvider : IFlashProvider
         var sha = await DiskImageWriter.WriteAsync(request.ImagePath, device, verify, log, ct)
             .ConfigureAwait(false);
         return new FlashResult(true, sha);
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static List<DeviceInfo> DetectWindowsDisks()
+    {
+        var devices = new List<DeviceInfo>();
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(
+                "SELECT Index, Size, Model FROM Win32_DiskDrive");
+            var found = new List<(int Index, long Size, string Model)>();
+
+            foreach (ManagementObject disk in searcher.Get())
+            {
+                using (disk)
+                {
+                    var index = Convert.ToInt32(disk["Index"] ?? 0);
+                    long size = 0;
+                    if (disk["Size"] is not null)
+                        long.TryParse(disk["Size"].ToString(), out size);
+                    var model = disk["Model"]?.ToString()?.Trim() ?? "disk";
+                    found.Add((index, size, model));
+                }
+            }
+
+            foreach (var (index, size, model) in found.OrderBy(d => d.Index))
+                devices.Add(new DeviceInfo($@"\\.\PhysicalDrive{index}",
+                    $"PhysicalDrive{index}  {model}  ({FormatSize(size)})"));
+        }
+        catch
+        {
+            // WMI is unavailable in some minimal environments; the raw-handle
+            // fallback in the caller still gets a chance.
+        }
+
+        return devices;
     }
 
     private static string FormatSize(long bytes)

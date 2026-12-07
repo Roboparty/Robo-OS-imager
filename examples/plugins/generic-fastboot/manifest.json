@@ -40,11 +40,24 @@
         "{partition}",
         "{image}"
       ]
+    ],
+    "detect": [
+      [
+        "{fastboot}",
+        "devices"
+      ]
     ]
   },
   "platforms": [
     "linux",
     "windows",
     "macos"
-  ]
+  ],
+  "version": "37.0.0",
+  "tool": {
+    "name": "fastboot",
+    "version": "37.0.0",
+    "url": "https://github.com/nmeum/android-tools"
+  },
+  "icon": "icon.png"
 }

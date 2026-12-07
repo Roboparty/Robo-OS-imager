@@ -2,22 +2,142 @@
   "schema": 1,
   "note": "Windows-side plan for the 17 catalog tools. native = Windows .exe; python = pip + libusb driver; wsl = run under WSL; none = not practical on Windows.",
   "tools": [
-    { "id": "rkdeveloptool", "plugin": "rockchip", "exe": "rkdeveloptool.exe", "windows": "wsl-or-community", "source": "https://github.com/rockchip-linux/rkdeveloptool" },
-    { "id": "qdl", "plugin": "qcom", "exe": "qdl.exe", "windows": "wsl", "source": "https://github.com/linux-msm/qdl" },
-    { "id": "edl", "plugin": "qcom-edl", "exe": "edl", "windows": "python", "source": "https://github.com/bkerler/edl", "notes": "pip; run tools/fix_edl_moduletype.py after install" },
-    { "id": "mtkclient", "plugin": "mtk", "exe": "mtk", "windows": "python", "source": "https://github.com/bkerler/mtkclient", "notes": "pip; needs libusb/USB driver" },
-    { "id": "xfel", "plugin": "allwinner-xfel", "exe": "xfel.exe", "windows": "wsl", "source": "https://github.com/xboot/xfel" },
-    { "id": "sunxi-fel", "plugin": "allwinner-sunxi-fel", "exe": "sunxi-fel.exe", "windows": "wsl", "source": "https://github.com/linux-sunxi/sunxi-tools" },
-    { "id": "uuu", "plugin": "nxp-uuu", "exe": "uuu.exe", "windows": "native", "source": "https://github.com/nxp-imx/mfgtools" },
-    { "id": "pyamlboot", "plugin": "generic-command", "exe": "boot-g12.py", "windows": "python", "source": "https://github.com/superna9999/pyamlboot", "notes": "pip; needs libusb/USB driver" },
-    { "id": "rpiboot", "plugin": "raspberry-rpiboot", "exe": "rpiboot.exe", "windows": "native", "source": "https://github.com/raspberrypi/usbboot" },
-    { "id": "tegrarcm", "plugin": "generic-command", "exe": "tegrarcm.exe", "windows": "wsl", "source": "https://github.com/NVIDIA/tegrarcm" },
-    { "id": "spd_dump", "plugin": "generic-command", "exe": "spd_dump.exe", "windows": "wsl", "source": "https://github.com/ilyakurdyukov/spreadtrum_flash" },
-    { "id": "heimdall", "plugin": "samsung-heimdall", "exe": "heimdall.exe", "windows": "native-community", "source": "https://github.com/Benjamin-Dobell/Heimdall" },
-    { "id": "snagboot", "plugin": "generic-command", "exe": "snagrecover snagflash", "windows": "wsl", "source": "https://github.com/bootlin/snagboot" },
-    { "id": "fastboot", "plugin": "generic-fastboot", "exe": "fastboot.exe", "windows": "native", "source": "https://github.com/nmeum/android-tools" },
-    { "id": "dfu-util", "plugin": "generic-dfu", "exe": "dfu-util.exe", "windows": "native", "source": "https://sourceforge.net/p/dfu-util" },
-    { "id": "bmaptool", "plugin": "generic-bmaptool", "exe": "bmaptool.exe", "windows": "none", "source": "https://github.com/yoctoproject/bmaptool", "notes": "Linux block-device tool" },
-    { "id": "flashrom", "plugin": "generic-flashrom", "exe": "flashrom.exe", "windows": "native-partial", "source": "https://github.com/flashrom/flashrom", "notes": "Windows builds support only some programmers" }
+    {
+      "id": "rkdeveloptool",
+      "plugin": "rockchip",
+      "exe": "rkdeveloptool.exe",
+      "windows": "native",
+      "source": "https://github.com/rockchip-linux/rkdeveloptool",
+      "notes": "bundled MSVC (cl.exe) build with patches/rkdeveloptool-windows.patch + tools/windows/build/shims"
+    },
+    {
+      "id": "qdl",
+      "plugin": "qcom",
+      "exe": "qdl.exe",
+      "windows": "native",
+      "source": "https://github.com/linux-msm/qdl",
+      "notes": "bundled MSVC (cl.exe) build with patches/qdl-windows.patch + tools/windows/build/shims; ships xml2.dll"
+    },
+    {
+      "id": "edl",
+      "plugin": "qcom-edl",
+      "exe": "edl",
+      "windows": "python",
+      "source": "https://github.com/bkerler/edl",
+      "notes": "pip install bkerler/edl; run tools/fix_edl_moduletype.py after install"
+    },
+    {
+      "id": "mtkclient",
+      "plugin": "mtk",
+      "exe": "mtk",
+      "windows": "python",
+      "source": "https://github.com/bkerler/mtkclient",
+      "notes": "pip; needs libusb/USB driver"
+    },
+    {
+      "id": "xfel",
+      "plugin": "allwinner-xfel",
+      "exe": "xfel.exe",
+      "windows": "native",
+      "source": "https://github.com/xboot/xfel"
+    },
+    {
+      "id": "sunxi-fel",
+      "plugin": "allwinner-sunxi-fel",
+      "exe": "sunxi-fel.exe",
+      "windows": "native",
+      "source": "https://github.com/dlan17/sunxi-tools",
+      "notes": "bundled MSVC (cl.exe) build from dlan17/sunxi-tools A733 branch + patches/sunxi-tools-windows.patch; static zlib/libfdt"
+    },
+    {
+      "id": "uuu",
+      "plugin": "nxp-uuu",
+      "exe": "uuu.exe",
+      "windows": "native",
+      "source": "https://github.com/nxp-imx/mfgtools"
+    },
+    {
+      "id": "pyamlboot",
+      "plugin": "amlogic-pyamlboot",
+      "exe": "boot-g12.py",
+      "windows": "python",
+      "source": "https://github.com/superna9999/pyamlboot",
+      "notes": "pip install pyamlboot; needs libusb/USB driver"
+    },
+    {
+      "id": "rpiboot",
+      "plugin": "raspberry-rpiboot",
+      "exe": "rpiboot.exe",
+      "windows": "native",
+      "source": "https://github.com/raspberrypi/usbboot",
+      "notes": "bundled MSVC (cl.exe) build with patches/rpiboot-windows.patch + tools/windows/build/shims; ships mass-storage-gadget64 firmware"
+    },
+    {
+      "id": "tegrarcm",
+      "plugin": "nvidia-tegra",
+      "exe": "tegrarcm.exe",
+      "windows": "native-community",
+      "source": "https://github.com/NVIDIA/tegrarcm"
+    },
+    {
+      "id": "spd_dump",
+      "plugin": "unisoc-spd-dump",
+      "exe": "spd_dump.exe",
+      "windows": "native",
+      "source": "https://github.com/ilyakurdyukov/spreadtrum_flash"
+    },
+    {
+      "id": "heimdall",
+      "plugin": "samsung-heimdall",
+      "exe": "heimdall.exe",
+      "windows": "native-community",
+      "source": "https://github.com/Benjamin-Dobell/Heimdall"
+    },
+    {
+      "id": "snagboot",
+      "plugin": "generic-snagboot",
+      "exe": "snagflash",
+      "windows": "python",
+      "source": "https://github.com/bootlin/snagboot",
+      "notes": "pip install snagboot; needs libusb/WinUSB driver (Zadig)"
+    },
+    {
+      "id": "fastboot",
+      "plugin": "generic-fastboot",
+      "exe": "fastboot.exe",
+      "windows": "native",
+      "source": "https://github.com/nmeum/android-tools"
+    },
+    {
+      "id": "dfu-util",
+      "plugin": "generic-dfu",
+      "exe": "dfu-util.exe",
+      "windows": "native",
+      "source": "https://sourceforge.net/p/dfu-util"
+    },
+    {
+      "id": "bmaptool",
+      "plugin": "generic-bmaptool",
+      "exe": "bmaptool.exe",
+      "windows": "native-inapp",
+      "source": "https://github.com/yoctoproject/bmaptool",
+      "notes": "no Windows build; imager uses its built-in raw-disk writer on Windows"
+    },
+    {
+      "id": "flashrom",
+      "plugin": "generic-flashrom",
+      "exe": "flashrom.exe",
+      "windows": "native-partial",
+      "source": "https://github.com/flashrom/flashrom",
+      "notes": "Windows builds support only some programmers"
+    },
+    {
+      "id": "mtk-flash",
+      "plugin": "mtk-genio",
+      "exe": "mtk-flash.exe",
+      "windows": "native",
+      "source": "https://github.com/grinn-global/mtk-flash",
+      "notes": "bundled Windows build with patches/mtk-flash-windows.patch (BROM via usbser + Fastboot via WinUSB)"
+    }
   ]
 }

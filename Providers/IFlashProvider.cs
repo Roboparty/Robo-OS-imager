@@ -19,6 +19,15 @@ public enum FieldKind
     Choice,
 }
 
+// "Board" = flash the board's onboard storage (eMMC / SPI / NAND) over a vendor
+// download protocol (BROM / EDL / Maskrom / FEL ...). "Storage" = write an image
+// to a block device (SD card, USB drive, or eMMC exposed as a mass-storage device).
+public enum FlashClass
+{
+    Board,
+    Storage,
+}
+
 public sealed record FieldSpec(
     string Name,
     string Label,
@@ -38,6 +47,9 @@ public interface IFlashProvider
     string? Version => null;
     IReadOnlyList<string>? Platforms => null;
     IReadOnlyList<string> Modes { get; }
+
+    // Which unified flashing flow this provider belongs to.
+    FlashClass Class => FlashClass.Board;
 
     // UI form metadata. Providers override this; the default is a single
     // image field so simple plugins still render something usable.

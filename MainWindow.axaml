@@ -1,19 +1,88 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="RoboOSImager.MainWindow"
-        Title="RoboParty Imager" Width="820" Height="620">
-  <DockPanel Margin="12" LastChildFill="True">
+        x:CompileBindings="False"
+        Title="Robo-OS Imager"
+        Icon="/Assets/app.ico"
+        Width="1080" Height="740"
+        MinWidth="940" MinHeight="640"
+        Background="{StaticResource BgBrush}">
+  <Grid ColumnDefinitions="232,*" Background="{StaticResource BgBrush}">
 
-    <TextBlock DockPanel.Dock="Top" Text="RoboParty Imager" FontSize="20" FontWeight="Bold" Margin="0,0,0,8"/>
+    <!-- Sidebar -->
+    <Border Background="{StaticResource BgBrush}">
+      <DockPanel Margin="12,20,12,16">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="12,0,0,28">
+          <TextBlock Text="&#xE950;" Classes="navIcon" Foreground="{StaticResource AccentBrush}" FontSize="19" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="Robo-OS" FontWeight="SemiBold" />
+            <TextBlock Text="Imager" Classes="muted" FontSize="11" />
+          </StackPanel>
+        </StackPanel>
 
-    <Border DockPanel.Dock="Bottom" Margin="0,8,0,0">
-      <TextBox x:Name="LogBox" Height="200" AcceptsReturn="True" IsReadOnly="True"
-               FontFamily="monospace" TextWrapping="NoWrap"
-               ScrollViewer.VerticalScrollBarVisibility="Auto"
-               ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+        <StackPanel DockPanel.Dock="Bottom" Spacing="10" Margin="12,18,12,0">
+          <TextBlock x:Name="SideVersion" Classes="muted" FontSize="11" />
+          <TextBlock Text="Linux · Windows" Classes="muted" FontSize="11" />
+        </StackPanel>
+
+        <ListBox x:Name="Nav" Classes="navigation"
+                 SelectedIndex="{Binding #Tabs.SelectedIndex, Mode=TwoWay}" />
+      </DockPanel>
     </Border>
 
-    <TabControl x:Name="Tabs"/>
+    <!-- Content -->
+    <Grid Grid.Column="1" Margin="32,22,28,16" RowDefinitions="Auto,Auto,*,Auto" MaxWidth="1180">
 
-  </DockPanel>
+      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,18">
+        <TextBlock Text="{Binding #Tabs.SelectedItem.Header}" Classes="h1" TextTrimming="CharacterEllipsis" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Ellipse Width="7" Height="7" Fill="{StaticResource SuccessBrush}" />
+          <TextBlock Text="Ready" Classes="secondary" FontSize="12" />
+        </StackPanel>
+      </Grid>
+
+      <Border Grid.Row="1" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+              Padding="0,0,0,12" Margin="0,0,0,16">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock x:Name="SubtitleText" Text="Select an image and device, then start flashing."
+                     Classes="secondary" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Column="1" x:Name="HeaderVersion" Classes="muted" Margin="16,0,0,0" />
+        </Grid>
+      </Border>
+
+      <TabControl x:Name="Tabs" Grid.Row="2" SelectedIndex="0">
+        <TabControl.Styles>
+          <Style Selector="TabItem">
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="Padding" Value="0" />
+          </Style>
+        </TabControl.Styles>
+        <TabControl.Template>
+          <ControlTemplate>
+            <Grid RowDefinitions="0,*">
+              <ItemsPresenter Name="PART_ItemsPresenter" ClipToBounds="True" IsHitTestVisible="False" />
+              <ContentPresenter Name="PART_SelectedContentHost" Grid.Row="1"
+                                Content="{TemplateBinding SelectedContent}"
+                                ContentTemplate="{TemplateBinding SelectedContentTemplate}"
+                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+            </Grid>
+          </ControlTemplate>
+        </TabControl.Template>
+      </TabControl>
+
+      <!-- Log -->
+      <Border Grid.Row="3" Classes="panel" Margin="0,16,0,0" Padding="14,10">
+        <Grid RowDefinitions="Auto,*">
+          <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+            <TextBlock Text="LOG" Classes="label" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="Clear" Classes="link" Click="OnClearLog" />
+          </Grid>
+          <TextBox Grid.Row="1" x:Name="LogBox" Height="150" AcceptsReturn="True" IsReadOnly="True"
+                   Classes="log" TextWrapping="NoWrap"
+                   ScrollViewer.VerticalScrollBarVisibility="Auto"
+                   ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
 </Window>

@@ -56,6 +56,10 @@ def main():
     assets = options.get("assets") or ""
     loader = options.get("loader") or os.path.join(assets, "MiniLoaderAll.bin")
     if not os.path.isfile(loader):
+        bundled = os.path.join(os.path.dirname(os.path.abspath(__file__)), "boot", "MiniLoaderAll.bin")
+        if os.path.isfile(bundled):
+            loader = bundled
+    if not os.path.isfile(loader):
         emit({"error": "miniloader not found: " + loader})
         return 1
 

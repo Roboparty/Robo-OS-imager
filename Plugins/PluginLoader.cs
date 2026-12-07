@@ -36,27 +36,19 @@ public static class PluginLoader
                 if (string.IsNullOrWhiteSpace(manifest.Id))
                     throw new InvalidDataException("manifest needs id");
 
-                var current = OperatingSystem.IsWindows() ? "windows"
-                    : OperatingSystem.IsMacOS() ? "macos"
-                    : OperatingSystem.IsLinux() ? "linux" : "other";
-                if (manifest.Platforms is { Length: > 0 } platforms &&
-                    !platforms.Contains(current, StringComparer.OrdinalIgnoreCase))
-                {
-                    Console.Error.WriteLine(
-                        $"plugin {manifest.Id}: skipped on {current} (supports {string.Join(',', platforms)})");
-                    continue;
-                }
-
+                // Platform support is advisory only: every valid plugin is
+                // loaded on every OS and invoked natively. Whether the tool
+                // exists is reported by the provider at run time.
                 var pluginDir = Path.GetDirectoryName(Path.GetFullPath(manifestPath))!;
                 if (string.Equals(manifest.Kind, "command", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (manifest.Commands is null || manifest.Commands.Count == 0)
+                    if (manifest.EffectiveCommands is null || manifest.EffectiveCommands.Count == 0)
                         throw new InvalidDataException("command plugin needs commands");
                     providers.Add(new CommandFlashProvider(manifest, pluginDir));
                 }
                 else
                 {
-                    if (string.IsNullOrWhiteSpace(manifest.Exec))
+                    if (string.IsNullOrWhiteSpace(manifest.EffectiveExec))
                         throw new InvalidDataException("process plugin needs exec");
                     providers.Add(new ProcessFlashProvider(manifest, pluginDir));
                 }

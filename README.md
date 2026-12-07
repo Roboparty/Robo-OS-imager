@@ -1,6 +1,6 @@
-# RoboParty Imager (C#)
+# Robo-OS Imager (C#)
 
-RoboParty 的跨平台烧录工具，C# / .NET 10 + Avalonia。后端通过 `IFlashProvider` 插件化：内置 Rockchip / 写盘，外部插件可覆盖或扩展任意厂商与工具。
+Robo-OS 的跨平台烧录工具，C# / .NET 10 + Avalonia。后端通过 `IFlashProvider` 插件化：内置 Rockchip / 写盘，外部插件可覆盖或扩展任意厂商与工具。
 
 - 核心能力：**Rockchip maskrom 直刷**（内置 miniloader、eMMC/SD、清 QSPI）、**写 SD/USB 镜像**（解压 + 校验）。
 - 插件：`process`（JSON 行协议，任意语言）与 `command`（manifest 声明命令模板，包装现成 CLI）。

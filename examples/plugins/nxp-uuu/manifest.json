@@ -38,5 +38,12 @@
     "linux",
     "windows",
     "macos"
-  ]
+  ],
+  "version": "1.5.243",
+  "tool": {
+    "name": "uuu",
+    "version": "1.5.243",
+    "url": "https://github.com/nxp-imx/mfgtools"
+  },
+  "icon": "icon.png"
 }

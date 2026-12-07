@@ -15,10 +15,10 @@ jobs:
         include:
           - os: ubuntu-latest
             rid: linux-x64
-            package: roboparty-imager-linux-x64.tar.gz
+            package: robo-os-imager-linux-x64.tar.gz
           - os: windows-latest
             rid: win-x64
-            package: roboparty-imager-win-x64.zip
+            package: robo-os-imager-win-x64.zip
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

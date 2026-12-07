@@ -1,0 +1,102 @@
+{
+  "id": "nvidia-tegra",
+  "name": "NVIDIA Tegra (tegrarcm / l4t)",
+  "version": "1.8",
+  "apiVersion": 1,
+  "kind": "command",
+  "platforms": [
+    "linux",
+    "windows"
+  ],
+  "overrides": {
+    "windows": {
+      "commands": {
+        "flash": [
+          [
+            "{flash}",
+            "{board}",
+            "mmcblk0p1",
+            "{image}"
+          ]
+        ],
+        "rcm": [
+          [
+            "{tegrarcm}",
+            "--list"
+          ]
+        ]
+      }
+    }
+  },
+  "modes": [
+    "flash",
+    "rcm"
+  ],
+  "forms": [
+    {
+      "id": "flash",
+      "label": "Flash Jetson (tegraflash)",
+      "fields": [
+        {
+          "name": "board",
+          "label": "Target board",
+          "kind": "choice",
+          "default": "jetson-orin-nano-devkit",
+          "choices": [
+            "jetson-orin-nano-devkit",
+            "jetson-orin-nx-devkit",
+            "jetson-agx-orin-devkit",
+            "jetson-xavier-nx-devkit"
+          ]
+        },
+        {
+          "name": "image",
+          "label": "Image / L4T package (.tar.gz)",
+          "kind": "file",
+          "required": true
+        },
+        {
+          "name": "flash",
+          "label": "flash.sh / flash.bat (optional)",
+          "kind": "text",
+          "default": "flash.sh"
+        }
+      ]
+    },
+    {
+      "id": "rcm",
+      "label": "List RCM devices",
+      "fields": [
+        {
+          "name": "tegrarcm",
+          "label": "tegrarcm (optional)",
+          "kind": "text",
+          "default": "tegrarcm"
+        }
+      ]
+    }
+  ],
+  "commands": {
+    "flash": [
+      [
+        "sudo",
+        "{flash}",
+        "{board}",
+        "mmcblk0p1",
+        "{image}"
+      ]
+    ],
+    "rcm": [
+      [
+        "{tegrarcm}",
+        "--list"
+      ]
+    ]
+  },
+  "tool": {
+    "name": "tegrarcm",
+    "version": "1.8",
+    "url": "https://github.com/NVIDIA/tegrarcm"
+  },
+  "icon": "icon.png"
+}

@@ -1,33 +1,36 @@
 {
   "id": "qcom",
-  "name": "Qualcomm (EDL / Firehose, process plugin)",
+  "name": "Qualcomm (qdl / Firehose)",
   "apiVersion": 1,
   "exec": "flasher.py",
   "interpreter": "python3",
+  "class": "board",
   "modes": [
     "flash"
   ],
   "forms": [
     {
       "id": "flash",
-      "label": "Flash (Qualcomm EDL)",
+      "label": "Flash (EDL / Firehose, FlatBuild directory)",
       "fields": [
         {
-          "name": "programmer",
-          "label": "Firehose programmer (prog_firehose_*.elf/.mbn)",
-          "kind": "file",
-          "required": true
+          "name": "directory",
+          "label": "FlatBuild / ufs 目录 (可选，默认用插件自带 boot/)",
+          "kind": "text"
         },
         {
-          "name": "rawprogram",
-          "label": "rawprogram*.xml",
-          "kind": "file",
-          "required": true
-        },
-        {
-          "name": "patch",
-          "label": "patch*.xml (optional)",
-          "kind": "file"
+          "name": "storage",
+          "label": "存储类型",
+          "kind": "choice",
+          "default": "ufs",
+          "choices": [
+            "ufs",
+            "emmc",
+            "nand",
+            "nvme",
+            "sata",
+            "spinor"
+          ]
         },
         {
           "name": "qdl",
@@ -39,6 +42,14 @@
     }
   ],
   "platforms": [
-    "linux"
-  ]
+    "linux",
+    "windows"
+  ],
+  "version": "0dfd7f4",
+  "tool": {
+    "name": "qdl",
+    "version": "0dfd7f4",
+    "url": "https://github.com/linux-msm/qdl"
+  },
+  "icon": "icon.png"
 }

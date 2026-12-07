@@ -23,11 +23,16 @@ public sealed class ProviderRegistry
 
         foreach (var plugin in PluginLoader.Discover())
         {
+            var provider = OperatingSystem.IsWindows() &&
+                           plugin.Id.Equals("generic-bmaptool", StringComparison.OrdinalIgnoreCase)
+                ? new NativeBmapProvider(plugin)
+                : plugin;
+
             var existing = providers.FindIndex(p => p.Id == plugin.Id);
             if (existing >= 0)
-                providers[existing] = plugin;
+                providers[existing] = provider;
             else
-                providers.Add(plugin);
+                providers.Add(provider);
         }
 
         return new ProviderRegistry(providers);

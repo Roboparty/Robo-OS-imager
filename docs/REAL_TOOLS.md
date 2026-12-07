@@ -28,7 +28,7 @@
 
 ## Windows 编译
 
-- 本工程已用 `dotnet publish -c Release -r win-x64 --self-contained true` 验证：产出约 106 MB 目录（含 `roboparty-imager.exe` 与 Avalonia 原生库）。
+- 本工程已用 `dotnet publish -c Release -r win-x64 --self-contained true` 验证：产出约 106 MB 目录（含 `robo-os-imager.exe` 与 Avalonia 原生库）。
 - CI 在 `windows-latest` 上 build + test 通过。
 - 厂商工具需各自提供 Windows 版（`.exe`）与驱动；Linux-first 工具见 README 平台说明。
 
