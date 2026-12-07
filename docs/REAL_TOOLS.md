@@ -12,13 +12,16 @@
 | sunxi-fel | d7bbd17 | `-p spiflash-write <addr> <file>` | apt/源码 |
 | bmaptool | 3.6 | `copy <image> <device>` | apt（bmap-tools） |
 | flashrom | 1.2 | `-p <programmer> -w <file>` | apt |
+| heimdall | 1.4.2 | `flash --<partition> <file>` | apt（heimdall-flash） |
+| uuu | 1.4.193 | `<cmdlists>`（.lst/脚本） | apt |
 | rpiboot | 2022-03 | `-d <directory>` | apt |
 | xfel | 1.4.0 | `write <addr> <file>` / `exec <addr>` | 源码（xboot/xfel） |
 | qdl | 源码构建（linux-msm） | `<prog.mbn> <program-xml> <patch-xml>` | 源码（meson/ninja，依赖 libusb/libxml2/libzip） |
 | mtkclient (`mtk`) | 1.x（git） | `w <partition> <file>` | pip（git+https://github.com/bkerler/mtkclient.git） |
-| mtk-flash | 1.3.0 | `--da <lk.bin> --fip <fip.img> --img <img> --dev <dev>` | Windows 原生（grinn-global/mtk-flash，cl.exe） |
 | edl | git | `--loader=<file> w <partition> <file>` | pip（bkerler/edl；用仓库自带 `tools/fix_edl_moduletype.py` 或 `patches/edl-moduletype-import.patch` 修 `ModuleType` 导入顺序） |
+| pyamlboot | 1.0.0 | `boot-g12.py <binary>` 等 | pip（pyamlboot） |
 | snagboot | 3.1.0 | `snagrecover ...` + `snagflash ...` | pip（snagboot） |
+| spd_dump | 源码构建 | 运行后等待设备（`libusb`） | 源码（ilyakurdyukov/spreadtrum_flash） |
 | tegrarcm | 源码构建 | `--bct=<bct> --bootloader=<bl> --loadaddr=<addr>` | 源码（需 libcrypto++/libcryptopp） |
 
 验证方法：安装/编译真实工具后，对照其 `--help`/usage 与 `examples/plugins/` 中的命令模板；再用 `--cli run` 调用（无设备时工具报“未找到设备”，说明参数被正确接受）。
@@ -39,7 +42,7 @@ tools/build-tools.sh                # 全部
 tools/build-tools.sh --only qdl,xfel
 ```
 
-- 源码构建（rkdeveloptool/xfel/qdl/tegrarcm）与 pip 工具（mtkclient/edl/snagboot）产物在 `tools/linux/`（已 gitignore）；apt 工具（rpiboot/bmaptool/flashrom/fastboot/dfu-util/sunxi-fel）走系统 PATH。
+- 源码构建（rkdeveloptool/xfel/qdl/spd_dump/tegrarcm）与 pip 工具（mtkclient/edl/pyamlboot/snagboot）产物在 `tools/linux/`（已 gitignore）；apt 工具（uuu/rpiboot/heimdall/bmaptool/flashrom/fastboot/dfu-util/sunxi-fel）走系统 PATH。
 - 程序会依次在 `<程序目录>/tools/<os>`、`tools/windows`、`tools`、当前目录同理、以及 PATH 查找；从仓库根运行即可直接用 `tools/linux`。
 - 安装 edl 后脚本会自动运行 `tools/fix_edl_moduletype.py` 修复上游导入问题。
 - CI：GitHub Actions 手动运行 **Vendor Tools** 工作流（`.github/workflows/tools.yml`），可传 `only` 子集；默认构建源码工具并上传 `vendor-tools-linux-x64` 产物。

@@ -1,0 +1,57 @@
+{
+  "id": "unisoc-spd-dump",
+  "name": "Unisoc (spd_dump)",
+  "version": "1.20260403",
+  "apiVersion": 1,
+  "kind": "command",
+  "platforms": [
+    "linux",
+    "windows"
+  ],
+  "modes": [
+    "flash"
+  ],
+  "forms": [
+    {
+      "id": "flash",
+      "label": "Flash FDL payload",
+      "fields": [
+        {
+          "name": "fdl1",
+          "label": "FDL1 loader",
+          "kind": "file",
+          "required": true
+        },
+        {
+          "name": "fdl2",
+          "label": "FDL2 loader",
+          "kind": "file",
+          "required": true
+        },
+        {
+          "name": "spd_dump",
+          "label": "spd_dump (optional)",
+          "kind": "text",
+          "default": "spd_dump"
+        }
+      ]
+    }
+  ],
+  "commands": {
+    "flash": [
+      [
+        "{spd_dump}",
+        "exec",
+        "fdl",
+        "{fdl1}",
+        "{fdl2}"
+      ]
+    ]
+  },
+  "tool": {
+    "name": "spd_dump",
+    "version": "1.20260403",
+    "url": "https://github.com/ilyakurdyukov/spreadtrum_flash"
+  },
+  "icon": "icon.png"
+}

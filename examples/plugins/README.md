@@ -29,7 +29,7 @@ Every plugin carries its own `version` in `manifest.json`, and that version is
 the **native version of the flashing tool it wraps**:
 
 - `version` - upstream tool version, e.g. `rkdeveloptool 1.32`, `xfel 1.4.0`,
-  `tegrarcm 1.8`. Tools without tagged releases use the
+  `tegrarcm 1.8`, `spd_dump 1.20260403`. Tools without tagged releases use the
   same scheme as upstream: `qdl` is versioned with `git describe --always`
   (short commit), resolved from `tools/tools.lock.json`.
 - `tool` - provenance block: `{ "name": "...", "version": "...", "url": "..." }`.

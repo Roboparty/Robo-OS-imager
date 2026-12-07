@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "note": "Windows-side plan for the 14 catalog tools. native = Windows .exe; python = pip + libusb driver; wsl = run under WSL; none = not practical on Windows.",
+  "note": "Windows-side plan for the 17 catalog tools. native = Windows .exe; python = pip + libusb driver; wsl = run under WSL; none = not practical on Windows.",
   "tools": [
     {
       "id": "rkdeveloptool",
@@ -50,6 +50,21 @@
       "notes": "bundled MSVC (cl.exe) build from dlan17/sunxi-tools A733 branch + patches/sunxi-tools-windows.patch; static zlib/libfdt"
     },
     {
+      "id": "uuu",
+      "plugin": "nxp-uuu",
+      "exe": "uuu.exe",
+      "windows": "native",
+      "source": "https://github.com/nxp-imx/mfgtools"
+    },
+    {
+      "id": "pyamlboot",
+      "plugin": "amlogic-pyamlboot",
+      "exe": "boot-g12.py",
+      "windows": "python",
+      "source": "https://github.com/superna9999/pyamlboot",
+      "notes": "pip install pyamlboot; needs libusb/USB driver"
+    },
+    {
       "id": "rpiboot",
       "plugin": "raspberry-rpiboot",
       "exe": "rpiboot.exe",
@@ -63,6 +78,20 @@
       "exe": "tegrarcm.exe",
       "windows": "native-community",
       "source": "https://github.com/NVIDIA/tegrarcm"
+    },
+    {
+      "id": "spd_dump",
+      "plugin": "unisoc-spd-dump",
+      "exe": "spd_dump.exe",
+      "windows": "native",
+      "source": "https://github.com/ilyakurdyukov/spreadtrum_flash"
+    },
+    {
+      "id": "heimdall",
+      "plugin": "samsung-heimdall",
+      "exe": "heimdall.exe",
+      "windows": "native-community",
+      "source": "https://github.com/Benjamin-Dobell/Heimdall"
     },
     {
       "id": "snagboot",

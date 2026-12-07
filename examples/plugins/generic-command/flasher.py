@@ -2,7 +2,7 @@
 """Generic process plugin: run any external tool with free-form arguments.
 
 Use this to wrap tools that are not covered by a dedicated manifest
-(tegrarcm/l4t_initrd_flash.sh, snagrecover/snagflash...).
+(pyamlboot, tegrarcm/l4t_initrd_flash.sh, spd_dump, snagrecover/snagflash...).
 Configure the command in the GUI/CLI; `{image}` in args is replaced by the
 selected image path.
 

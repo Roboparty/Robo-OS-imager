@@ -1,0 +1,49 @@
+{
+  "id": "amlogic-pyamlboot",
+  "name": "Amlogic (pyamlboot)",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "kind": "command",
+  "platforms": [
+    "linux",
+    "macos",
+    "windows"
+  ],
+  "modes": [
+    "flash"
+  ],
+  "forms": [
+    {
+      "id": "flash",
+      "label": "Boot Amlogic board via USB",
+      "fields": [
+        {
+          "name": "image",
+          "label": "Boot image (.img / u-boot)",
+          "kind": "file",
+          "required": true
+        },
+        {
+          "name": "pyamlboot",
+          "label": "boot-g12.py (optional)",
+          "kind": "text",
+          "default": "boot-g12.py"
+        }
+      ]
+    }
+  ],
+  "commands": {
+    "flash": [
+      [
+        "{pyamlboot}",
+        "{image}"
+      ]
+    ]
+  },
+  "tool": {
+    "name": "pyamlboot",
+    "version": "1.0.0",
+    "url": "https://github.com/superna9999/pyamlboot"
+  },
+  "icon": "icon.png"
+}

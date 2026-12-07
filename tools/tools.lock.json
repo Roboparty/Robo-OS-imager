@@ -5,16 +5,20 @@
     "rkdeveloptool": { "repo": "https://github.com/rockchip-linux/rkdeveloptool", "commit": "304f073752fd25c854e1bcf05d8e7f925b1f4e14", "bin": "rkdeveloptool" },
     "xfel": { "repo": "https://github.com/xboot/xfel", "commit": "e6d70013823c4c625fd8acc6b2756872f88b7c1e", "bin": "xfel" },
     "qdl": { "repo": "https://github.com/linux-msm/qdl", "commit": "78bc18c544697bdabe67ea00fb8ce05b486ebba2", "bin": "qdl" },
+    "spd_dump": { "repo": "https://github.com/ilyakurdyukov/spreadtrum_flash", "commit": "3d0582579f3521f35a4937b2e871312e4dd6c308", "bin": "spd_dump" },
     "tegrarcm": { "repo": "https://github.com/NVIDIA/tegrarcm", "commit": "f6a46f1b342fe5ff531281e605b52b2a604a8aac", "bin": "tegrarcm" }
   },
   "pip": {
     "mtkclient": { "spec": "git+https://github.com/bkerler/mtkclient.git@f591dcffa90684ea6e6973c373dd06a8a0a5c640", "version": "2.1.4", "bin": ["mtk", "mtk_gui"] },
     "edl": { "spec": "git+https://github.com/bkerler/edl.git@2ce7cf2d8e7767e0d7f1bba9b25905a5095f85c4", "version": "3.62", "bin": ["edl"], "postinstall": "tools/fix_edl_moduletype.py" },
+    "pyamlboot": { "spec": "pyamlboot==1.0.0", "version": "1.0.0", "bin": ["boot-g12.py", "boot.py"] },
     "snagboot": { "spec": "snagboot==3.1.0", "version": "3.1.0", "bin": ["snagrecover", "snagflash", "snagfactory"] }
   },
   "apt": {
     "bmaptool": "bmap-tools",
     "flashrom": "flashrom",
+    "heimdall": "heimdall-flash",
+    "uuu": "uuu",
     "rpiboot": "rpiboot",
     "fastboot": "android-sdk-platform-tools",
     "dfu-util": "dfu-util",

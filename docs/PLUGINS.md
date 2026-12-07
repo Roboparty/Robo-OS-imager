@@ -136,7 +136,7 @@ manifest 直接声明命令，主程序逐步执行（每步一个进程）。�
 
 ## 命令项与已知对应
 
-厂商→工具→插件的完整表见 [README](../README.md#支持的平台--工具)。复杂工具（`tegrarcm`、`snagboot`）用 `generic-command` 包装：设置 `tool` 与 `args`，`args` 中可用 `{image}`。
+厂商→工具→插件的完整表见 [README](../README.md#支持的平台--工具)。复杂工具（`pyamlboot`、`tegrarcm`、`spd_dump`、`snagboot`）用 `generic-command` 包装：设置 `tool` 与 `args`，`args` 中可用 `{image}`。
 
 ## 平台兼容
 
@@ -144,7 +144,7 @@ manifest 直接声明命令，主程序逐步执行（每步一个进程）。�
 - `--cli providers` 会显示 `[linux]` / `[linux,windows,macos]` 等。
 - Python 进程插件：Windows 上 `python3` 常不存在，主程序会按 `python3 → python → py` 回退解释器。
 - 命令插件：Windows 下裸程序名会补 `.exe` 从 PATH 解析；工具本身是否存在仍取决于安装。
-- Linux-first 工具（bmaptool、flashrom、xfel、sunxi-fel、qdl、tegrarcm、snagboot）在 Windows 需自备工具或 WSL。
+- Linux-first 工具（bmaptool、flashrom、xfel、sunxi-fel、qdl、tegrarcm、spd_dump、snagboot）在 Windows 需自备工具或 WSL。
 
 ## 插件版本管理
 
