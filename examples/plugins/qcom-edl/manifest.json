@@ -14,9 +14,9 @@
       "fields": [
         {
           "name": "loader",
-          "label": "Firehose loader (prog_firehose_*.elf/.mbn)",
+          "label": "Firehose loader (默认 boot/prog_firehose_ddr.elf，魔方派3同源)",
           "kind": "file",
-          "required": true
+          "default": "boot/prog_firehose_ddr.elf"
         },
         {
           "name": "partition",
