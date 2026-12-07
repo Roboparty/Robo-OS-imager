@@ -59,10 +59,10 @@
     {
       "id": "pyamlboot",
       "plugin": "amlogic-pyamlboot",
-      "exe": "boot-g12.py",
-      "windows": "python",
+      "exe": "boot-g12.exe",
+      "windows": "native",
       "source": "https://github.com/superna9999/pyamlboot",
-      "notes": "pip install pyamlboot; needs libusb/USB driver"
+      "notes": "pyinstaller onefile build of boot-g12.py (tools/windows/pyamlboot); bundles Python, needs libusb/WinUSB driver"
     },
     {
       "id": "rpiboot",
