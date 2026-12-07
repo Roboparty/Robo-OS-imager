@@ -19,7 +19,7 @@
       "fields": [
         {
           "name": "image",
-          "label": "Boot image (.img / u-boot)",
+          "label": "Boot image (default boot/odroid-n2/u-boot.bin; or pick boot/<board>/)",
           "kind": "file",
           "required": true
         },
