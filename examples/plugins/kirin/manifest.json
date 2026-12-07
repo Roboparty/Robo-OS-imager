@@ -27,8 +27,7 @@
         {
           "name": "partition",
           "label": "Partition",
-          "kind": "text",
-          "required": true
+          "kind": "text"
         },
         {
           "name": "fastboot",
@@ -59,5 +58,10 @@
     "version": "1.0.0",
     "url": "https://github.com/nmeum/android-tools"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "deviceDefaults": {
+    "*": {
+      "partition": "boot"
+    }
+  }
 }

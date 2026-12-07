@@ -19,8 +19,7 @@
         {
           "name": "partition",
           "label": "Partition (e.g. BOOT)",
-          "kind": "text",
-          "required": true
+          "kind": "text"
         },
         {
           "name": "image",
@@ -64,5 +63,10 @@
     "version": "1.4.2",
     "url": "https://github.com/Benjamin-Dobell/Heimdall"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "deviceDefaults": {
+    "*": {
+      "partition": "boot"
+    }
+  }
 }

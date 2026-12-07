@@ -6,12 +6,18 @@ internal static class PluginForms
 {
     public static IReadOnlyList<ModeSpec> Build(PluginManifest manifest)
     {
+        // Fallback "*" defaults so the GUI pre-fills per-plugin internal fields
+        // (partition/loader/address/...) even when each field has no own default.
+        IReadOnlyDictionary<string, string>? wild = null;
+        if (manifest.DeviceDefaults is { Count: > 0 } dd && dd.TryGetValue("*", out var w))
+            wild = w;
+
         if (manifest.Forms is { Count: > 0 })
         {
             return manifest.Forms.Select(form => new ModeSpec(
                 string.IsNullOrEmpty(form.Id) ? "default" : form.Id,
                 form.Label ?? form.Id,
-                (form.Fields ?? new List<PluginField>()).Select(ToFieldSpec).ToList()))
+                (form.Fields ?? new List<PluginField>()).Select(f => ToFieldSpec(f, wild)).ToList()))
                 .ToList();
         }
 
@@ -25,13 +31,19 @@ internal static class PluginForms
             .ToList();
     }
 
-    private static FieldSpec ToFieldSpec(PluginField field) => new(
-        field.Name,
-        string.IsNullOrEmpty(field.Label) ? field.Name : field.Label!,
-        ParseKind(field.Kind),
-        field.Required,
-        field.Default,
-        field.Choices);
+    private static FieldSpec ToFieldSpec(PluginField field, IReadOnlyDictionary<string, string>? wild)
+    {
+        var def = field.Default;
+        if (string.IsNullOrEmpty(def) && wild is not null && wild.TryGetValue(field.Name, out var w))
+            def = w;
+        return new(
+            field.Name,
+            string.IsNullOrEmpty(field.Label) ? field.Name : field.Label!,
+            ParseKind(field.Kind),
+            field.Required,
+            def,
+            field.Choices);
+    }
 
     private static FieldKind ParseKind(string? kind) => (kind ?? string.Empty).ToLowerInvariant() switch
     {

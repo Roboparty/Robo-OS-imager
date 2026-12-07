@@ -43,6 +43,11 @@ public sealed class PluginManifest
     // Optional UI forms. When present, the GUI renders these directly.
     public List<PluginForm>? Forms { get; set; }
 
+    // Per-board (device) defaults for internal fields (partition/loader/address/...).
+    // Key "*" is the fallback for any device. Selected by the `device` option, so
+    // internal details auto-fill per board variant instead of being hard-required.
+    public Dictionary<string, Dictionary<string, string>>? DeviceDefaults { get; set; }
+
     // For kind=command: mode -> list of steps, each step a list of argv tokens.
     // Tokens may use {field}, {image}, {assets}, {pluginDir}.
     public Dictionary<string, List<List<string>>>? Commands { get; set; }

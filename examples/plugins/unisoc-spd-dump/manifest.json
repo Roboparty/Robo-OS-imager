@@ -24,8 +24,7 @@
         {
           "name": "fdl1",
           "label": "FDL1 loader",
-          "kind": "file",
-          "required": true
+          "kind": "file"
         },
         {
           "name": "fdl2",
@@ -58,5 +57,10 @@
     "version": "1.20260403",
     "url": "https://github.com/ilyakurdyukov/spreadtrum_flash"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "deviceDefaults": {
+    "*": {
+      "fdl1": "boot/nor_fdl1.bin"
+    }
+  }
 }

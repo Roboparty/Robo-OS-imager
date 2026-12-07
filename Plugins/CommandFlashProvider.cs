@@ -60,6 +60,18 @@ public sealed class CommandFlashProvider : IFlashProvider
     {
         var merged = new Dictionary<string, string>(options);
 
+        // Per-board defaults first (user options still win): specific device, then "*".
+        if (_manifest.DeviceDefaults is { Count: > 0 } dd)
+        {
+            var dev = merged.TryGetValue("device", out var d) ? d : "";
+            if (!string.IsNullOrEmpty(dev) && dd.TryGetValue(dev, out var perDev))
+                foreach (var kv in perDev)
+                    if (!merged.ContainsKey(kv.Key)) merged[kv.Key] = kv.Value;
+            if (dd.TryGetValue("*", out var wild))
+                foreach (var kv in wild)
+                    if (!merged.ContainsKey(kv.Key)) merged[kv.Key] = kv.Value;
+        }
+
         // Apply form defaults (tool paths, addresses, ...) so detect/detect-like
         // commands and CLI calls do not fail on missing {tokens}.
         foreach (var form in Forms)
