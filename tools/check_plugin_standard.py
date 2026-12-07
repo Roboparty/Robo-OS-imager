@@ -2,12 +2,12 @@
 """Conformance check for the unified plugin standard (docs/PLUGIN_STANDARD.md).
 
 For every example plugin it reports, per the standard:
-  - command plugins must expose `device` + `image` in their `flash` form
-  - the flashing tool should be a native Windows CLI (tools/windows/tools.manifest.json)
-  - the device's BootLoader binaries live in boot/<device>/*.bin
+  - the write form (flash/write/spiflash) exposes a canonical `device`
+  - it takes an image input (`image`, or a package/dir/script alias)
+  - the flashing tool is a native Windows CLI (tools/windows/tools.manifest.json)
+  - the device's BootLoader binaries live in boot/<device>/ (*.bin)
 
 Usage:  python tools/check_plugin_standard.py [--json]
-Exit code 0 always (report tool); prints a table.
 """
 import json
 import os
@@ -17,15 +17,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUGINS = os.path.join(ROOT, "examples", "plugins")
 TOOLS_MANIFEST = os.path.join(ROOT, "tools", "windows", "tools.manifest.json")
 
-# canonical 'device' selectors and legacy aliases
-DEVICE_ALIASES = {"device", "board", "dev", "directory", "package", "partition", "serial", "port"}
-IMAGE_ALIASES = {"image", "image_dir", "package", "script", "fdl1", "file"}
+WRITE_MODES = {"flash", "write", "spiflash"}
+IMAGE_FIELDS = {"image", "image_dir", "package", "script", "directory", "fdl1", "file"}
 BIN_EXT = {".bin", ".img", ".elf", ".efi", ".mbn", ".itb", ".fv"}
 
 
 def load_tools():
     try:
-        with open(TOOLS_MANIFEST, encoding="utf-8") as f:
+        with open(TOOLS_MANIFEST, encoding="utf-8-sig") as f:
             j = json.load(f)
         return {t["plugin"]: t.get("windows", "?") for t in j.get("tools", [])}
     except Exception:
@@ -34,8 +33,7 @@ def load_tools():
 
 def boot_bins(plugin_dir):
     n = 0
-    boot = os.path.join(plugin_dir, "boot")
-    for base, _dirs, files in os.walk(boot):
+    for base, _dirs, files in os.walk(os.path.join(plugin_dir, "boot")):
         for fn in files:
             if os.path.splitext(fn)[1].lower() in BIN_EXT:
                 n += 1
@@ -50,47 +48,50 @@ def main():
         mpath = os.path.join(pdir, "manifest.json")
         if not os.path.isfile(mpath):
             continue
-        with open(mpath, encoding="utf-8") as f:
+        with open(mpath, encoding="utf-8-sig") as f:
             m = json.load(f)
         pid = m.get("id", d)
-        kind = m.get("kind", "process")
+        kinds = m.get("kind", "process")
         modes = m.get("modes", [])
-        # collect field names for the flash form (or all forms)
-        fields = set()
+
+        write_form = None
         for form in m.get("forms", []):
-            if form.get("id") == "flash" or "flash" in modes:
-                for fld in form.get("fields", []):
-                    fields.add(fld.get("name"))
+            if form.get("id") in WRITE_MODES:
+                write_form = form
+                break
+        fields = {x.get("name") for x in (write_form or {}).get("fields", [])}
+
         has_device = "device" in fields
-        device_alias = sorted(fields & DEVICE_ALIASES)
-        has_image = "image" in fields
-        image_alias = sorted(fields & IMAGE_ALIASES)
+        has_image = "image" in fields or bool(fields & IMAGE_FIELDS)
+        special = write_form is None  # e.g. raspberry-rpiboot expose/recovery
         win = tools.get(pid, tools.get(m.get("tool", {}).get("name", ""), "?"))
         bins = boot_bins(pdir)
-        conform = (has_device and has_image)
+        conform = (write_form is not None) and has_device and has_image
 
-        rows.append({
-            "id": pid, "kind": kind, "flash": "flash" in modes,
-            "device": has_device, "image": has_image,
-            "device_aliases": device_alias, "image_aliases": image_alias,
-            "tool_win": win, "bins": bins, "conform": conform,
-        })
+        rows.append({"id": pid, "kind": kinds, "write": write_form is not None,
+                     "special": special, "device": has_device, "image": has_image,
+                     "tool_win": win, "bins": bins, "conform": conform})
 
     if "--json" in sys.argv:
         print(json.dumps(rows, indent=2))
         return 0
 
-    print(f"{'plugin':22} {'flash':5} {'device':6} {'image':5} {'tool(win)':14} {'bins':4} {'conform'}")
-    print("-" * 78)
+    print(f"{'plugin':22} {'write':6} {'device':6} {'image':6} {'tool(win)':16} {'bins':4} status")
+    print("-" * 82)
     nconf = 0
     for r in rows:
         if r["conform"]:
             nconf += 1
-        dev = "Y" if r["device"] else ("~" + ",".join(r["device_aliases"])[:8] if r["device_aliases"] else "-")
-        img = "Y" if r["image"] else ("~" + ",".join(r["image_aliases"])[:8] if r["image_aliases"] else "-")
-        print(f"{r['id']:22} {'Y' if r['flash'] else '-':5} {dev:6} {img:5} {r['tool_win']:14} {r['bins']:<4} {'OK' if r['conform'] else 'TODO'}")
-    print("-" * 78)
-    print(f"{nconf}/{len(rows)} conform to device+image; the rest need field normalization (device/image).")
+            st = "OK"
+        elif r["special"]:
+            st = "SPECIAL"
+        else:
+            st = "TODO"
+        print(f"{r['id']:22} {'Y' if r['write'] else '-':6} {'Y' if r['device'] else '-':6} "
+              f"{'Y' if r['image'] else '-':6} {r['tool_win']:16} {r['bins']:<4} {st}")
+    print("-" * 82)
+    print(f"{nconf}/{len(rows)} conform (device + image on the write form). "
+          f"SPECIAL = no plain write form (e.g. expose/recovery).")
     return 0
 
 

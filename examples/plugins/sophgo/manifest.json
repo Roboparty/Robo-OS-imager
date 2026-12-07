@@ -14,6 +14,11 @@
       "label": "USB download via usb_dl (CviBurn CLI)",
       "fields": [
         {
+          "name": "device",
+          "label": "设备/目标 (board · SoC · 串口 · 块设备)",
+          "kind": "text"
+        },
+        {
           "name": "image_dir",
           "label": "Firmware dir (upgrade.zip extracted: fip.bin/boot/rootfs)",
           "kind": "text",

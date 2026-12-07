@@ -13,6 +13,11 @@
       "label": "Write a partition (EDL / Firehose)",
       "fields": [
         {
+          "name": "device",
+          "label": "设备/目标 (board · SoC · 串口 · 块设备)",
+          "kind": "text"
+        },
+        {
           "name": "loader",
           "label": "Firehose loader (默认 boot/prog_firehose_ddr.elf，魔方派3同源)",
           "kind": "file",

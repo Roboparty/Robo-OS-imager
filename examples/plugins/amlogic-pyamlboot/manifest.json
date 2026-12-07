@@ -18,6 +18,11 @@
       "label": "Boot Amlogic board via USB",
       "fields": [
         {
+          "name": "device",
+          "label": "设备/目标 (board · SoC · 串口 · 块设备)",
+          "kind": "text"
+        },
+        {
           "name": "image",
           "label": "Boot image (default boot/odroid-n2/u-boot.bin; or pick boot/<board>/)",
           "kind": "file",

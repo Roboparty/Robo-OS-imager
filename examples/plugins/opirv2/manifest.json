@@ -17,6 +17,11 @@
       "label": "Flash eMMC via U-Boot fastboot (FSBL -> U-Boot -> partitions)",
       "fields": [
         {
+          "name": "device",
+          "label": "设备/目标 (board · SoC · 串口 · 块设备)",
+          "kind": "text"
+        },
+        {
           "name": "package",
           "label": "K1 package dir (FSBL.bin, u-boot.itb, opensbi, bootfs.img, rootfs)",
           "kind": "text",

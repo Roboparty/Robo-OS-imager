@@ -13,6 +13,11 @@
       "label": "Write partition (MediaTek BROM)",
       "fields": [
         {
+          "name": "device",
+          "label": "设备/目标 (board · SoC · 串口 · 块设备)",
+          "kind": "text"
+        },
+        {
           "name": "image",
           "label": "Partition image",
           "kind": "file",

@@ -111,30 +111,13 @@ examples/plugins/<command-plugin>/
 
 ---
 
-## 5. 当前对齐情况
+## 5. 当前对齐情况（可执行检查：`python tools/check_plugin_standard.py`）
 
-> 图例：✅ 符合；🟡 字段名需归一（device/board/directory/package）；▫️ 资源随板补
+**29/31 符合**：所有带 write 表单（`flash`/`write`/`spiflash`）的插件都有 `device` + `image`。
 
-| 插件 | device 字段 | image 字段 | 工具原生 | 资源 |
-|---|---|---|---|---|
-| mtk-genio | `dev`（需 → `device`） | `image` ✅ | mtk-flash ✅ | `boot/x8390/lk.bin` ✅ |
-| qcom | `directory`（需 → `device`） | `directory`+qdl | qdl ✅ | `boot/*` ✅ |
-| rockchip | —（storage 选） | `image` ✅ | rkdeveloptool ✅ | `boot/MiniLoaderAll.bin` ✅ |
-| allwinner-sunxi-fel | —（spiflash offset） | `image` ✅ | sunxi-fel ✅ | `boot/emmc-thunk.bin` ✅ |
-| allwinner-xfel | —（address） | `image` ✅ | xfel ✅ | 工具自带 payload |
-| raspberry-rpiboot | — | `directory` | rpiboot ✅ | mass-storage-gadget64 ✅ |
-| nvidia-tegra | `board` ✅ | `image` ✅ | tegrarcm/tegrarcm_v2 ✅ | `boot/jetson-orin-nx/*` ✅ |
-| ti-am62x | — | `image` ✅ | dfu-util 🟡 | tiboot3/tispl/u-boot ▫️ |
-| cix | `device` ✅ | `image` ✅ | dd 🟡 | BIOS ▫️ |
-| opirv2 | — | `package` | fastboot 🟡 | K1 固件 ▫️ |
-| rdk | — | `package` | fastboot 🟡 | hobot-miniboot ▫️ |
-| sophgo | — | `image_dir` | usb_dl 🟡 | upgrade.zip ▫️ |
-| ascend | `device` ✅ | `image` ✅ | dd / imager 🟡 | OS 镜像 ▫️ |
-| amlogic-pyamlboot | — | `image` ✅ | boot-g12.exe ✅ | 17 板 u-boot ✅ |
-| unisoc-spd-dump | —（fdl1/fdl2） | — | spd_dump.exe ✅ | `boot/nor_fdl1.bin` ✅ |
-| nxp-uuu | —（script） | — | uuu.exe ✅ | img-boot ▫️ |
-| samsung-heimdall | `partition` | `image` ✅ | heimdall 🟡 | sboot ▫️ |
-| xiaomi / kirin / hisilicon / c905 | `partition` | `image` ✅ | fastboot 🟡 | 固件包 ▫️ |
-| loongson | `device` ✅ | `image` ✅ | dd 🟡 | 镜像 ▫️ |
+- ✅ **29 个符合**：MTK · 高通 · RK · 全志 · 树莓派(命令) · 英伟达 · TI · CIX · 地瓜 · opirv2 · 算能 · 晶晨 · 紫光 · NXP · 三星 · 小米 · 麒麟 · 昇腾 · 海思 · 匠芯创 · C905 + `generic-bmaptool/dfu/fastboot/flashrom/snagboot`
+- ◻ **SPECIAL（2 个）**（无普通 img-write 表单，不属于「img 烧录」）：
+  - `generic-command`：free-form run
+  - `raspberry-rpiboot`：`expose`/`recovery`（把 eMMC 变 U 盘，随后用内置「写 SD/USB」写 img）
 
-**下一步归一**（把 `dev`/`directory`/`package`/`board`/`partition` 统一成 `device`，并把 `image_dir`/`package` 收敛成 `image`），见 `docs/PLUGINS.md` 字段说明。
+> 工具原生性见 `tools/windows/tools.manifest.json`；资源的 BL 见各插件 `boot/<device>/`，缺的按 §3.4 在 README 标注。

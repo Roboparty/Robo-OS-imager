@@ -14,7 +14,7 @@
         "flash": [
           [
             "{flash}",
-            "{board}",
+            "{device}",
             "mmcblk0p1",
             "{image}"
           ]
@@ -38,7 +38,7 @@
       "label": "Flash Jetson (tegraflash)",
       "fields": [
         {
-          "name": "board",
+          "name": "device",
           "label": "Target board",
           "kind": "choice",
           "default": "jetson-orin-nano-devkit",
@@ -81,7 +81,7 @@
       [
         "sudo",
         "{flash}",
-        "{board}",
+        "{device}",
         "mmcblk0p1",
         "{image}"
       ]

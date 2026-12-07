@@ -17,6 +17,11 @@
       "label": "Flash miniboot/system via U-Boot fastboot (fastboot 0)",
       "fields": [
         {
+          "name": "device",
+          "label": "设备/目标 (board · SoC · 串口 · 块设备)",
+          "kind": "text"
+        },
+        {
           "name": "package",
           "label": "Package dir (miniboot.img + system images)",
           "kind": "text",

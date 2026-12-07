@@ -17,6 +17,11 @@
       "label": "DFU boot chain + write eMMC/SD (tiboot3 -> tispl -> u-boot)",
       "fields": [
         {
+          "name": "device",
+          "label": "设备/目标 (board · SoC · 串口 · 块设备)",
+          "kind": "text"
+        },
+        {
           "name": "image",
           "label": "Image (.img, auto-extracts tiboot3.bin/tispl.bin/u-boot.img)",
           "kind": "file",

@@ -17,6 +17,11 @@
       "label": "Flash FDL payload",
       "fields": [
         {
+          "name": "device",
+          "label": "设备/目标 (board · SoC · 串口 · 块设备)",
+          "kind": "text"
+        },
+        {
           "name": "fdl1",
           "label": "FDL1 loader",
           "kind": "file",

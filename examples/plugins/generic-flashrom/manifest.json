@@ -12,6 +12,11 @@
       "label": "flashrom write",
       "fields": [
         {
+          "name": "device",
+          "label": "设备/目标 (board · SoC · 串口 · 块设备)",
+          "kind": "text"
+        },
+        {
           "name": "image",
           "label": "Firmware image",
           "kind": "file",
