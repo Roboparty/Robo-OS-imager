@@ -53,12 +53,9 @@ def main():
         return 1
 
     image = request.get("image") or ""
-    partition = options.get("partition") or ""
+    partition = options.get("partition") or "boot"
     if not os.path.isfile(image):
         emit({"error": "image not found: " + image})
-        return 1
-    if not partition:
-        emit({"error": "partition is required"})
         return 1
 
     code = run(tool + ["w", partition, image])

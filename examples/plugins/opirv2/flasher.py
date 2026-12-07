@@ -92,14 +92,15 @@ def main():
     uboot = f("u-boot.itb", "u-boot-opensbi.itb")
     opensbi = f("fw_dynamic.itb", "opensbi.itb")
     bootfs = f("bootfs.img")
-    rootfs = f("rootfs.ext4", "rootfs.img")
+    req_image = request.get("image") or ""
+    rootfs = req_image if (req_image and os.path.isfile(req_image)) else f("rootfs.ext4", "rootfs.img")
     gpt = f("partition_universal.json")
     bootinfo = f("bootinfo_emmc.bin")
     env = f("env.bin")
 
-    for name, p in (("FSBL.bin", fsbl), ("u-boot.itb", uboot), ("partition_universal.json", gpt)):
+    for name, p in (("FSBL.bin", fsbl), ("u-boot.itb", uboot), ("image/rootfs", rootfs)):
         if not p:
-            emit({"error": f"missing {name} in {base} (put K1 package files in boot/)"})
+            emit({"error": f"missing {name} (bundle BL in boot/rv2/, pass the .img as image)"})
             return 1
 
     emit({"log": "entering BROM-Fastboot: stage FSBL -> U-Boot"})
@@ -112,7 +113,9 @@ def main():
     want(fastboot, "continue")
     time.sleep(1)
 
-    steps = [("gpt", gpt)]
+    steps = []
+    if gpt:
+        steps.append(("gpt", gpt))
     if bootinfo:
         steps.append(("bootinfo", bootinfo))
     steps.append(("fsbl", fsbl))

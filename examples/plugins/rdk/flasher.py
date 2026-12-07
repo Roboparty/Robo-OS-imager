@@ -56,15 +56,17 @@ def main():
         return 2
 
     pkg = (options.get("package") or "").strip()
-    base = pkg if pkg and os.path.isdir(pkg) else str(Path(__file__).resolve().parent / "boot")
-    if not os.path.isdir(base):
-        emit({"error": "package not found: " + base})
-        return 1
+    boot = str(Path(__file__).resolve().parent / "boot")
+    base = pkg if pkg and os.path.isdir(pkg) else boot
 
     files = sorted(glob.glob(os.path.join(base, "*.img")) +
-                   glob.glob(os.path.join(base, "*.bin")))
+                   glob.glob(os.path.join(base, "*.bin")) +
+                   glob.glob(os.path.join(boot, "*", "*.img")))  # bundled boot/<board>/
+    req_image = request.get("image") or ""
+    if req_image and os.path.isfile(req_image) and req_image not in files:
+        files.append(req_image)
     if not files:
-        emit({"error": "no *.img/*.bin found in " + base})
+        emit({"error": "no images found (pass the .img as image; BL in boot/)"})
         return 1
 
     # miniboot first (bootloader), then the rest

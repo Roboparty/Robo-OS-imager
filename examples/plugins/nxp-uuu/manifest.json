@@ -17,8 +17,8 @@
           "kind": "text"
         },
         {
-          "name": "script",
-          "label": "uuu script (.lst)",
+          "name": "image",
+          "label": "uuu script (.lst) or bootloader image",
           "kind": "file",
           "required": true
         },
@@ -35,7 +35,7 @@
     "write": [
       [
         "{uuu}",
-        "{script}"
+        "{image}"
       ]
     ]
   },

@@ -22,10 +22,15 @@
           "kind": "text"
         },
         {
+          "name": "image",
+          "label": "Image (.img, rootfs)",
+          "kind": "file",
+          "required": true
+        },
+        {
           "name": "package",
           "label": "K1 package dir (FSBL.bin, u-boot.itb, opensbi, bootfs.img, rootfs)",
-          "kind": "text",
-          "required": true
+          "kind": "text"
         },
         {
           "name": "fastboot",

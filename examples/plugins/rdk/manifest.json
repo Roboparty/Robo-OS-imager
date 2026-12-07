@@ -22,10 +22,15 @@
           "kind": "text"
         },
         {
+          "name": "image",
+          "label": "Image (.img, system)",
+          "kind": "file",
+          "required": true
+        },
+        {
           "name": "package",
           "label": "Package dir (miniboot.img + system images)",
-          "kind": "text",
-          "required": true
+          "kind": "text"
         },
         {
           "name": "fastboot",

@@ -22,7 +22,7 @@
           "name": "image_dir",
           "label": "Firmware dir (upgrade.zip extracted, or bundled boot/duo/: fip.bin/boot.sd)",
           "kind": "text",
-          "required": true
+          "default": "boot/duo"
         },
         {
           "name": "chip",

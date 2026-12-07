@@ -26,8 +26,7 @@
         {
           "name": "partition",
           "label": "Partition name",
-          "kind": "text",
-          "required": true
+          "kind": "text"
         },
         {
           "name": "mtk",
@@ -49,5 +48,10 @@
     "version": "2.1.4",
     "url": "https://github.com/bkerler/mtkclient"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "deviceDefaults": {
+    "*": {
+      "partition": "boot"
+    }
+  }
 }
