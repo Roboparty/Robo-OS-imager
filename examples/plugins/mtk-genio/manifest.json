@@ -32,8 +32,8 @@
           "kind": "file"
         },
         {
-          "name": "dev",
-          "label": "Serial device (auto / COM13 / /dev/ttyACM0)",
+          "name": "device",
+          "label": "设备 / 串口 (auto / COM13 / /dev/ttyACM0)",
           "kind": "text",
           "default": "auto"
         },

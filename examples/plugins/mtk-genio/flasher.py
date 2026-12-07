@@ -161,7 +161,7 @@ def main():
     image_path = Path(image)
     da = (options.get("da") or "").strip() or find_sibling(image_path, ".lk.bin", "lk.bin")
     fip = (options.get("fip") or "").strip() or find_sibling(image_path, ".fip.img", "fip.img")
-    dev = (options.get("dev") or "auto").strip() or "auto"
+    dev = (options.get("device") or "auto").strip() or "auto"
     preserve = str(options.get("preserve_boot1") or "true").lower() == "true"
     tool = shlex.split(options.get("mtk_flash") or "mtk-flash")
 
