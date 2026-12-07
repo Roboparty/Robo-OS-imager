@@ -1,34 +1,30 @@
 {
   "id": "raspberry-rpiboot",
-  "name": "Raspberry Pi (rpiboot)",
+  "name": "Raspberry Pi CM (rpiboot, direct img flash)",
   "apiVersion": 1,
-  "kind": "command",
+  "kind": "process",
   "class": "storage",
+  "exec": "flasher.py",
+  "interpreter": "python3",
   "modes": [
+    "flash",
     "expose",
-    "recovery"
+    "detect"
   ],
   "forms": [
     {
-      "id": "expose",
-      "label": "Expose eMMC as a block device (mass-storage-gadget)",
+      "id": "flash",
+      "label": "Flash img to CM eMMC (rpiboot expose + write)",
       "fields": [
         {
-          "name": "rpiboot",
-          "label": "rpiboot command (optional)",
-          "kind": "text",
-          "default": "rpiboot"
-        }
-      ]
-    },
-    {
-      "id": "recovery",
-      "label": "Boot from a custom directory (EEPROM recovery etc.)",
-      "fields": [
+          "name": "device",
+          "label": "目标设备 (/dev/sdX、\\\\.\\PhysicalDriveN；空=自动检测新盘)",
+          "kind": "text"
+        },
         {
-          "name": "directory",
-          "label": "Boot files directory (-d)",
-          "kind": "text",
+          "name": "image",
+          "label": "Image (.img / .img.xz / .img.gz / .zip)",
+          "kind": "file",
           "required": true
         },
         {
@@ -36,28 +32,40 @@
           "label": "rpiboot command (optional)",
           "kind": "text",
           "default": "rpiboot"
+        },
+        {
+          "name": "directory",
+          "label": "Boot files dir (-d, optional)",
+          "kind": "text"
         }
       ]
+    },
+    {
+      "id": "expose",
+      "label": "Expose eMMC as a block device (then write separately)",
+      "fields": [
+        {
+          "name": "rpiboot",
+          "label": "rpiboot command (optional)",
+          "kind": "text",
+          "default": "rpiboot"
+        },
+        {
+          "name": "directory",
+          "label": "Boot files dir (-d, optional)",
+          "kind": "text"
+        }
+      ]
+    },
+    {
+      "id": "detect",
+      "label": "List block devices",
+      "fields": []
     }
   ],
-  "commands": {
-    "expose": [
-      [
-        "{rpiboot}"
-      ]
-    ],
-    "recovery": [
-      [
-        "{rpiboot}",
-        "-d",
-        "{directory}"
-      ]
-    ]
-  },
   "platforms": [
     "linux",
-    "windows",
-    "macos"
+    "windows"
   ],
   "version": "2026.11.3",
   "tool": {
