@@ -1,0 +1,49 @@
+{
+  "id": "opirv2",
+  "name": "Orange Pi RV2 (SpacemiT K1, fastboot)",
+  "version": "36.0.0",
+  "apiVersion": 1,
+  "kind": "process",
+  "class": "board",
+  "exec": "flasher.py",
+  "interpreter": "python3",
+  "modes": [
+    "flash",
+    "detect"
+  ],
+  "forms": [
+    {
+      "id": "flash",
+      "label": "Flash eMMC via U-Boot fastboot (FSBL -> U-Boot -> partitions)",
+      "fields": [
+        {
+          "name": "package",
+          "label": "K1 package dir (FSBL.bin, u-boot.itb, opensbi, bootfs.img, rootfs)",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "fastboot",
+          "label": "fastboot command (optional)",
+          "kind": "text",
+          "default": "fastboot"
+        }
+      ]
+    },
+    {
+      "id": "detect",
+      "label": "List fastboot devices",
+      "fields": []
+    }
+  ],
+  "platforms": [
+    "linux",
+    "windows"
+  ],
+  "tool": {
+    "name": "fastboot",
+    "version": "36.0.0",
+    "url": "https://github.com/nmeum/android-tools"
+  },
+  "icon": "icon.png"
+}
