@@ -82,13 +82,14 @@ def main():
 
     def f(*names):
         for n in names:
-            for cand in (os.path.join(base, n), os.path.join(base, "factory", n)):
+            for cand in (os.path.join(base, n), os.path.join(base, "rv2", n),
+                         os.path.join(base, "factory", n)):
                 if os.path.isfile(cand):
                     return cand
         return ""
 
     fsbl = f("FSBL.bin")
-    uboot = f("u-boot.itb")
+    uboot = f("u-boot.itb", "u-boot-opensbi.itb")
     opensbi = f("fw_dynamic.itb", "opensbi.itb")
     bootfs = f("bootfs.img")
     rootfs = f("rootfs.ext4", "rootfs.img")
