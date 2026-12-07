@@ -40,6 +40,7 @@
     <None Include="tools/windows/rpiboot/**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="tools/windows/qdl/**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="tools/windows/sunxi-fel/**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="tools/windows/tegrarcm/**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="tools/fix_edl_moduletype.py" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

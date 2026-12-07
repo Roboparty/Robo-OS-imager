@@ -76,8 +76,9 @@
       "id": "tegrarcm",
       "plugin": "nvidia-tegra",
       "exe": "tegrarcm.exe",
-      "windows": "native-community",
-      "source": "https://github.com/NVIDIA/tegrarcm"
+      "windows": "native",
+      "source": "https://github.com/NVIDIA/tegrarcm",
+      "notes": "bundled MSVC (cl.exe) build with patches/tegrarcm-windows.patch; Crypto++ replaced by Windows BCrypt AES-CMAC, RSA-PSS stubbed. Covers Tegra20/30/114/124 (not Orin/Tegra234)"
     },
     {
       "id": "spd_dump",

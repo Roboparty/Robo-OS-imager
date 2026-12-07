@@ -22,6 +22,7 @@ set "RP=C:\Users\yjb23.MIKU\AppData\Local\Temp\opencode\ports\usbboot"
 set "ZLIB=C:\Users\yjb23.MIKU\AppData\Local\Temp\opencode\ports\zlib"
 set "DTC=C:\Users\yjb23.MIKU\AppData\Local\Temp\opencode\ports\dtc"
 set "SUNXI=C:\Users\yjb23.MIKU\AppData\Local\Temp\opencode\ports\sunxi-tools"
+set "TEGRA=C:\Users\yjb23.MIKU\AppData\Local\Temp\opencode\ports\tegrarcm"
 set "OUT=D:\openai\Robo-OS-imager\tools\windows"
 
 rem ---- rkdeveloptool (C++) ----
@@ -71,6 +72,13 @@ cl /nologo /O2 /DNO_MMAP /D_CRT_SECURE_NO_WARNINGS /I. /Iinclude /I"%SHIMS%" /FI
 if errorlevel 1 ( popd & echo ERROR: sunxi-fel build failed & exit /b 1 )
 popd
 
+rem ---- tegrarcm (C, NVIDIA Tegra RCM) ----
+echo === building tegrarcm ===
+pushd "%TEGRA%\src"
+cl /nologo /O2 /std:c11 /D_CRT_SECURE_NO_WARNINGS /I. /I"%SHIMS%" /FI"%SHIMS%\win32_compat.h" /I"%LIBUSB%\include" main.c rcm.c nv3p.c usb.c debug.c aes-cmac-msvc.c rsa-pss-stub.c "%SHIMS%\getopt_long.c" /link /OUT:tegrarcm.exe "%LIBUSB%\VS2022\MS64\dll\libusb-1.0.lib" bcrypt.lib ws2_32.lib
+if errorlevel 1 ( popd & echo ERROR: tegrarcm build failed & exit /b 1 )
+popd
+
 rem ---- install ----
 echo === installing ===
 copy /y "%RK%\rkdeveloptool.exe" "%OUT%\rkdeveloptool\" >nul
@@ -84,6 +92,9 @@ copy /y "%LIBXML%\bin\x64\xml2.dll" "%OUT%\qdl\xml2.dll" >nul
 if not exist "%OUT%\sunxi-fel" mkdir "%OUT%\sunxi-fel"
 copy /y "%SUNXI%\sunxi-fel.exe" "%OUT%\sunxi-fel\" >nul
 copy /y "%LIBUSB%\VS2022\MS64\dll\libusb-1.0.dll" "%OUT%\sunxi-fel\libusb-1.0.dll" >nul
+if not exist "%OUT%\tegrarcm" mkdir "%OUT%\tegrarcm"
+copy /y "%TEGRA%\src\tegrarcm.exe" "%OUT%\tegrarcm\" >nul
+copy /y "%LIBUSB%\VS2022\MS64\dll\libusb-1.0.dll" "%OUT%\tegrarcm\libusb-1.0.dll" >nul
 
 echo === DONE ===
 endlocal
