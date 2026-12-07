@@ -17,9 +17,20 @@ plugin self-contained (the mandatory "binary part").
 
 ## Source
 
-SpacemiT K1 / Bianbu build output (`buildroot-ext/board/spacemit/k1/`), or the
-board's Bianbu image package. The vendor U-Boot + OpenSBI live in **SPI-NOR**;
-only the fastboot-flashed partitions above go to eMMC.
+**Fully open source** (SpacemiT `spacemit-com` org on GitHub):
+
+| Repo | Builds |
+|------|--------|
+| `spacemit-com/buildroot` (+ `buildroot-ext`) | FSBL.bin, bootfs.img, rootfs.ext4, partition_universal.json |
+| `spacemit-com/uboot-2022.10` | u-boot.itb (vendor U-Boot 2022.10ky) |
+| `spacemit-com/opensbi` | fw_dynamic.itb / opensbi.itb |
+
+`spacemit-com/K3-Ubuntu-Images` confirms the same **fastboot** flashing flow this
+plugin uses. Forked copies: `wentywenty/buildroot`, `wentywenty/uboot-2022.10`,
+`wentywenty/opensbi`.
+
+The vendor U-Boot + OpenSBI live in **SPI-NOR**; only the fastboot-flashed
+partitions above go to eMMC.
 
 ## Flow
 
