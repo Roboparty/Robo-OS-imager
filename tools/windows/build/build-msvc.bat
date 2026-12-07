@@ -79,6 +79,13 @@ cl /nologo /O2 /std:c11 /D_CRT_SECURE_NO_WARNINGS /I. /I"%SHIMS%" /FI"%SHIMS%\wi
 if errorlevel 1 ( popd & echo ERROR: tegrarcm build failed & exit /b 1 )
 popd
 
+rem ---- tegrarcm_v2 (native T234 RCM) ----
+echo === building tegrarcm_v2 ===
+pushd "%OUT%\tegrarcm"
+cl /nologo /O2 /std:c11 /D_CRT_SECURE_NO_WARNINGS /I. /I"%LIBUSB%\include" tegrarcm_v2.c /link /OUT:tegrarcm_v2.exe "%LIBUSB%\VS2022\MS64\dll\libusb-1.0.lib" ws2_32.lib
+if errorlevel 1 ( popd & echo ERROR: tegrarcm_v2 build failed & exit /b 1 )
+popd
+
 rem ---- install ----
 echo === installing ===
 copy /y "%RK%\rkdeveloptool.exe" "%OUT%\rkdeveloptool\" >nul

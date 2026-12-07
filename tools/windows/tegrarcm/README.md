@@ -58,15 +58,30 @@ stage-1 RCM (`bct_br → mb1 → psc_bl1 → bct_mb1`) + a native mass-storage w
 (GPT built in Go, partitions written directly). ~3000 lines / 33 files. That is
 the realistic size of this work.
 
-## Plan (this directory)
+## Implementation (this repo)
 
-1. **USB layer** — libusb bulk transfers via `tools/windows/build/shims` (same
-   as rpiboot / rkdeveloptool). Device = `0955:xxxx` APX.
-2. **RCM encode/decode** — `rcm_t234.h` structs + command IDs.
-3. **Download sequence** — bct_br → mb1 → psc_bl1 → bct_mb1 (+ pollbl / blob).
-4. **Mass-storage write** — GPT + partition images (reuse the imager's raw-disk
-   writer once the blob exposes LUNs).
-5. Validate on real Orin NX with signed BSP blobs.
+`tegrarcm_v2.c` — native C + libusb tool, built with cl.exe (→ `tegrarcm_v2.exe`):
+
+- USB/APX: enumerate `0955:*`, find the bulk IN/OUT endpoints, `libusb_bulk_transfer`.
+- CLI matches `tegrarcm_v2`: `--chip`, `--new_session`, `--uid`, `--skipuid`,
+  `--download <name> <file>` (bct_br/mb1/psc_bl1/bct_mb1/bct_mem/blob), `--pollbl`.
+- Drives the exact `rcmbootcmd.txt` sequence.
+- `rcm_send_frame()` is the single place holding the RCM message framing
+  (`rcm_t234.h`), so the T234-specific opcodes/framing can be tuned against
+  hardware without touching the rest.
+
+Built and verified to run (enumerates APX, correct "no device" path). The exact
+T234 RCM framing (`RcmWriteT23x` in the vendor binary) still needs validation
+on a real Orin NX.
+
+## Plan (remaining)
+
+1. Validate/tune the RCM framing on hardware (bct_br → mb1 → psc_bl1 → bct_mb1,
+   then pollbl → bct_mem → blob).
+2. After the blob boots (mass-storage LUNs), write GPT + partitions (reuse the
+   imager's raw-disk writer).
+3. QSPI-only path: `flash_t234_qspi.xml` + `uefi_jetson.bin`.
+
 
 ## Practical fallback (works today)
 
