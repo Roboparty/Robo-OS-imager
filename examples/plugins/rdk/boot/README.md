@@ -4,22 +4,22 @@ The mandatory "binary part" is **hobot-miniboot** — the NAND bootloader
 (miniboot + U-Boot) that lets the board boot. Flashed over **fastboot** (or the
 vendor GUI XBurn / hbupdate, which use fastboot underneath).
 
-| File | Partition | Role |
-|------|-----------|------|
-| `miniboot.img` | `miniboot` (NAND) | hobot miniboot + U-Boot bootloader |
-| system images (`*.img`) | by stem | system / rootfs to SD or eMMC |
+## Bundled here (`rdk_x5/`)
+
+From `D-Robotics/hobot-miniboot` (`debian/lib/firmware/rdk/miniboot/stable/`):
+
+| File | Notes |
+|------|-------|
+| `disk_nand_minimum_boot_4GB_3V3_20240102.img` | RDK X5 4GB NAND miniboot |
+| `disk_nand_minimum_boot_2GB_3V3_20240102.img` | RDK X5 2GB NAND miniboot |
 
 ## Flow
 
 1. Power on, stop autoboot in U-Boot, run `fastboot 0`.
-2. Run the plugin: it flashes `miniboot.img` first, then the system images.
+2. Run the plugin: it flashes the miniboot image first, then system images.
 
 ## Source
 
-- `D-Robotics/hobot-miniboot` (fork: `wentywenty/hobot-miniboot`)
-- `D-Robotics/x5-hobot-miniboot` (fork: `wentywenty/x5-hobot-miniboot`)
-- Firmware images: `archive.d-robotics.cc/downloads/miniboot/rdk_x5/` and the
-  RDK X5 system-image download page.
-- Vendor tools: `XBurn` (Windows/Linux/macOS) / `hbupdate` (Windows).
-
-`SCAFFOLD`: partition names must be verified against the XBurn package config.
+`D-Robotics/hobot-miniboot` (fork: `wentywenty/hobot-miniboot`),
+`D-Robotics/x5-hobot-miniboot` (fork: `wentywenty/x5-hobot-miniboot`). System
+images from `archive.d-robotics.cc/downloads/miniboot/rdk_x5/`.
