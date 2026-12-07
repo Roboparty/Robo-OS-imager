@@ -1,0 +1,24 @@
+{
+  "id": "xiaomi",
+  "name": "小米 Xiaomi (fastboot / Qualcomm EDL)",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "kind": "command",
+  "class": "board",
+  "modes": ["flash"],
+  "forms": [
+    {
+      "id": "flash",
+      "label": "Flash a partition via fastboot",
+      "fields": [
+        { "name": "image", "label": "Image / partition image", "kind": "file", "required": true },
+        { "name": "partition", "label": "Partition (e.g. boot, system, super)", "kind": "text", "required": true },
+        { "name": "fastboot", "label": "fastboot command (optional)", "kind": "text", "default": "fastboot" }
+      ]
+    }
+  ],
+  "commands": { "flash": [["{fastboot}", "flash", "{partition}", "{image}"]] },
+  "platforms": ["linux", "windows", "macos"],
+  "tool": { "name": "fastboot", "version": "1.0.0", "url": "https://github.com/nmeum/android-tools" },
+  "icon": "icon.png"
+}

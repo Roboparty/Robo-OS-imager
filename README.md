@@ -52,7 +52,7 @@ Robo-OS 的跨平台烧录工具，C# / .NET 10 + Avalonia。后端通过 `IFlas
 
 - **当前重点（先真机验收）**：MTK · 高通 Qualcomm · Rockchip · 全志 Allwinner · 树莓派 Raspberry Pi · NVIDIA Jetson · TI AM62x —— 平台软件已就绪，待真机刷写验证。
 - **后续加入**：CIX（✅脚手架）· 地瓜(D-Robotics)（✅脚手架）· OPI RV2（✅脚手架）· K230 · STM · fastboot 专用流。
-- **暂不优先（插件保留，不删）**：紫光(Unisoc) · 龙芯(Loongson) · 晶晨(Amlogic) · NXP · 算能(✅脚手架) · 小米 · 三星(Samsung) · 麒麟 · 昇腾 · 海思 · 匠芯创 · C905。
+- **暂不优先（均已有命令插件，资源二进制待补）**：紫光(Unisoc) · 龙芯(Loongson) · 晶晨(Amlogic，✅资源) · NXP · 算能(Sophgo) · 小米 · 三星(Samsung) · 麒麟 · 昇腾 · 海思 · 匠芯创(ArtInChip) · C905。
 
 已用**真实 CLI** 核对命令模板：rkdeveloptool（源码构建）、fastboot、dfu-util、sunxi-fel、bmaptool、flashrom、heimdall、uuu、rpiboot、xfel、qdl、mtkclient、edl、pyamlboot、snagboot、spd_dump、tegrarcm（见 [docs/REAL_TOOLS.md](docs/REAL_TOOLS.md)）。已用自包含 `win-x64` 验证 Windows 编译。无设备时这些工具会报“未找到设备”；**真机刷写仍需硬件验收**。
 

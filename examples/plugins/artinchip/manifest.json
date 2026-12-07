@@ -1,0 +1,23 @@
+{
+  "id": "artinchip",
+  "name": "匠芯创 ArtInChip (aicupg / AiBurn)",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "kind": "command",
+  "class": "board",
+  "modes": ["flash"],
+  "forms": [
+    {
+      "id": "flash",
+      "label": "USB flash via aicupg (Luban-Lite SDK) / AiBurn",
+      "fields": [
+        { "name": "image", "label": "Firmware image (.img)", "kind": "file", "required": true },
+        { "name": "aicupg", "label": "aicupg command (optional)", "kind": "text", "default": "aicupg" }
+      ]
+    }
+  ],
+  "commands": { "flash": [["{aicupg}", "{image}"]] },
+  "platforms": ["linux", "windows"],
+  "tool": { "name": "aicupg", "version": "1.0.0", "url": "https://gitee.com/artinchip/tools" },
+  "icon": "icon.png"
+}
