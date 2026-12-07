@@ -1,0 +1,64 @@
+{
+  "id": "ti-am62x",
+  "name": "TI AM62x (BeaglePlay / SK-AM62)",
+  "version": "0.9",
+  "apiVersion": 1,
+  "kind": "process",
+  "class": "board",
+  "exec": "flasher.py",
+  "interpreter": "python3",
+  "modes": [
+    "flash",
+    "detect"
+  ],
+  "forms": [
+    {
+      "id": "flash",
+      "label": "DFU boot chain + write eMMC/SD (tiboot3 -> tispl -> u-boot)",
+      "fields": [
+        {
+          "name": "image",
+          "label": "Image (.img, auto-extracts tiboot3.bin/tispl.bin/u-boot.img)",
+          "kind": "file",
+          "required": true
+        },
+        {
+          "name": "tiboot3",
+          "label": "tiboot3.bin (R5 SPL, optional)",
+          "kind": "file"
+        },
+        {
+          "name": "tispl",
+          "label": "tispl.bin (A53 SPL + ATF, optional)",
+          "kind": "file"
+        },
+        {
+          "name": "uboot",
+          "label": "u-boot.img (optional)",
+          "kind": "file"
+        },
+        {
+          "name": "dfu_util",
+          "label": "dfu-util command (optional)",
+          "kind": "text",
+          "default": "dfu-util"
+        }
+      ]
+    },
+    {
+      "id": "detect",
+      "label": "List USB DFU devices",
+      "fields": []
+    }
+  ],
+  "platforms": [
+    "linux",
+    "windows"
+  ],
+  "tool": {
+    "name": "dfu-util",
+    "version": "0.9",
+    "url": "https://sourceforge.net/p/dfu-util"
+  },
+  "icon": "icon.png"
+}
