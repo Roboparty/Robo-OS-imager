@@ -15,8 +15,8 @@ JOBS="$(nproc 2>/dev/null || echo 4)"
 ONLY=""
 CHECK=0
 
-ALL=(rkdeveloptool xfel qdl spd_dump tegrarcm mtkclient edl pyamlboot snagboot
-     bmaptool flashrom heimdall uuu rpiboot fastboot dfu-util sunxi-fel)
+ALL=(rkdeveloptool xfel qdl tegrarcm mtkclient edl snagboot
+     bmaptool flashrom rpiboot fastboot dfu-util sunxi-fel)
 
 usage() {
   sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
@@ -42,10 +42,10 @@ want() {
 exe_for() {
   case "$1" in
     rkdeveloptool) echo rkdeveloptool ;;
-    xfel) echo xfel ;; qdl) echo qdl ;; spd_dump) echo spd_dump ;; tegrarcm) echo tegrarcm ;;
-    mtkclient) echo mtk ;; edl) echo edl ;; pyamlboot) echo boot-g12.py ;; snagboot) echo snagrecover ;;
-    bmaptool) echo bmaptool ;; flashrom) echo flashrom ;; heimdall) echo heimdall ;;
-    uuu) echo uuu ;; rpiboot) echo rpiboot ;; fastboot) echo fastboot ;;
+    xfel) echo xfel ;; qdl) echo qdl ;; tegrarcm) echo tegrarcm ;;
+    mtkclient) echo mtk ;; edl) echo edl ;; snagboot) echo snagrecover ;;
+    bmaptool) echo bmaptool ;; flashrom) echo flashrom ;;
+    rpiboot) echo rpiboot ;; fastboot) echo fastboot ;;
     dfu-util) echo dfu-util ;; sunxi-fel) echo sunxi-fel ;;
   esac
 }
@@ -127,12 +127,6 @@ do_qdl() {
   ( cd "$d" && meson setup build && ninja -C build )
   install -m 0755 "$d/build/qdl" "$PREFIX/qdl"
 }
-do_spd_dump() {
-  ensure_build_deps; local d="$BUILD/spreadtrum_flash"
-  clone_pin "$d" spd_dump
-  ( cd "$d" && make -j"$JOBS" )
-  install -m 0755 "$d/spd_dump" "$PREFIX/spd_dump"
-}
 do_tegrarcm() {
   ensure_build_deps; local d="$BUILD/tegrarcm"
   clone_pin "$d" tegrarcm
@@ -151,11 +145,6 @@ do_edl() {
   link_bins edl
   "$PREFIX/venv/bin/python" "$ROOT/tools/fix_edl_moduletype.py" || true
 }
-do_pyamlboot() {
-  ensure_venv
-  "$PREFIX/venv/bin/pip" install -q "$(lock_pip pyamlboot spec)"
-  link_bins boot-g12.py boot.py
-}
 do_snagboot() {
   ensure_venv
   "$PREFIX/venv/bin/pip" install -q "$(lock_pip snagboot spec)"
@@ -164,8 +153,6 @@ do_snagboot() {
 
 do_bmaptool()   { apt_install "$(lock_apt bmaptool)"; }
 do_flashrom()   { apt_install "$(lock_apt flashrom)"; }
-do_heimdall()   { apt_install "$(lock_apt heimdall)"; }
-do_uuu()        { apt_install "$(lock_apt uuu)"; }
 do_rpiboot()    { apt_install "$(lock_apt rpiboot)"; }
 do_fastboot()   { apt_install "$(lock_apt fastboot)"; }
 do_dfu_util()   { apt_install "$(lock_apt dfu-util)"; }

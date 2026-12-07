@@ -1,4 +1,4 @@
-# Windows 工具准备（17 个）
+# Windows 工具准备（14 个）
 
 ## 快速开始（Windows）
 
@@ -14,7 +14,6 @@
    ```powershell
    py -3 -m pip install git+https://github.com/bkerler/edl.git
    py -3 -m pip install git+https://github.com/bkerler/mtkclient.git
-   py -3 -m pip install pyamlboot
    py -3 tools\fix_edl_moduletype.py
    ```
 5. 检查工具：
@@ -28,19 +27,19 @@
    ```
 7. maskrom：装 Rockchip DriverAssistant；写盘目标为 `\\.\PhysicalDriveN`（需管理员）。
 
-主程序是跨平台的；但厂商工具在 Windows 上的可用性不同。这里给出 17 个工具在 Windows 的方案，机器可读清单见 `tools/windows/tools.manifest.json`，检查脚本 `tools/windows/check-tools.ps1`。
+主程序是跨平台的；但厂商工具在 Windows 上的可用性不同。这里给出 14 个工具在 Windows 的方案，机器可读清单见 `tools/windows/tools.manifest.json`，检查脚本 `tools/windows/check-tools.ps1`。
 
 ## 分类
 
 | 类别 | 含义 | 工具 |
 |---|---|---|
-| native | 有 Windows `.exe` | uuu、rpiboot、fastboot、dfu-util；flashrom（部分 programmer） |
-| native-community | 社区提供的 Windows 构建 | heimdall |
-| python | pip 安装，跨平台；需 USB 驱动 | edl、mtkclient、pyamlboot |
-| wsl | 建议在 WSL 里跑 | qdl、xfel、sunxi-fel、tegrarcm、spd_dump、snagboot、rkdeveloptool（或社区 exe） |
+| native | 有 Windows `.exe` | rkdeveloptool、qdl、xfel、sunxi-fel、rpiboot、fastboot、dfu-util、mtk-flash；flashrom（部分 programmer） |
+| native-community | 社区提供的 Windows 构建 | tegrarcm |
+| python | pip 安装，跨平台；需 USB 驱动 | edl、mtkclient、snagboot |
+| wsl | 建议在 WSL 里跑 | （原生 exe 已覆盖，可选） |
 | none | Windows 上不实用 | bmaptool |
 
-完整 17 行见 `tools/windows/tools.manifest.json`。
+完整 14 行见 `tools/windows/tools.manifest.json`。
 
 ## 放置与查找
 
@@ -59,17 +58,16 @@
 - 下载对应 Windows 版，放入 `tools\windows\`（或加入 PATH）。
 - maskrom/EDL 等还需安装厂商 USB 驱动（如 Rockchip DriverAssistant）。
 
-## python（edl / mtkclient / pyamlboot）
+## python（edl / mtkclient / snagboot）
 
 ```powershell
 py -3 -m pip install git+https://github.com/bkerler/edl.git
 py -3 -m pip install git+https://github.com/bkerler/mtkclient.git
-py -3 -m pip install pyamlboot
 # edl 的上游 ModuleType 问题，用仓库自带修复：
 py -3 tools\fix_edl_moduletype.py
 ```
 
-Console 脚本（`edl`、`mtk`、`boot-g12.py`）会装到 Python 的 Scripts 目录，加入 PATH 即可。USB 工具通常需要 libusb/WinUSB 驱动（Zadig）。
+Console 脚本（`edl`、`mtk`、`snagrecover`）会装到 Python 的 Scripts 目录，加入 PATH 即可。USB 工具通常需要 libusb/WinUSB 驱动（Zadig）。
 
 ## wsl
 

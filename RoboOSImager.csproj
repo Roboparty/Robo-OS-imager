@@ -34,7 +34,6 @@
     <None Include="tools/windows/Rockchip_DriverAssitant_*.zip" CopyToOutputDirectory="PreserveNewest" />
     <None Include="tools/windows/check-tools.ps1" CopyToOutputDirectory="PreserveNewest" />
     <None Include="tools/windows/xfel/**" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="tools/windows/spd_dump/**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="tools/windows/mtk-flash/**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="tools/windows/rkdeveloptool/**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="tools/windows/rpiboot/**" CopyToOutputDirectory="PreserveNewest" />

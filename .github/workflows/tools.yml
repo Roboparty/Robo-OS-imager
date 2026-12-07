@@ -6,7 +6,7 @@ on:
       only:
         description: "Comma-separated tool ids (empty = source tools)"
         required: false
-        default: "rkdeveloptool,xfel,qdl,spd_dump,tegrarcm"
+        default: "rkdeveloptool,xfel,qdl,tegrarcm"
 
 jobs:
   build:
