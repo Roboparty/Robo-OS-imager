@@ -63,5 +63,13 @@
     "version": "0.11",
     "url": "https://sourceforge.net/p/dfu-util"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "soc": "generic",
+  "socName": "Generic DFU target",
+  "boards": [
+    {
+      "id": "generic",
+      "name": "Generic DFU device"
+    }
+  ]
 }

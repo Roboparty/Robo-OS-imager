@@ -53,5 +53,13 @@
     "version": "3.9.0",
     "url": "https://github.com/yoctoproject/bmaptool"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "soc": "generic",
+  "socName": "Generic block device",
+  "boards": [
+    {
+      "id": "generic",
+      "name": "Generic block device"
+    }
+  ]
 }

@@ -1,5 +1,6 @@
 namespace RoboOSImager.Plugins;
 
+using System.Text.Json.Serialization;
 using RoboOSImager.Providers;
 
 public sealed class PluginManifest
@@ -43,10 +44,92 @@ public sealed class PluginManifest
     // Optional UI forms. When present, the GUI renders these directly.
     public List<PluginForm>? Forms { get; set; }
 
+    // Primary SoC this plugin targets (id + display name). Used by the UI's
+    // "SoC 选择" dropdown. Variants may override it (see Boards).
+    public string? Soc { get; set; }
+    public string? SocName { get; set; }
+
+    // Optional explicit board catalog (目标设备). Each entry may carry its own SoC
+    // so a single vendor plugin can span several chips (e.g. i.MX 8M -> i.MX 95).
+    public List<PluginBoard>? Boards { get; set; }
+
     // Per-board (device) defaults for internal fields (partition/loader/address/...).
     // Key "*" is the fallback for any device. Selected by the `device` option, so
     // internal details auto-fill per board variant instead of being hard-required.
     public Dictionary<string, Dictionary<string, string>>? DeviceDefaults { get; set; }
+
+    [JsonIgnore]
+    public string SocLabel => string.IsNullOrWhiteSpace(SocName) ? (Soc ?? Name) : SocName!;
+
+    // Board catalog with a sensible fallback: explicit Boards, else the keys of
+    // DeviceDefaults, else the `device` choice list of the primary form.
+    [JsonIgnore]
+    public IReadOnlyList<BoardInfo> ResolvedBoards
+    {
+        get
+        {
+            if (Boards is { Count: > 0 })
+                return Boards
+                    .Where(b => !string.IsNullOrWhiteSpace(b.Id))
+                    .Select(b => new BoardInfo(
+                        b.Id!,
+                        string.IsNullOrWhiteSpace(b.Name) ? b.Id! : b.Name!,
+                        b.Soc ?? Soc,
+                        b.SocName ?? SocName))
+                    .ToList();
+
+            if (DeviceDefaults is { Count: > 0 })
+            {
+                var keys = DeviceDefaults.Keys
+                    .Where(k => k != "*")
+                    .Select(k => new BoardInfo(k, k, Soc, SocName))
+                    .ToList();
+                if (keys.Count > 0)
+                    return keys;
+            }
+
+            var form = Forms?.FirstOrDefault(f =>
+                f.Id.Equals("flash", StringComparison.OrdinalIgnoreCase) ||
+                f.Id.Equals("write", StringComparison.OrdinalIgnoreCase) ||
+                f.Id.Equals("spiflash", StringComparison.OrdinalIgnoreCase));
+            var device = form?.Fields?.FirstOrDefault(f =>
+                f.Name is "device" or "dev" &&
+                string.Equals(f.Kind, "choice", StringComparison.OrdinalIgnoreCase));
+            if (device?.Choices is { Length: > 0 } choices)
+                return choices.Select(c => new BoardInfo(c, c, Soc, SocName)).ToList();
+
+            return Array.Empty<BoardInfo>();
+        }
+    }
+
+    // Merge per-board defaults then "*" then form defaults (user options win).
+    // Both `board` (variant id) and `device` are checked so command plugins
+    // (device == board) and process plugins (device == port) both work.
+    public Dictionary<string, string> ApplyDefaults(IReadOnlyDictionary<string, string> options)
+    {
+        var merged = new Dictionary<string, string>(options);
+
+        if (DeviceDefaults is { Count: > 0 } dd)
+        {
+            var key = merged.TryGetValue("board", out var b) ? b
+                : merged.TryGetValue("device", out var d) ? d
+                : string.Empty;
+            if (!string.IsNullOrEmpty(key) && dd.TryGetValue(key, out var perBoard))
+                foreach (var kv in perBoard)
+                    if (!merged.ContainsKey(kv.Key)) merged[kv.Key] = kv.Value;
+            if (dd.TryGetValue("*", out var wild))
+                foreach (var kv in wild)
+                    if (!merged.ContainsKey(kv.Key)) merged[kv.Key] = kv.Value;
+        }
+
+        if (Forms is { Count: > 0 })
+            foreach (var form in Forms)
+                foreach (var field in form.Fields ?? new List<PluginField>())
+                    if (!merged.ContainsKey(field.Name) && !string.IsNullOrEmpty(field.Default))
+                        merged[field.Name] = field.Default!;
+
+        return merged;
+    }
 
     // For kind=command: mode -> list of steps, each step a list of argv tokens.
     // Tokens may use {field}, {image}, {assets}, {pluginDir}.
@@ -104,6 +187,14 @@ public sealed class PluginTool
     public string Name { get; set; } = string.Empty;
     public string? Version { get; set; }
     public string? Url { get; set; }
+}
+
+public sealed class PluginBoard
+{
+    public string Id { get; set; } = string.Empty;
+    public string? Name { get; set; }
+    public string? Soc { get; set; }
+    public string? SocName { get; set; }
 }
 
 public sealed class PluginForm

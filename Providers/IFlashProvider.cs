@@ -38,6 +38,10 @@ public sealed record FieldSpec(
 
 public sealed record ModeSpec(string Id, string Label, IReadOnlyList<FieldSpec> Fields);
 
+// A board variant a plugin can target (e.g. "orangepi5plus"). Soc/SocName group
+// variants under a chip so the UI can offer "pick SoC -> pick target board".
+public sealed record BoardInfo(string Id, string Name, string? Soc = null, string? SocName = null);
+
 // A flashing backend. Built-in providers implement this today; external
 // process plugins are adapted to it.
 public interface IFlashProvider
@@ -64,6 +68,15 @@ public interface IFlashProvider
     // Per-board (device) defaults the GUI uses to auto-fill internal fields
     // (partition/loader/…) when the user picks a board variant. "*" is the fallback.
     IReadOnlyDictionary<string, Dictionary<string, string>>? DeviceDefaults => null;
+
+    // Supported board variants (目标设备) and the SoC they belong to. Empty means
+    // the plugin has no fixed variants (it targets a port / block device).
+    IReadOnlyList<BoardInfo> Boards => Array.Empty<BoardInfo>();
+
+    // Primary SoC id / display name (e.g. "rk3588" / "Rockchip RK3588").
+    string? Soc => null;
+    string? SocName => null;
+    string SocLabel => string.IsNullOrWhiteSpace(SocName) ? (Soc ?? DisplayName) : SocName!;
 
     Task<IReadOnlyList<DeviceInfo>> DetectAsync(IReadOnlyDictionary<string, string> options,
         Action<string> log, CancellationToken ct = default);

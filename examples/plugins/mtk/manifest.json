@@ -51,7 +51,16 @@
   "icon": "icon.png",
   "deviceDefaults": {
     "*": {
-      "partition": "boot"
+      "partition": "boot",
+      "mtk": "mtk"
     }
-  }
+  },
+  "soc": "mt8390",
+  "socName": "MediaTek Genio 700 (MT8390)",
+  "boards": [
+    {
+      "id": "x8390",
+      "name": "MT8390 / X8390 EVK"
+    }
+  ]
 }

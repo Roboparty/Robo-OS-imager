@@ -55,5 +55,19 @@
     "version": "1.0.0",
     "url": "https://github.com/nmeum/android-tools"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "soc": "x5",
+  "socName": "D-Robotics Sunrise 5",
+  "boards": [
+    {
+      "id": "rdk_x5",
+      "name": "D-Robotics RDK X5"
+    }
+  ],
+  "deviceDefaults": {
+    "*": {
+      "package": "boot/rdk_x5",
+      "fastboot": "fastboot"
+    }
+  }
 }

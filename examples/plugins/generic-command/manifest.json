@@ -36,5 +36,7 @@
   "tool": {
     "name": "custom command"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "soc": "generic",
+  "socName": "Generic free-form command"
 }

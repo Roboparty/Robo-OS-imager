@@ -53,5 +53,22 @@
     "version": "1.0.0",
     "url": "https://www.gnu.org/software/coreutils/"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "soc": "cd8180",
+  "socName": "CIX P1 (CD8180)",
+  "boards": [
+    {
+      "id": "opi6plus",
+      "name": "Orange Pi 6 Plus"
+    },
+    {
+      "id": "orion-o6",
+      "name": "Radxa Orion O6"
+    }
+  ],
+  "deviceDefaults": {
+    "*": {
+      "dd": "dd"
+    }
+  }
 }

@@ -66,5 +66,13 @@
     "*": {
       "partition": "boot"
     }
-  }
+  },
+  "soc": "hi3798",
+  "socName": "HiSilicon Hi37xx",
+  "boards": [
+    {
+      "id": "hisilicon",
+      "name": "HiSilicon Hi37xx board"
+    }
+  ]
 }

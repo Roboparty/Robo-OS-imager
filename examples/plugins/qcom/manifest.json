@@ -56,5 +56,22 @@
     "version": "0dfd7f4",
     "url": "https://github.com/linux-msm/qdl"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "soc": "qcs6490",
+  "socName": "Qualcomm QCS6490",
+  "boards": [
+    {
+      "id": "rubikpi3",
+      "name": "Thundercomm Rubik Pi 3",
+      "soc": "qcs6490",
+      "socName": "Qualcomm QCS6490"
+    }
+  ],
+  "deviceDefaults": {
+    "*": {
+      "directory": "boot",
+      "storage": "ufs",
+      "qdl": "qdl"
+    }
+  }
 }

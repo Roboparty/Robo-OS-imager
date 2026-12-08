@@ -67,5 +67,13 @@
     "*": {
       "partition": "boot"
     }
-  }
+  },
+  "soc": "kirin",
+  "socName": "HiSilicon Kirin",
+  "boards": [
+    {
+      "id": "kirin",
+      "name": "HiSilicon Kirin board"
+    }
+  ]
 }

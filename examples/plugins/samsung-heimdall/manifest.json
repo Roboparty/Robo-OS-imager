@@ -70,7 +70,16 @@
   "icon": "icon.png",
   "deviceDefaults": {
     "*": {
-      "partition": "boot"
+      "partition": "boot",
+      "heimdall": "heimdall"
     }
-  }
+  },
+  "soc": "exynos",
+  "socName": "Samsung Exynos",
+  "boards": [
+    {
+      "id": "samsung",
+      "name": "Samsung Exynos device"
+    }
+  ]
 }

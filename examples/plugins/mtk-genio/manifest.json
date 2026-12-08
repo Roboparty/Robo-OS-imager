@@ -61,5 +61,32 @@
     "version": "1.3.0",
     "url": "https://github.com/grinn-global/mtk-flash"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "soc": "mt8390",
+  "socName": "MediaTek Genio 700 (MT8390)",
+  "boards": [
+    {
+      "id": "x8390",
+      "name": "MT8390 / X8390 EVK",
+      "soc": "mt8390",
+      "socName": "MediaTek Genio 700 (MT8390)"
+    },
+    {
+      "id": "radxa-nio-12l",
+      "name": "Radxa NIO 12L",
+      "soc": "mt8395",
+      "socName": "MediaTek Genio 1200 (MT8395)"
+    }
+  ],
+  "deviceDefaults": {
+    "*": {
+      "preserve_boot1": "true"
+    },
+    "x8390": {
+      "da": "boot/x8390/lk.bin"
+    },
+    "radxa-nio-12l": {
+      "da": "boot/radxa-nio-12l/lk.bin"
+    }
+  }
 }

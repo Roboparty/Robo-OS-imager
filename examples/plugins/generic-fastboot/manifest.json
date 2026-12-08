@@ -72,5 +72,13 @@
     "*": {
       "partition": "boot"
     }
-  }
+  },
+  "soc": "generic",
+  "socName": "Generic fastboot target",
+  "boards": [
+    {
+      "id": "generic",
+      "name": "Generic fastboot device"
+    }
+  ]
 }

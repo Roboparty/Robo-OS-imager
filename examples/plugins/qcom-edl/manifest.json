@@ -75,7 +75,30 @@
   "deviceDefaults": {
     "*": {
       "loader": "boot/prog_firehose_ddr.elf",
-      "partition": "boot"
+      "partition": "boot",
+      "edl": "edl"
     }
-  }
+  },
+  "soc": "qcs6490",
+  "socName": "Qualcomm QCS6490",
+  "boards": [
+    {
+      "id": "qcs6490",
+      "name": "Qualcomm QCS6490",
+      "soc": "qcs6490",
+      "socName": "Qualcomm QCS6490"
+    },
+    {
+      "id": "qcm6490",
+      "name": "Qualcomm QCM6490",
+      "soc": "qcm6490",
+      "socName": "Qualcomm QCM6490"
+    },
+    {
+      "id": "qcs8550",
+      "name": "Qualcomm QCS8550",
+      "soc": "qcs8550",
+      "socName": "Qualcomm QCS8550"
+    }
+  ]
 }

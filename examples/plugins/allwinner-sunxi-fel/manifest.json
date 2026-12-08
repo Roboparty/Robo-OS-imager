@@ -58,5 +58,18 @@
     "version": "1.4.2",
     "url": "https://github.com/linux-sunxi/sunxi-tools"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "soc": "a733",
+  "socName": "Allwinner A733 (sun60iw2)",
+  "boards": [
+    {
+      "id": "a733",
+      "name": "Allwinner A733 EVB"
+    }
+  ],
+  "deviceDefaults": {
+    "*": {
+      "offset": "0"
+    }
+  }
 }

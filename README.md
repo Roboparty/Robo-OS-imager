@@ -7,7 +7,7 @@ Robo-OS 的跨平台烧录工具，C# / .NET 10 + Avalonia。后端通过 `IFlas
 - 跨平台：Linux + Windows（Windows 物理盘写入、UAC 提权）。
 - 不含树莓派 OS 列表、在线下载、Pi Connect、定制等上游功能。
 
-> 文档：[插件开发指南](docs/PLUGINS.md) · **[插件统一标准](docs/PLUGIN_STANDARD.md)** · [架构说明](docs/ARCHITECTURE.md) · [版本与发布](docs/RELEASING.md) · [真实工具验证](docs/REAL_TOOLS.md) · [Windows 工具](docs/WINDOWS_TOOLS.md)
+> 文档：[插件开发指南](docs/PLUGINS.md) · **[插件统一标准](docs/PLUGIN_STANDARD.md)** · **[烧录指南（SoC → 版型）](docs/FLASHING.md)** · [架构说明](docs/ARCHITECTURE.md) · [版本与发布](docs/RELEASING.md) · [真实工具验证](docs/REAL_TOOLS.md) · [Windows 工具](docs/WINDOWS_TOOLS.md)
 
 ## 特性
 
@@ -19,12 +19,13 @@ Robo-OS 的跨平台烧录工具，C# / .NET 10 + Avalonia。后端通过 `IFlas
 
 ## 插件统一标准
 
-所有厂商后端都遵循**同一套标准**：**命令插件（原生工具）** + **资源插件（BootLoader 二进制）**，目标是「**选设备 + Armbian `.img` → 一键烧录**」，CLI 优先，Windows / Linux 原生。
+所有厂商后端都遵循**同一套标准**：**命令插件（原生工具）** + **资源插件（BootLoader 二进制）**，目标是「**选 SoC + 选目标设备（版型）+ Armbian `.img` → 一键烧录**」，CLI 优先，Windows / Linux 原生。
 
+- **两级选择**：先选 `soc`，再选 `boards`（目标设备/版型）；一个插件可跨多颗 SoC，切换版型自动套该版型的 `deviceDefaults`。
 - **命令插件**：`flash` 模式至少暴露 `device` + `image`；工具优先原生 CLI（非原生就 `patches/` 打补丁编成原生，或 vendor 官方 Windows exe）；设备 profile 自动决定用哪套 BL 与烧录步骤。
 - **资源插件**：命令插件 `device` 参数的附属，放 `boot/<device>/*.bin`（BL / DA / FDL / miniloader / firehose / u-boot …），尽量都是 `.bin`；来源优先 `wentywenty/*` fork。
 
-完整契约、字段校验、一致性清单与当前对齐表见 **[docs/PLUGIN_STANDARD.md](docs/PLUGIN_STANDARD.md)**。
+完整契约、字段校验、一致性清单与当前对齐表见 **[docs/PLUGIN_STANDARD.md](docs/PLUGIN_STANDARD.md)**；各平台工具/引导/流程见 **[docs/FLASHING.md](docs/FLASHING.md)**。
 
 ## 支持的平台 / 工具
 
@@ -134,14 +135,14 @@ Windows 上手（构建、放工具、检查）：见 [docs/WINDOWS_TOOLS.md](do
 --cli erase-qspi [--loader <bin>] --yes [--rkdeveloptool <path>]
 --cli write --image <img[.xz|.gz|.zip]> --device <path> [--verify]
 --cli version                                    # 版本
---cli providers                                  # 列出 provider / modes / 表单（含插件版本）
+--cli providers                                  # 列出 SoC / 版型 / modes / 表单（含插件版本）
 --cli run --provider <id> --mode <mode> [--image <path>] [--opt key=value ...]
 ```
 
 - `rkflash` 镜像必须是**原始 `.img`**；默认用内置 `MiniLoaderAll.bin`。
 - `erase-qspi` 会清空 SPI NOR，必须加 `--yes`。
 - `write` 的 `--device`：Linux `/dev/sdX`，Windows `\\.\PhysicalDrive2`。
-- `run` 可调用任意 provider/mode（含插件），`--opt` 可重复。
+- `run` 可调用任意 provider/mode（含插件），`--opt` 可重复；`--opt board=<版型>` 选目标设备（如 `--opt board=orangepi5plus`），`--opt device=<port>` 是实际端口/块设备。
 
 ## Rockchip 流程
 

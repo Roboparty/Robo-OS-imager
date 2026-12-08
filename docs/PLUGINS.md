@@ -23,7 +23,31 @@
 | `modes` | 是 | 支持的 mode 列表 |
 | `platforms` | 否 | OS 白名单 `linux`/`windows`/`macos`；缺省=全部，不匹配则该插件被跳过 |
 | `forms` | 否 | GUI 表单；缺省时每个 mode 给一个 `image` 字段 |
+| `soc` / `socName` | 否 | SoC id / 显示名，用于「SoC 选择」下拉 |
+| `boards` | 否 | 目标设备（版型）目录：`[{id,name,soc?,socName?}]` |
+| `deviceDefaults` | 否 | 版型 → 内部默认值；键 `"*"` 兜底 |
 | `commands` | command 必填 | `mode → 步骤 → argv`，见下 |
+
+`soc` / `boards` / `deviceDefaults` 示例：
+
+```json
+{
+  "soc": "rk3588",
+  "socName": "Rockchip RK3588",
+  "boards": [
+    { "id": "orangepi5plus", "name": "Orange Pi 5 Plus" },
+    { "id": "rock5b", "name": "Radxa Rock 5B" }
+  ],
+  "deviceDefaults": {
+    "*": { "loader": "boot/MiniLoaderAll.bin", "storage": "emmc" },
+    "rock5b": { "storage": "sd" }
+  }
+}
+```
+
+- GUI 先按 `soc` 过滤，再显示 `boards`；切换版型自动套 `deviceDefaults[board]`。
+- 运行时 `board` 是版型 id，`device` 是端口/块设备；若 `device` 字段本身是 `choice` 版型下拉，则 `device == board`。
+- 合并顺序：用户参数 → `deviceDefaults[board]` → `deviceDefaults["*"]` → 字段 `default`。
 
 `forms` 结构：
 

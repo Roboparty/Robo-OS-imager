@@ -50,5 +50,18 @@
     "version": "1.0.0",
     "url": "https://gitee.com/artinchip/tools"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "soc": "aic",
+  "socName": "ArtInChip (D211 / Luban)",
+  "boards": [
+    {
+      "id": "aic",
+      "name": "ArtInChip EVB"
+    }
+  ],
+  "deviceDefaults": {
+    "*": {
+      "aicupg": "aicupg"
+    }
+  }
 }

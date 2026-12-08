@@ -55,5 +55,19 @@
     "version": "36.0.0",
     "url": "https://github.com/nmeum/android-tools"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "soc": "k1",
+  "socName": "SpacemiT K1",
+  "boards": [
+    {
+      "id": "rv2",
+      "name": "Orange Pi RV2"
+    }
+  ],
+  "deviceDefaults": {
+    "*": {
+      "package": "boot/rv2",
+      "fastboot": "fastboot"
+    }
+  }
 }

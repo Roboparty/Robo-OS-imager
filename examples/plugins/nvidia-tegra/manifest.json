@@ -98,5 +98,38 @@
     "version": "1.8",
     "url": "https://github.com/NVIDIA/tegrarcm"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "soc": "t234",
+  "socName": "NVIDIA Tegra234 (Orin)",
+  "boards": [
+    {
+      "id": "jetson-orin-nano-devkit",
+      "name": "Jetson Orin Nano Devkit",
+      "soc": "t234",
+      "socName": "NVIDIA Tegra234 (Orin)"
+    },
+    {
+      "id": "jetson-orin-nx-devkit",
+      "name": "Jetson Orin NX Devkit",
+      "soc": "t234",
+      "socName": "NVIDIA Tegra234 (Orin)"
+    },
+    {
+      "id": "jetson-agx-orin-devkit",
+      "name": "Jetson AGX Orin Devkit",
+      "soc": "t234",
+      "socName": "NVIDIA Tegra234 (Orin)"
+    },
+    {
+      "id": "jetson-xavier-nx-devkit",
+      "name": "Jetson Xavier NX Devkit",
+      "soc": "t194",
+      "socName": "NVIDIA Tegra194 (Xavier)"
+    }
+  ],
+  "deviceDefaults": {
+    "*": {
+      "flash": "flash.sh"
+    }
+  }
 }

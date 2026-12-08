@@ -6,6 +6,9 @@ For every example plugin it reports, per the standard:
   - it takes an image input (`image`, or a package/dir/script alias)
   - the flashing tool is a native Windows CLI (tools/windows/tools.manifest.json)
   - the device's BootLoader binaries live in boot/<device>/ (*.bin)
+  - it declares a SoC (`soc`/`socName`) and a board catalog (`boards`)
+
+`deviceDefaults` keys are also checked: every key is either "*" or a board id.
 
 Usage:  python tools/check_plugin_standard.py [--json]
 """
@@ -72,29 +75,43 @@ def main():
         bins = boot_bins(pdir)
         conform = (write_form is not None) and has_device and has_image
 
+        soc = m.get("soc") or m.get("socName") or ""
+        board_ids = [b.get("id") for b in m.get("boards", []) if b.get("id")]
+        dd_keys = [k for k in (m.get("deviceDefaults") or {}) if k != "*"]
+        bad_defaults = sorted(set(dd_keys) - set(board_ids)) if board_ids else []
+        boards = len(board_ids)
+
         rows.append({"id": pid, "kind": kinds, "write": write_form is not None,
                      "special": special, "device": has_device, "image": has_image,
-                     "tool_win": win, "bins": bins, "conform": conform})
+                     "tool_win": win, "bins": bins, "conform": conform,
+                     "soc": soc, "boards": boards, "bad_defaults": bad_defaults})
 
     if "--json" in sys.argv:
         print(json.dumps(rows, indent=2))
         return 0
 
-    print(f"{'plugin':22} {'write':6} {'device':6} {'image':6} {'tool(win)':16} {'bins':4} status")
-    print("-" * 82)
+    print(f"{'plugin':22} {'write':6} {'device':6} {'image':6} {'tool(win)':16} {'bins':4} {'soc':28} status")
+    print("-" * 116)
     nconf = 0
+    nsoc = 0
     for r in rows:
-        if r["conform"]:
+        if r["soc"]:
+            nsoc += 1
+        if r["conform"] and not r["bad_defaults"]:
             nconf += 1
             st = "OK"
         elif r["special"]:
             st = "SPECIAL"
+        elif r["bad_defaults"]:
+            st = "BAD-DEFAULTS(" + ",".join(r["bad_defaults"]) + ")"
         else:
             st = "TODO"
         print(f"{r['id']:22} {'Y' if r['write'] else '-':6} {'Y' if r['device'] else '-':6} "
-              f"{'Y' if r['image'] else '-':6} {r['tool_win']:16} {r['bins']:<4} {st}")
-    print("-" * 82)
-    print(f"{nconf}/{len(rows)} conform (device + image on the write form). "
+              f"{'Y' if r['image'] else '-':6} {r['tool_win']:16} {r['bins']:<4} "
+              f"{(r['soc'] or '-')[:28]:28} {st}")
+    print("-" * 116)
+    print(f"{nconf}/{len(rows)} conform (device + image on the write form); "
+          f"{nsoc}/{len(rows)} declare a SoC. "
           f"SPECIAL = no plain write form (e.g. expose/recovery).")
     return 0
 

@@ -67,5 +67,13 @@
     "*": {
       "partition": "boot"
     }
-  }
+  },
+  "soc": "snapdragon",
+  "socName": "Qualcomm Snapdragon",
+  "boards": [
+    {
+      "id": "xiaomi",
+      "name": "Xiaomi Snapdragon device"
+    }
+  ]
 }

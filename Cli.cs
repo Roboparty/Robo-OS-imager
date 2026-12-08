@@ -106,6 +106,10 @@ public static class Cli
                         var os = provider.Platforms is { Count: > 0 } pl ? $" [{string.Join(',', pl)}]" : string.Empty;
                         var cls = provider.Class == FlashClass.Storage ? " [storage]" : " [board]";
                         Console.WriteLine($"{provider.Id}{ver}  ({provider.DisplayName}){os}{cls}  modes={string.Join(',', provider.Modes)}");
+                        if (!string.IsNullOrWhiteSpace(provider.Soc) || !string.IsNullOrWhiteSpace(provider.SocName))
+                            Console.WriteLine($"  soc: {provider.SocLabel} ({provider.Soc})");
+                        if (provider.Boards.Count > 0)
+                            Console.WriteLine($"  boards: {string.Join(", ", provider.Boards.Select(b => $"{b.Id}={b.Name}"))}");
                         foreach (var form in provider.Forms)
                         {
                             var fields = string.Join(", ", form.Fields.Select(f =>

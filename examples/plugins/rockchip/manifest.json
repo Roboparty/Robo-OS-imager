@@ -80,5 +80,28 @@
     "version": "1.32",
     "url": "https://github.com/rockchip-linux/rkdeveloptool"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "soc": "rk3588",
+  "socName": "Rockchip RK3588",
+  "boards": [
+    {
+      "id": "orangepi5plus",
+      "name": "Orange Pi 5 Plus"
+    },
+    {
+      "id": "rock5b",
+      "name": "Radxa Rock 5B"
+    },
+    {
+      "id": "khadas-edge2",
+      "name": "Khadas Edge 2"
+    }
+  ],
+  "deviceDefaults": {
+    "*": {
+      "loader": "boot/MiniLoaderAll.bin",
+      "storage": "emmc",
+      "rkdeveloptool": "rkdeveloptool"
+    }
+  }
 }

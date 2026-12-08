@@ -66,5 +66,13 @@
     "*": {
       "partition": "boot"
     }
-  }
+  },
+  "soc": "c905",
+  "socName": "Amlogic C905 (STB)",
+  "boards": [
+    {
+      "id": "c905",
+      "name": "Amlogic C905 STB"
+    }
+  ]
 }

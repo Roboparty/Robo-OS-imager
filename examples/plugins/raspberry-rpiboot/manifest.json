@@ -73,5 +73,30 @@
     "version": "2026.11.3",
     "url": "https://github.com/raspberrypi/usbboot"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "soc": "bcm2712",
+  "socName": "Broadcom BCM2712",
+  "boards": [
+    {
+      "id": "cm5",
+      "name": "Raspberry Pi Compute Module 5"
+    },
+    {
+      "id": "cm4",
+      "name": "Raspberry Pi Compute Module 4"
+    },
+    {
+      "id": "pi5",
+      "name": "Raspberry Pi 5"
+    },
+    {
+      "id": "pi4",
+      "name": "Raspberry Pi 4"
+    }
+  ],
+  "deviceDefaults": {
+    "*": {
+      "rpiboot": "rpiboot"
+    }
+  }
 }

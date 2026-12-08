@@ -58,5 +58,44 @@
     "version": "1.5.243",
     "url": "https://github.com/nxp-imx/mfgtools"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "soc": "imx8mp",
+  "socName": "NXP i.MX 8M Plus",
+  "boards": [
+    {
+      "id": "imx8mp",
+      "name": "i.MX 8M Plus",
+      "soc": "imx8mp",
+      "socName": "NXP i.MX 8M Plus"
+    },
+    {
+      "id": "imx8mm",
+      "name": "i.MX 8M Mini",
+      "soc": "imx8mm",
+      "socName": "NXP i.MX 8M Mini"
+    },
+    {
+      "id": "imx8qm",
+      "name": "i.MX 8QuadMax",
+      "soc": "imx8qm",
+      "socName": "NXP i.MX 8QuadMax"
+    },
+    {
+      "id": "imx93",
+      "name": "i.MX 93",
+      "soc": "imx93",
+      "socName": "NXP i.MX 93"
+    },
+    {
+      "id": "imx95",
+      "name": "i.MX 95",
+      "soc": "imx95",
+      "socName": "NXP i.MX 95"
+    }
+  ],
+  "deviceDefaults": {
+    "*": {
+      "uuu": "uuu"
+    }
+  }
 }

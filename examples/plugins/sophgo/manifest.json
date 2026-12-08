@@ -68,5 +68,19 @@
     "version": "1.0.0",
     "url": "https://doc.sophgo.com/cvitek-develop-docs"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "soc": "cv1800b",
+  "socName": "Sophgo CV1800B (Milk-V Duo)",
+  "boards": [
+    {
+      "id": "duo",
+      "name": "Milk-V Duo"
+    }
+  ],
+  "deviceDefaults": {
+    "*": {
+      "image_dir": "boot/duo",
+      "chip": "cv181x"
+    }
+  }
 }

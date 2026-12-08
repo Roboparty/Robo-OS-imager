@@ -50,5 +50,114 @@
     "version": "1.0.0",
     "url": "https://github.com/superna9999/pyamlboot"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "soc": "s905x",
+  "socName": "Amlogic S905X",
+  "boards": [
+    {
+      "id": "khadas-vim",
+      "name": "Khadas VIM",
+      "soc": "s905x",
+      "socName": "Amlogic S905X"
+    },
+    {
+      "id": "khadas-vim2",
+      "name": "Khadas VIM2",
+      "soc": "s912",
+      "socName": "Amlogic S912"
+    },
+    {
+      "id": "khadas-vim3",
+      "name": "Khadas VIM3",
+      "soc": "a311d",
+      "socName": "Amlogic A311D (S922X)"
+    },
+    {
+      "id": "khadas-vim3l",
+      "name": "Khadas VIM3L",
+      "soc": "s905d3",
+      "socName": "Amlogic S905D3"
+    },
+    {
+      "id": "libretech-s805x-ac",
+      "name": "Libre Computer La Frite",
+      "soc": "s805x",
+      "socName": "Amlogic S805X"
+    },
+    {
+      "id": "libretech-s905d-pc",
+      "name": "Libre Computer Le Potato",
+      "soc": "s905d",
+      "socName": "Amlogic S905D"
+    },
+    {
+      "id": "libretech-s905x-cc",
+      "name": "Libre Computer Le Potato (S905X)",
+      "soc": "s905x",
+      "socName": "Amlogic S905X"
+    },
+    {
+      "id": "libretech-s912-pc",
+      "name": "Libre Computer Renegade",
+      "soc": "s912",
+      "socName": "Amlogic S912"
+    },
+    {
+      "id": "odroid-c4",
+      "name": "ODROID-C4",
+      "soc": "s905x3",
+      "socName": "Amlogic S905X3"
+    },
+    {
+      "id": "odroid-n2",
+      "name": "ODROID-N2",
+      "soc": "s922x",
+      "socName": "Amlogic S922X"
+    },
+    {
+      "id": "p212",
+      "name": "Amlogic P212",
+      "soc": "s905x",
+      "socName": "Amlogic S905X"
+    },
+    {
+      "id": "p241",
+      "name": "Amlogic P241",
+      "soc": "s905d",
+      "socName": "Amlogic S905D"
+    },
+    {
+      "id": "q200",
+      "name": "Amlogic Q200",
+      "soc": "s905x",
+      "socName": "Amlogic S905X"
+    },
+    {
+      "id": "s400",
+      "name": "Amlogic S400",
+      "soc": "s905x",
+      "socName": "Amlogic S905X"
+    },
+    {
+      "id": "sei510",
+      "name": "Amlogic SEI510",
+      "soc": "s905x2",
+      "socName": "Amlogic S905X2"
+    },
+    {
+      "id": "sei610",
+      "name": "Amlogic SEI610",
+      "soc": "s905x3",
+      "socName": "Amlogic S905X3"
+    },
+    {
+      "id": "u200",
+      "name": "Amlogic U200",
+      "soc": "s905x3",
+      "socName": "Amlogic S905X3"
+    }
+  ],
+  "deviceDefaults": {
+    "*": {}
+  }
 }

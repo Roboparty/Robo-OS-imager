@@ -30,6 +30,10 @@ public sealed class CommandFlashProvider : IFlashProvider
     public FlashClass Class => _manifest.ResolvedClass;
     public IReadOnlyList<ModeSpec> Forms { get; }
     public IReadOnlyDictionary<string, Dictionary<string, string>>? DeviceDefaults => _manifest.DeviceDefaults;
+    public IReadOnlyList<BoardInfo> Boards => _manifest.ResolvedBoards;
+    public string? Soc => _manifest.Soc;
+    public string? SocName => _manifest.SocName;
+    public string SocLabel => _manifest.SocLabel;
 
     public async Task<IReadOnlyList<DeviceInfo>> DetectAsync(
         IReadOnlyDictionary<string, string> options, Action<string> log, CancellationToken ct = default)
@@ -59,27 +63,8 @@ public sealed class CommandFlashProvider : IFlashProvider
 
     private Dictionary<string, string> WithAssets(IReadOnlyDictionary<string, string> options)
     {
-        var merged = new Dictionary<string, string>(options);
-
-        // Per-board defaults first (user options still win): specific device, then "*".
-        if (_manifest.DeviceDefaults is { Count: > 0 } dd)
-        {
-            var dev = merged.TryGetValue("device", out var d) ? d : "";
-            if (!string.IsNullOrEmpty(dev) && dd.TryGetValue(dev, out var perDev))
-                foreach (var kv in perDev)
-                    if (!merged.ContainsKey(kv.Key)) merged[kv.Key] = kv.Value;
-            if (dd.TryGetValue("*", out var wild))
-                foreach (var kv in wild)
-                    if (!merged.ContainsKey(kv.Key)) merged[kv.Key] = kv.Value;
-        }
-
-        // Apply form defaults (tool paths, addresses, ...) so detect/detect-like
-        // commands and CLI calls do not fail on missing {tokens}.
-        foreach (var form in Forms)
-            foreach (var field in form.Fields)
-                if (!merged.ContainsKey(field.Name) && !string.IsNullOrEmpty(field.Default))
-                    merged[field.Name] = field.Default!;
-
+        // Per-board defaults + "*" + form defaults (user options win).
+        var merged = _manifest.ApplyDefaults(options);
         merged.TryAdd("assets", Path.Combine(AppContext.BaseDirectory, "Assets"));
         merged.TryAdd("pluginDir", _pluginDir);
         return merged;

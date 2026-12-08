@@ -65,5 +65,29 @@
     "version": "0.9",
     "url": "https://sourceforge.net/p/dfu-util"
   },
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "soc": "am62x",
+  "socName": "TI AM62x",
+  "boards": [
+    {
+      "id": "beagleplay",
+      "name": "BeaglePlay"
+    },
+    {
+      "id": "sk-am62",
+      "name": "TI SK-AM62"
+    },
+    {
+      "id": "am62x",
+      "name": "TI AM62x EVM"
+    }
+  ],
+  "deviceDefaults": {
+    "*": {
+      "tiboot3": "boot/am62x/tiboot3.bin",
+      "tispl": "boot/am62x/tispl.bin",
+      "uboot": "boot/am62x/u-boot.img",
+      "dfu_util": "dfu-util"
+    }
+  }
 }
