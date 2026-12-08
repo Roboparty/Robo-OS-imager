@@ -74,6 +74,7 @@
   "icon": "icon.png",
   "deviceDefaults": {
     "*": {
+      "loader": "boot/prog_firehose_ddr.elf",
       "partition": "boot",
       "edl": "edl"
     },
@@ -81,7 +82,13 @@
       "loader": "boot/prog_firehose_ddr.elf"
     },
     "qcm6490": {
-      "loader": "boot/prog_firehose_ddr.elf"
+      "loader": "boot/qcm6490/prog_firehose_ddr.elf"
+    },
+    "qcs9100": {
+      "loader": "boot/qcs9100/prog_firehose_ddr.elf"
+    },
+    "qcs9075": {
+      "loader": "boot/qcs9100/prog_firehose_ddr.elf"
     }
   },
   "soc": "qcs6490",
@@ -541,6 +548,16 @@
       "id": "qrb5165",
       "name": "Qualcomm QRB5165",
       "bl": false
+    },
+    {
+      "id": "qcs9075",
+      "name": "Qualcomm QCS9075",
+      "bl": true
+    },
+    {
+      "id": "qcs9100",
+      "name": "Qualcomm QCS9100",
+      "bl": true
     }
   ]
 }

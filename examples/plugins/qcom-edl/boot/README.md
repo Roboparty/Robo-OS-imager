@@ -1,17 +1,13 @@
-# Qualcomm boot binaries (bundled)
+# Qualcomm Firehose programmers (bundled)
 
-Firehose programmer for the Rubik Pi 3 (QCS6490, UFS), shared with the `qcom`
-plugin (`../qcom/boot/` holds the full nhlos + rawprogram/patch set).
+`edl --loader=<this> w <partition> <image>` 用这里的 Firehose programmer。
+按 SoC 分目录：
 
-| File | Purpose |
-|------|---------|
-| `prog_firehose_ddr.elf`  | Firehose programmer (DDR) |
-| `prog_firehose_lite.elf` | Firehose programmer (lite) |
+| 目录 | SoC | 来源 |
+|---|---|---|
+| `./` | QCS6490 (Rubik Pi 3) | `rubikpi-ai/boot-assets` |
+| `qcm6490/` | QCM6490 | Radxa `QCM6490_bootbinaries_00131.zip` |
+| `qcs9100/` | QCS9100 / QCS9075 | Radxa `QCS9100_bootbinaries_00131.zip` |
 
-`edl --loader=<this> w <partition> <image>` uses one of these. For a full
-rawprogram flash (boot chain LUN 1–6), use the `qcom` plugin or
-`../qcom/boot/rawprogram*.xml`.
-
-Same QCS6490/UFS binaries also serve the Radxa and Arduino Qualcomm boards
-(Sahara/Firehose is SoC-family specific, not board specific); extra loaders can
-be collected in the `wentywenty/edl-bin` repo and dropped here.
+完整 boot chain（xbl/uefi/tz/rawprogram）在 `../qcom/boot/<soc>/`。
+这些是 Qualcomm proprietary 二进制，见各目录 `LICENSE.qcom-2`。

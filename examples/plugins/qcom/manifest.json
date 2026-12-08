@@ -65,6 +65,24 @@
       "name": "Thundercomm Rubik Pi 3",
       "soc": "qcs6490",
       "socName": "Qualcomm QCS6490"
+    },
+    {
+      "id": "dragon-q6a",
+      "name": "Radxa Dragon Q6A",
+      "soc": "qcs6490",
+      "socName": "Qualcomm QCS6490"
+    },
+    {
+      "id": "airbox-q900",
+      "name": "Radxa AIRbox Q900",
+      "soc": "qcs9100",
+      "socName": "Qualcomm QCS9100"
+    },
+    {
+      "id": "vmarc-q9075-io",
+      "name": "Radxa VMARC Q9075 IO",
+      "soc": "qcs9075",
+      "socName": "Qualcomm QCS9075"
     }
   ],
   "deviceDefaults": {
@@ -72,6 +90,22 @@
       "directory": "boot",
       "storage": "ufs",
       "qdl": "qdl"
+    },
+    "qcs6490": {
+      "directory": "boot"
+    },
+    "qcm6490": {
+      "directory": "boot/qcm6490"
+    },
+    "qcs9100": {
+      "directory": "boot/qcs9100"
+    },
+    "qcs9075": {
+      "directory": "boot/qcs9100"
+    },
+    "dragon-q6a": {
+      "directory": "boot/dragon-q6a",
+      "storage": "spinor"
     }
   },
   "socs": [
@@ -509,6 +543,16 @@
       "id": "qrb5165",
       "name": "Qualcomm QRB5165",
       "bl": false
+    },
+    {
+      "id": "qcs9075",
+      "name": "Qualcomm QCS9075",
+      "bl": true
+    },
+    {
+      "id": "qcs9100",
+      "name": "Qualcomm QCS9100",
+      "bl": true
     }
   ]
 }

@@ -21,7 +21,7 @@ Robo-OS 的跨平台烧录工具，C# / .NET 10 + Avalonia。后端通过 `IFlas
 
 所有厂商后端都遵循**同一套标准**：**命令插件（原生工具）** + **资源插件（BootLoader 二进制）**，目标是「**选厂商 + 选 SoC 型号 + Armbian `.img` → 一键烧录**」，CLI 优先，Windows / Linux 原生。
 
-- **两级选择**：先选厂商/平台，再选 **SoC 型号**（`socs`，650+ 条，去重 461 个，带筛选）；板型不显示，内部按 SoC 自动匹配 `deviceDefaults` 和 `boot/`。已内置 **97 个型号**的 BL，其余在界面标 `· 需 BL`。
+- **两级选择**：先选厂商/平台，再选 **SoC 型号**（`socs`，650+ 条，去重 463 个，带筛选）；板型不显示，内部按 SoC 自动匹配 `deviceDefaults` 和 `boot/`。已内置 **99 个型号**的 BL，其余在界面标 `· 需 BL`。
 - **命令插件**：`flash` 模式至少暴露 `device` + `image`；工具优先原生 CLI（非原生就 `patches/` 打补丁编成原生，或 vendor 官方 Windows exe）；设备 profile 自动决定用哪套 BL 与烧录步骤。
 - **资源插件**：命令插件 `soc` 参数的附属，放 `boot/<soc>/` 或 `boot/<board>/*.bin`（BL / DA / FDL / miniloader / firehose / u-boot …），尽量都是 `.bin`；来源优先 `wentywenty/*` fork。
 
