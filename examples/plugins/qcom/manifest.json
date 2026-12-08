@@ -104,16 +104,20 @@
       "qdl": "qdl"
     },
     "qcs6490": {
-      "directory": "boot"
+      "directory": "boot",
+      "allow_missing": "true"
     },
     "qcm6490": {
-      "directory": "boot/qcm6490"
+      "directory": "boot/qcm6490",
+      "allow_missing": "true"
     },
     "qcs9100": {
-      "directory": "boot/qcs9100"
+      "directory": "boot/qcs9100",
+      "allow_missing": "true"
     },
     "qcs9075": {
-      "directory": "boot/qcs9100"
+      "directory": "boot/qcs9100",
+      "allow_missing": "true"
     },
     "dragon-q6a": {
       "directory": "boot/dragon-q6a",

@@ -511,52 +511,52 @@ def CreateGPTPartitionTable(PhysicalPartitionNumber,UserProvided=False):
 
             ##import pdb; pdb.set_trace() ## verifying sizes
         
-    if HashInstructions['PERFORMANCE_BOUNDARY_IN_KB']>0 and HashInstructions['ALIGN_PARTITIONS_TO_PERFORMANCE_BOUNDARY'] is False:
-        PrintBigWarning("WARNING: HashInstructions['PERFORMANCE_BOUNDARY_IN_KB'] is %i KB\n\tbut HashInstructions['ALIGN_PARTITIONS_TO_PERFORMANCE_BOUNDARY'] is FALSE!!\n\n" % HashInstructions['PERFORMANCE_BOUNDARY_IN_KB'])
-        PrintBigWarning("WARNING: This means partitions will *NOT* be aligned to a HashInstructions['PERFORMANCE_BOUNDARY_IN_KB'] of %i KB !!\n\n" % HashInstructions['PERFORMANCE_BOUNDARY_IN_KB'])
-        print("To correct this, partition.xml should look like this\n")
-        print("\t<parser_instructions>")
-        print("\t\tPERFORMANCE_BOUNDARY_IN_KB = %i" % Partition['PERFORMANCE_BOUNDARY_IN_KB'])
-        print("\t\tALIGN_PARTITIONS_TO_PERFORMANCE_BOUNDARY=true")
-        print("\t</parser_instructions>\n\n")
+        if HashInstructions['PERFORMANCE_BOUNDARY_IN_KB']>0 and HashInstructions['ALIGN_PARTITIONS_TO_PERFORMANCE_BOUNDARY'] is False:
+            PrintBigWarning("WARNING: HashInstructions['PERFORMANCE_BOUNDARY_IN_KB'] is %i KB\n\tbut HashInstructions['ALIGN_PARTITIONS_TO_PERFORMANCE_BOUNDARY'] is FALSE!!\n\n" % HashInstructions['PERFORMANCE_BOUNDARY_IN_KB'])
+            PrintBigWarning("WARNING: This means partitions will *NOT* be aligned to a HashInstructions['PERFORMANCE_BOUNDARY_IN_KB'] of %i KB !!\n\n" % HashInstructions['PERFORMANCE_BOUNDARY_IN_KB'])
+            print("To correct this, partition.xml should look like this\n")
+            print("\t<parser_instructions>")
+            print("\t\tPERFORMANCE_BOUNDARY_IN_KB = %i" % Partition['PERFORMANCE_BOUNDARY_IN_KB'])
+            print("\t\tALIGN_PARTITIONS_TO_PERFORMANCE_BOUNDARY=true")
+            print("\t</parser_instructions>\n\n")
     
-        if HashInstructions['ALIGN_PARTITIONS_TO_PERFORMANCE_BOUNDARY'] is True:
-            ## to be here means this partition *must* be on an ALIGN boundary 
-            print("\tAlignment is to %iKB" % PhyPartition[k][j]['PERFORMANCE_BOUNDARY_IN_KB'])
-            SectorsTillNextBoundary = ReturnNumSectorsTillBoundary(FirstLBA,PhyPartition[k][j]['PERFORMANCE_BOUNDARY_IN_KB']) ## hi
-            if SectorsTillNextBoundary>0:
-                print("\tSectorsTillNextBoundary=%d, FirstLBA=%d it needs to be moved to be aligned to %d" % (SectorsTillNextBoundary,FirstLBA,FirstLBA + SectorsTillNextBoundary))
-                ##print "\tPhyPartition[k][j]['PERFORMANCE_BOUNDARY_IN_KB']=",PhyPartition[k][j]['PERFORMANCE_BOUNDARY_IN_KB']
-                FirstLBA += SectorsTillNextBoundary
-    else:
-        if PhyPartition[k][j]['PERFORMANCE_BOUNDARY_IN_KB']>0:
-            print("\tThis partition is *NOT* aligned to a performance boundary\n")
-    
-        if HashInstructions['WRITE_PROTECT_BOUNDARY_IN_KB']>0:
-            SectorsTillNextBoundary = ReturnNumSectorsTillBoundary(FirstLBA,HashInstructions['WRITE_PROTECT_BOUNDARY_IN_KB'])
-
-        if PhyPartition[k][j]['readonly']=="true":
-            ## to be here means this partition is read-only, so see if we need to move the start
-            if FirstLBA <= hash_w[NumWPregions]["end_sector"]:
-                print("\tWe *don't* need to move FirstLBA (%d) since it's covered by the end of the current WP region (%d)" % (FirstLBA,hash_w[NumWPregions]["end_sector"]))
-                pass
-            else:
-                print("\tFirstLBA (%d) is *not* covered by the end of the WP region (%d),\n\tit needs to be moved to be aligned to %d" % (FirstLBA,hash_w[NumWPregions]["end_sector"],FirstLBA + SectorsTillNextBoundary))
-                FirstLBA += SectorsTillNextBoundary
-
+            if HashInstructions['ALIGN_PARTITIONS_TO_PERFORMANCE_BOUNDARY'] is True:
+                ## to be here means this partition *must* be on an ALIGN boundary 
+                print("\tAlignment is to %iKB" % PhyPartition[k][j]['PERFORMANCE_BOUNDARY_IN_KB'])
+                SectorsTillNextBoundary = ReturnNumSectorsTillBoundary(FirstLBA,PhyPartition[k][j]['PERFORMANCE_BOUNDARY_IN_KB']) ## hi
+                if SectorsTillNextBoundary>0:
+                    print("\tSectorsTillNextBoundary=%d, FirstLBA=%d it needs to be moved to be aligned to %d" % (SectorsTillNextBoundary,FirstLBA,FirstLBA + SectorsTillNextBoundary))
+                    ##print "\tPhyPartition[k][j]['PERFORMANCE_BOUNDARY_IN_KB']=",PhyPartition[k][j]['PERFORMANCE_BOUNDARY_IN_KB']
+                    FirstLBA += SectorsTillNextBoundary
         else:
-            print("\n\tThis partition is *NOT* readonly")
-            ## to be here means this partition is writeable, so see if we need to move the start
-            if FirstLBA <= hash_w[NumWPregions]["end_sector"]:
-                print("\tWe *need* to move FirstLBA (%d) since it's covered by the end of the current WP region (%d)" % (FirstLBA,hash_w[NumWPregions]["end_sector"]))
-                print("\nhash_w[NumWPregions]['end_sector']=%i" % hash_w[NumWPregions]["end_sector"]);
-                print("FirstLBA=%i\n" %FirstLBA);
-                FirstLBA += SectorsTillNextBoundary
+            if PhyPartition[k][j]['PERFORMANCE_BOUNDARY_IN_KB']>0:
+                print("\tThis partition is *NOT* aligned to a performance boundary\n")
+    
+            if HashInstructions['WRITE_PROTECT_BOUNDARY_IN_KB']>0:
+                SectorsTillNextBoundary = ReturnNumSectorsTillBoundary(FirstLBA,HashInstructions['WRITE_PROTECT_BOUNDARY_IN_KB'])
 
-                print("\tFirstLBA is now %d" % (FirstLBA))
+            if PhyPartition[k][j]['readonly']=="true":
+                ## to be here means this partition is read-only, so see if we need to move the start
+                if FirstLBA <= hash_w[NumWPregions]["end_sector"]:
+                    print("\tWe *don't* need to move FirstLBA (%d) since it's covered by the end of the current WP region (%d)" % (FirstLBA,hash_w[NumWPregions]["end_sector"]))
+                    pass
+                else:
+                    print("\tFirstLBA (%d) is *not* covered by the end of the WP region (%d),\n\tit needs to be moved to be aligned to %d" % (FirstLBA,hash_w[NumWPregions]["end_sector"],FirstLBA + SectorsTillNextBoundary))
+                    FirstLBA += SectorsTillNextBoundary
+
             else:
-                #print "Great, We *don't* need to move FirstLBA (%d) since it's *not* covered by the end of the current WP region (%d)" % (FirstLBA,hash_w[NumWPregions]["end_sector"])
-                pass
+                print("\n\tThis partition is *NOT* readonly")
+                ## to be here means this partition is writeable, so see if we need to move the start
+                if FirstLBA <= hash_w[NumWPregions]["end_sector"]:
+                    print("\tWe *need* to move FirstLBA (%d) since it's covered by the end of the current WP region (%d)" % (FirstLBA,hash_w[NumWPregions]["end_sector"]))
+                    print("\nhash_w[NumWPregions]['end_sector']=%i" % hash_w[NumWPregions]["end_sector"]);
+                    print("FirstLBA=%i\n" %FirstLBA);
+                    FirstLBA += SectorsTillNextBoundary
+
+                    print("\tFirstLBA is now %d" % (FirstLBA))
+                else:
+                    #print "Great, We *don't* need to move FirstLBA (%d) since it's *not* covered by the end of the current WP region (%d)" % (FirstLBA,hash_w[NumWPregions]["end_sector"])
+                    pass
 
         if (j+1) == len(PhyPartition[k]):
             print("\nTHIS IS THE *LAST* PARTITION")

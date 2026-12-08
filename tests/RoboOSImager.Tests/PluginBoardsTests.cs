@@ -205,6 +205,28 @@ public class PluginBoardsTests
                 $"{soc.Id}: loader.bin missing");
     }
 
+    [Fact]
+    public void ShippedQualcommFlatBuildsHaveFirehoseAndRawprogram()
+    {
+        var root = FindPluginsRoot();
+        Assert.False(root is null, "examples/plugins not found next to the test output");
+        var boot = Path.Combine(root!, "qcom", "boot");
+
+        foreach (var dir in new[] { "qcs9100", "qcm6490", "dragon-q6a", "arduino-uno-q" })
+        {
+            var path = Path.Combine(boot, dir);
+            Assert.True(File.Exists(Path.Combine(path, "prog_firehose_ddr.elf")),
+                $"{dir}: prog_firehose_ddr.elf missing");
+            Assert.True(File.Exists(Path.Combine(path, "rawprogram0.xml")),
+                $"{dir}: rawprogram0.xml missing");
+        }
+
+        // ptool must emit every partition, not just the last one.
+        var qcs9100 = File.ReadAllText(Path.Combine(boot, "qcs9100", "rawprogram1.xml"));
+        Assert.Contains("xbl.elf", qcs9100);
+        Assert.Contains("xbl_config.elf", qcs9100);
+    }
+
     private static string? FindPluginsRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

@@ -18,25 +18,30 @@ python tools/qualcomm/ptool/ptool.py -x partition_ufs.xml -p 0
 
 输出写到当前目录。
 
-## 来源
+## 生成 QCS9100 / QCM6490 flat build
 
-- 上游：<https://git.codelinaro.org/linaro/qcomlt/partioning_tool>
-- Python 3 兼容处理：`2to3` + `root.getiterator()` → `root.iter()`、`//` 整除、
-  int 转换、`struct.pack('<I', crc)`。
+```bash
+cd examples/plugins/qcom/boot/qcs9100
+# 固定镜像时把 GROW_LAST_PARTITION_TO_FILL_DISK 改成 false，保留 rootfs 实际大小
+python ../../../../../tools/qualcomm/ptool/ptool.py -x partition_ufs.xml
+```
 
-## 已知问题（WIP）
+已生成的文件：
 
-当前移植在 **多 LUN** 的 `partition_ufs.xml` 上只把每个 LUN 的**最后一个分区**
-写进 `rawprogram*.xml`（`efi/persist`、`xbl_a/xbl_b` 等会丢）。GPT/CRC/分区大小
-已经能生成，但 rawprogram 还不能直接用于 qdl。
+- `qcs9100/`：`rawprogram0..4.xml`、`patch0..4.xml`、`gpt_*`、`zeros_*`
+- `qcm6490/`：`rawprogram0..5.xml`、`patch0..5.xml`、`gpt_*`、`zeros_*`
 
-- 已对 `QCS9100_bootbinaries/partition_ufs.xml` 复现。
-- 下一步：修 `CreateGPTPartitionTable` 的 `for j` / `FileToProgram` 循环，
-  让每个分区都调用 `UpdateRawProgram`。
-- 临时替代：用厂商/发行版自带的 `rawprogram*.xml`（例如 Arduino UNO Q 的
-  `armbian/qcombin` 包、Radxa 的 Dragon Q6A flat build）。
+## Python 3 修复点
+
+- `2to3` 转换（print、`iter()`）。
+- `root.getiterator()` → `root.iter()`。
+- `//` 整除、`int()` 转换、`struct.pack('<I', crc)`。
+- **每个分区的缩进修复**：原脚本在 Python 3 下把 `CreateGPTPartitionTable`
+  的 per-partition 块留在了 `for j` 循环之外，导致 `rawprogram` 只写最后一个
+  分区；已把 514-560 行整体缩进 4 空格，`efi/persist/rootfs`、`xbl_a/xbl_b`
+  等全部恢复。
 
 ## 注意
 
 `partition_ufs.xml` 中的 `GROW_LAST_PARTITION_TO_FILL_DISK=true` 需要磁盘实际
-大小；对固定镜像可改成 `false`，否则最后一个分区会被写成 0 扇区。
+大小；对固定镜像改成 `false`，否则最后一个分区会被写成 0 扇区。

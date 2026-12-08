@@ -185,7 +185,7 @@ hobot-miniboot / x5-hobot-miniboot / CIX edk2-non-osi / edk2-platforms` 提取�
 补充说明：
 
 - **Arduino UNO Q (QRB2210)**：`qrb2210` 已加入目录，BL 来自 `armbian/qcombin` 的 `Agatti/arduino-uno-q/`（xbl/tz/abl/hyp/rpm/rawprogram/patch + `Agatti/prog_firehose_ddr.elf`）；`qcom` 默认 `allow_missing=true`，可先刷 BL 链，OS 的 `disk-sdcard.img.esp/root` 由 Arduino 官方镜像提供。
-- **Qualcomm QCS9100 / QCS9075 / QCM6490**：`xbl` / `uefi` / `tz` / `prog_firehose_*.elf` 已从 Radxa AIRbox Q900、VMARC Q9075-IO、Dragon Q6A 的公开 `bootbinaries` 下载到 `qcom/boot/<soc>/`；UFS 的 `rawprogram*.xml` 需要从 `partition_ufs.xml` 用 Qualcomm `ptool` 生成，仓库里已带 `partition_ufs.xml`。
+- **Qualcomm QCS9100 / QCS9075 / QCM6490**：`xbl` / `uefi` / `tz` / `prog_firehose_*.elf` 已从 Radxa AIRbox Q900、VMARC Q9075-IO、Dragon Q6A 的公开 `bootbinaries` 下载到 `qcom/boot/<soc>/`；UFS 的 `rawprogram*.xml` / `patch*.xml` / GPT 已用 `tools/qualcomm/ptool` 从 `partition_ufs.xml` 生成（QCS9100 0..4，QCM6490 0..5）。`qcom` 默认 `allow_missing=true`，缺 `efi/rootfs` 时只刷 BL 链。
 - **QCS6490 Dragon Q6A**：`qcom/boot/dragon-q6a/` 是完整的 SPI-NOR flat build（含 `rawprogram0.xml`/`patch0.xml`），可直接烧 SPI NOR。
 - `sftool` 是 **SiFli SF32LB52/55/56/57/58** 的工具（不是 Unisoc），带 ram_patch stub；如果要支持 SiFli，需要新增一个 `sifli` 插件。
 - `bootloader-riscv / uboot-2022.10 / opensbi / buildroot / mfgtools / meta-imx` 都是**源码**，仓库里没有预编译 BL；需要交叉编译后才能生成。
