@@ -153,7 +153,7 @@ examples/plugins/<command-plugin>/
 ## 5. 当前对齐情况（可执行检查：`python tools/check_plugin_standard.py`）
 
 **30/31 符合**：所有带 write 表单（`flash`/`write`/`spiflash`）的插件都有 `device` + `image`。
-**31/31 声明 SoC 型号目录**：`socs` 全量覆盖，共 **650+ 条型号（去重 463 个）**，其中 **99 个已内置 BL**（`--cli socs` 可查，`bl=false` 显示 `· 需 BL`）。
+**31/31 声明 SoC 型号目录**：`socs` 全量覆盖，共 **650+ 条型号（去重 467 个）**，其中 **99 个已内置 BL**（`--cli socs` 可查，`bl=false` 显示 `· 需 BL`）。
 
 - ✅ **30 个符合**：MTK · 高通 · RK · 全志 · 树莓派 · 英伟达 · TI · CIX · 地瓜 · opirv2 · 算能 · 晶晨 · 紫光 · NXP · 三星 · 小米 · 麒麟 · 昇腾 · 海思 · 匠芯创 · C905 + `generic-bmaptool/dfu/fastboot/flashrom/snagboot`
 - ◻ **SPECIAL（1 个）**（无普通 img-write 表单，不属于「img 烧录」）：

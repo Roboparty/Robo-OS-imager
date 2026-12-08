@@ -53,13 +53,13 @@ robo-os-imager --cli run --provider raspberry-rpiboot --mode flash \
 
 ## 2. SoC 覆盖
 
-当前共 **650+ 条 SoC 型号（按工具去重后 463 个）**，其中 **99 个型号已内置 BL**。按厂商/工具分组：
+当前共 **650+ 条 SoC 型号（按工具去重后 467 个）**，其中 **99 个型号已内置 BL**。按厂商/工具分组：
 
 | 厂商 / 插件 | SoC 数 | 代表型号 | 已内置 BL（`bl=true`） |
 |---|---:|---|---|
 | Rockchip `rockchip` | 44 | RK3588 · RK3588S · RK3568 · RK3399 · RK3328 · RV1126 · PX30 | **43**（RK3066 缺组件） |
 | MediaTek `mtk` / `mtk-genio` | 62 | MT8390 · MT8395 · MT8195 · MT8183 · MT6765 · MT6893 | MT8390 · MT8395 |
-| Qualcomm `qcom` / `qcom-edl` | 89 | QCS6490 · QCM6490 · QCS9100 · QCS9075 · SM8550 · SM8650 · SDM845 | QCS6490 · QCM6490 · QCS9100 · QCS9075 |
+| Qualcomm `qcom` / `qcom-edl` | 93 | QCS6490 · QCM6490 · QCS9100 · QCS9075 · SM8550 · SM8650 · SDM845 | QCS6490 · QCM6490 · QCS9100 · QCS9075 |
 | Allwinner `allwinner-*` | 38 | A733 · A523 · A527 · H616 · H618 · H700 · T527 · D1 | A523 · A733 |
 | Amlogic `amlogic-pyamlboot` | 28 | S905X · S905X3 · S912 · S922X · A311D · T972 · C308L | S905X · S905X2 · S905X3 · S905D · S905D3 · S912 · S922X · A311D · S805X |
 | Amlogic STB `c905` | 3 | C905 · C908 · C908X | — |
@@ -159,12 +159,12 @@ robo-os-imager --cli run --provider raspberry-rpiboot --mode flash \
 
 已从 `rkbin / mtkbin / boot-assets / pyamlboot / usbboot / edk-nvbin /
 hobot-miniboot / x5-hobot-miniboot / CIX edk2-non-osi / edk2-platforms` 提取：
-**99 个唯一 SoC 型号、110 条 BL 记录**。剩余 **364 个唯一型号**没有可直接分发的 BL：
+**99 个唯一 SoC 型号、110 条 BL 记录**。剩余 **368 个唯一型号**没有可直接分发的 BL：
 
 | 厂商 / 插件 | 缺 BL 的型号 | 卡点 |
 |---|---:|---|
 | MediaTek `mtk` / `mtk-genio` | 60 / 62 | `mtkbin` 只有 MT8390/MT8395；其余 DA/preloader 闭源，随设备固件 |
-| Qualcomm `qcom` / `qcom-edl` | 85 / 89 | `boot-assets` + Radxa 已覆盖 QCS6490/QCM6490/QCS9100/QCS9075；其余（QCS8550/SM8xxx 等）需各自 Firehose/FlatBuild（Qualcomm Artifactory 不公开） |
+| Qualcomm `qcom` / `qcom-edl` | 89 / 93 | `boot-assets` + Radxa 已覆盖 QCS6490/QCM6490/QCS9100/QCS9075；其余（QCS8550/SM8xxx 等）需各自 Firehose/FlatBuild（Qualcomm Artifactory 不公开） |
 | Allwinner `allwinner-*` | 36 / 38 | `fel_miniloader` 只有 sun60iw2（A523/A733）的 `emmc-thunk` |
 | Samsung `samsung-heimdall` | 36 / 36 | `sboot.bin` / PIT 闭源（Odin 固件） |
 | TI `ti-am62x` | 22 / 32 | 只有 AM62x 全系；AM335x/AM437x/AM57x 需各自 SPL/u-boot（仓库无预编译） |

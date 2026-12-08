@@ -558,6 +558,26 @@
       "id": "qcs9100",
       "name": "Qualcomm QCS9100",
       "bl": true
+    },
+    {
+      "id": "qcs615",
+      "name": "Qualcomm QCS615",
+      "bl": false
+    },
+    {
+      "id": "qcs8275",
+      "name": "Qualcomm QCS8275",
+      "bl": false
+    },
+    {
+      "id": "qcs8300",
+      "name": "Qualcomm QCS8300",
+      "bl": false
+    },
+    {
+      "id": "sc8280xp",
+      "name": "Qualcomm SC8280XP",
+      "bl": false
     }
   ]
 }
