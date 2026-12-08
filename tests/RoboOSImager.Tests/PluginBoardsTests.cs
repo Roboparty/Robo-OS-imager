@@ -187,6 +187,24 @@ public class PluginBoardsTests
         }
     }
 
+    [Fact]
+    public void ShippedRockchipSocsWithBlHaveLoader()
+    {
+        var root = FindPluginsRoot();
+        Assert.False(root is null, "examples/plugins not found next to the test output");
+        var dir = Path.Combine(root!, "rockchip");
+        var manifest = JsonSerializer.Deserialize<PluginManifest>(
+            File.ReadAllText(Path.Combine(dir, "manifest.json")),
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+        Assert.NotNull(manifest);
+        var withBl = manifest!.ResolvedSocs.Where(s => s.Bl).ToList();
+        Assert.True(withBl.Count >= 40, $"expected the bundled Rockchip loaders, got {withBl.Count}");
+        foreach (var soc in withBl)
+            Assert.True(File.Exists(Path.Combine(dir, "boot", soc.Id, "loader.bin")),
+                $"{soc.Id}: loader.bin missing");
+    }
+
     private static string? FindPluginsRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

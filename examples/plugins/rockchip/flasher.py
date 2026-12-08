@@ -54,9 +54,17 @@ def main():
 
     mode = request.get("mode")
     assets = options.get("assets") or ""
-    loader = options.get("loader") or os.path.join(assets, "MiniLoaderAll.bin")
+    soc = (options.get("soc") or "").strip()
+    plugin_boot = os.path.join(os.path.dirname(os.path.abspath(__file__)), "boot")
+    loader = options.get("loader") or ""
+    if not loader and soc:
+        candidate = os.path.join(plugin_boot, soc, "loader.bin")
+        if os.path.isfile(candidate):
+            loader = candidate
+    if not loader:
+        loader = os.path.join(assets, "MiniLoaderAll.bin")
     if not os.path.isfile(loader):
-        bundled = os.path.join(os.path.dirname(os.path.abspath(__file__)), "boot", "MiniLoaderAll.bin")
+        bundled = os.path.join(plugin_boot, "MiniLoaderAll.bin")
         if os.path.isfile(bundled):
             loader = bundled
     if not os.path.isfile(loader):

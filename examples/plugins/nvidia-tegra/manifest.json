@@ -161,7 +161,7 @@
     {
       "id": "t194",
       "name": "NVIDIA Tegra 194 (Xavier NX / AGX Xavier)",
-      "bl": true
+      "bl": false
     },
     {
       "id": "t234",

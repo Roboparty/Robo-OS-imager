@@ -1,25 +1,20 @@
-# D-Robotics RDK X3/X5 (地瓜) boot binaries
+# D-Robotics RDK boot binaries (bundled)
 
-The mandatory "binary part" is **hobot-miniboot** — the NAND bootloader
-(miniboot + U-Boot) that lets the board boot. Flashed over **fastboot** (or the
-vendor GUI XBurn / hbupdate, which use fastboot underneath).
+`miniboot.img` is the NAND bootloader (miniboot + U-Boot). It is flashed over
+**fastboot** (`fastboot flash miniboot miniboot.img`), then the system images.
 
-## Bundled here (`rdk_x5/`)
+## Bundled
 
-From `D-Robotics/hobot-miniboot` (`debian/lib/firmware/rdk/miniboot/stable/`):
+| Path | Board | Source |
+|---|---|---|
+| `rdk_x5/miniboot.img` | RDK X5 | `D-Robotics/x5-hobot-miniboot` (2026-04-08) |
+| `rdk_x3/miniboot.img` | RDK X3 4GB | `D-Robotics/hobot-miniboot` (2024-01-02) |
+| `rdk_x3/2gb/miniboot.img` | RDK X3 2GB | same, 2GB image (optional, pass `--opt package=boot/rdk_x3/2gb`) |
 
-| File | Notes |
-|------|-------|
-| `disk_nand_minimum_boot_4GB_3V3_20240102.img` | RDK X5 4GB NAND miniboot |
-| `disk_nand_minimum_boot_2GB_3V3_20240102.img` | RDK X5 2GB NAND miniboot |
+The plugin flashes `miniboot.img` to the `miniboot` partition first, then any
+other `*.img` in the package directory.
 
 ## Flow
 
 1. Power on, stop autoboot in U-Boot, run `fastboot 0`.
-2. Run the plugin: it flashes the miniboot image first, then system images.
-
-## Source
-
-`D-Robotics/hobot-miniboot` (fork: `wentywenty/hobot-miniboot`),
-`D-Robotics/x5-hobot-miniboot` (fork: `wentywenty/x5-hobot-miniboot`). System
-images from `archive.d-robotics.cc/downloads/miniboot/rdk_x5/`.
+2. Run the plugin with the system image: `--opt soc=x5` (or `x3`).

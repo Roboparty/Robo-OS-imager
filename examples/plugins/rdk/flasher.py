@@ -57,11 +57,12 @@ def main():
 
     pkg = (options.get("package") or "").strip()
     boot = str(Path(__file__).resolve().parent / "boot")
-    base = pkg if pkg and os.path.isdir(pkg) else boot
-
-    files = sorted(glob.glob(os.path.join(base, "*.img")) +
-                   glob.glob(os.path.join(base, "*.bin")) +
-                   glob.glob(os.path.join(boot, "*", "*.img")))  # bundled boot/<board>/
+    if pkg and os.path.isdir(pkg):
+        files = glob.glob(os.path.join(pkg, "*.img")) + glob.glob(os.path.join(pkg, "*.bin"))
+    else:
+        # No package overridden: use every bundled boot/<soc>/*.img.
+        files = glob.glob(os.path.join(boot, "*", "*.img"))
+    files = sorted(set(files))
     req_image = request.get("image") or ""
     if req_image and os.path.isfile(req_image) and req_image not in files:
         files.append(req_image)
@@ -74,9 +75,12 @@ def main():
 
     for f in files:
         stem = os.path.splitext(os.path.basename(f))[0]
-        code = run([fastboot, "flash", stem, f])
+        # miniboot/bootloader images always flash to the `miniboot` partition,
+        # regardless of the vendor file name (disk_nand_minimum_boot_*.img).
+        part = "miniboot" if "mini" in stem.lower() else stem
+        code = run([fastboot, "flash", part, f])
         if code != 0:
-            emit({"error": "fastboot flash failed: " + stem})
+            emit({"error": "fastboot flash failed: " + part})
             return 1
 
     emit({"done": True})

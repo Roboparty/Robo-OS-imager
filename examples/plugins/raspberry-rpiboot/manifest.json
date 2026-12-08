@@ -105,6 +105,13 @@
   "deviceDefaults": {
     "*": {
       "rpiboot": "rpiboot"
+    },
+    "bcm2712": {
+      "rpiboot": "rpiboot"
+    },
+    "bcm2711": {
+      "rpiboot": "rpiboot",
+      "directory": "boot/bcm2711/msd"
     }
   },
   "socs": [
@@ -121,22 +128,22 @@
     {
       "id": "bcm2710",
       "name": "Broadcom BCM2710 (Pi 3 / Zero 2)",
-      "bl": true
+      "bl": false
     },
     {
       "id": "bcm2837",
       "name": "Broadcom BCM2837 (Pi 3)",
-      "bl": true
+      "bl": false
     },
     {
       "id": "bcm2836",
       "name": "Broadcom BCM2836 (Pi 2)",
-      "bl": true
+      "bl": false
     },
     {
       "id": "bcm2835",
       "name": "Broadcom BCM2835 (Pi 1 / Zero)",
-      "bl": true
+      "bl": false
     }
   ]
 }

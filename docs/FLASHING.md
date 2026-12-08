@@ -53,22 +53,22 @@ robo-os-imager --cli run --provider raspberry-rpiboot --mode flash \
 
 ## 2. SoC 覆盖
 
-当前共 **650+ 条 SoC 型号（按工具去重后 460+ 个）**，按厂商/工具分组：
+当前共 **650+ 条 SoC 型号（按工具去重后 461 个）**，其中 **97 个型号已内置 BL**。按厂商/工具分组：
 
 | 厂商 / 插件 | SoC 数 | 代表型号 | 已内置 BL（`bl=true`） |
 |---|---:|---|---|
-| Rockchip `rockchip` | 31 | RK3588 · RK3588S · RK3568 · RK3399 · RK3328 · RV1126 · PX30 | RK3588 · RK3588S |
+| Rockchip `rockchip` | 44 | RK3588 · RK3588S · RK3568 · RK3399 · RK3328 · RV1126 · PX30 | **43**（RK3066 缺组件） |
 | MediaTek `mtk` / `mtk-genio` | 62 | MT8390 · MT8395 · MT8195 · MT8183 · MT6765 · MT6893 | MT8390 · MT8395 |
 | Qualcomm `qcom` / `qcom-edl` | 87 | QCS6490 · QCM6490 · QCS8550 · SM8550 · SM8650 · SDM845 | QCS6490 · QCM6490 |
 | Allwinner `allwinner-*` | 38 | A733 · A523 · A527 · H616 · H618 · H700 · T527 · D1 | A523 · A733 |
 | Amlogic `amlogic-pyamlboot` | 28 | S905X · S905X3 · S912 · S922X · A311D · T972 · C308L | S905X · S905X2 · S905X3 · S905D · S905D3 · S912 · S922X · A311D · S805X |
 | Amlogic STB `c905` | 3 | C905 · C908 · C908X | — |
-| NVIDIA `nvidia-tegra` | 7 | T234 (Orin) · T194 (Xavier) · T186 · T124 · T20 | T234 · T194 |
-| TI `ti-am62x` | 32 | AM6254 · AM6232 · AM62A7 · AM6442 · AM3358 · AM5728 | AM62x 全系 |
+| NVIDIA `nvidia-tegra` | 7 | T234 (Orin) · T194 (Xavier) · T186 · T124 · T20 | T234（Orin NX） |
+| TI `ti-am62x` | 32 | AM6254 · AM6232 · AM62A7 · AM6442 · AM3358 · AM5728 | AM62x 全系（10） |
 | NXP `nxp-uuu` | 20 | i.MX 8M Plus · i.MX 8M Mini · i.MX 8QuadMax · i.MX 93 · i.MX 95 | —（板级 BSP） |
-| SOPHGO `sophgo` | 10 | CV1800B · CV1812H · SG2002 · SG2042 | CV18xx |
-| CIX `cix` | 2 | CD8180 (P1) · CD8160 (P1S) | CD8180 |
-| D-Robotics `rdk` | 3 | X5 · X3 · S100 | X5 |
+| SOPHGO `sophgo` | 10 | CV1800B · CV1812H · SG2002 · SG2042 | CV18xx（6） |
+| CIX `cix` | 2 | CD8180 (P1) · CD8160 (P1S) | CD8180 · CD8160 |
+| D-Robotics `rdk` | 3 | X5 · X3 · S100 | X5 · X3 |
 | SpacemiT `opirv2` | 2 | K1 · K1 Pro | K1 |
 | ArtInChip `artinchip` | 6 | D211 · D213 · D223 · D133 · G102 | —（SDK build） |
 | Unisoc `unisoc-spd-dump` | 21 | T117 · T606 · T610 · T616 · T618 · T760 · SC9863A | T117 |
@@ -78,7 +78,7 @@ robo-os-imager --cli run --provider raspberry-rpiboot --mode flash \
 | Snapdragon `xiaomi` | 13 | SM8550 · SM8650 · SDM845 · MT6983 | —（设备固件） |
 | Loongson `loongson` | 7 | 2K1000 · 3A5000 · 3A6000 | 直写（无需 BL） |
 | Ascend `ascend` | 6 | 310 · 310P · 610 · 910B | 直写（无需 BL） |
-| Broadcom `raspberry-rpiboot` | 6 | BCM2712 (Pi5/CM5) · BCM2711 (Pi4/CM4) · BCM2837 | rpiboot 内置 |
+| Broadcom `raspberry-rpiboot` | 6 | BCM2712 (Pi5/CM5) · BCM2711 (Pi4/CM4) · BCM2837 | BCM2712 · BCM2711 |
 | Generic `generic-*` | 1 | 任意 | — |
 
 > 型号清单是**可扩展数据**：在插件 manifest 的 `socs` 数组里加一行即可，不需要改代码。
@@ -121,8 +121,8 @@ robo-os-imager --cli run --provider raspberry-rpiboot --mode flash \
 2. `rpiboot` 暴露 eMMC 为块设备，自动识别并写 `.img`。
 
 ### CIX / RDK / OPi RV2 / SOPHGO
-- CIX：内置写盘写 SD/NVMe；EFI 更新包在 `boot/opi6plus/`。
-- RDK X5：`fastboot` 写 miniboot + system。
+- CIX：内置写盘写 SD/NVMe；EFI 更新包在 `boot/opi6plus/`，P1/P1S 固件在 `boot/cd8180/`、`boot/cd8160/`。
+- RDK X5 / X3：`fastboot` 写 `boot/<soc>/miniboot.img` + system。
 - OPi RV2（K1）：`fastboot stage FSBL.bin` → `u-boot-opensbi.itb` → 写 GPT/bootinfo/env/rootfs。
 - SOPHGO Duo：`usb_dl -c cv181x -i boot/duo`。
 
@@ -155,21 +155,38 @@ robo-os-imager --cli run --provider raspberry-rpiboot --mode flash \
 
 ---
 
-## 5. 资源缺口（需要板级固件）
+## 5. 资源缺口（已扫描完所有 wentywenty 资源仓库）
 
-SoC 目录已列全，但以下厂商还没有可公开分发的 BL；UI 会显示 `· 需 BL`：
+已从 `rkbin / mtkbin / boot-assets / pyamlboot / usbboot / edk-nvbin /
+hobot-miniboot / x5-hobot-miniboot / CIX edk2-non-osi / edk2-platforms` 提取：
+**97 个唯一 SoC 型号、108 条 BL 记录**。剩余 **363 个唯一型号**没有可直接分发的 BL：
 
-| 插件 | 需要的资源 |
-|---|---|
-| `nxp-uuu` | `imx-boot` / `zImage` / `dtb`（按板型） |
-| `samsung-heimdall` | `sboot.bin` / PIT（Odin 固件） |
-| `xiaomi` | 设备 `boot.img` / `vbmeta` 等 |
-| `kirin` / `hisilicon` | 设备 fastboot 固件 |
-| `artinchip` | SDK 构建的 U-Boot/SPL |
-| `c905` | 设备固件 |
-| `unisoc-spd-dump` | FDL2（FDL1 已自带） |
+| 厂商 / 插件 | 缺 BL 的型号 | 卡点 |
+|---|---:|---|
+| MediaTek `mtk` / `mtk-genio` | 60 / 62 | `mtkbin` 只有 MT8390/MT8395；其余 DA/preloader 闭源，随设备固件 |
+| Qualcomm `qcom` / `qcom-edl` | 85 / 87 | `boot-assets` 只有 Rubik Pi 3（QCS6490/QCM6490）；其他需各自 Firehose/FlatBuild |
+| Allwinner `allwinner-*` | 36 / 38 | `fel_miniloader` 只有 sun60iw2（A523/A733）的 `emmc-thunk` |
+| Samsung `samsung-heimdall` | 36 / 36 | `sboot.bin` / PIT 闭源（Odin 固件） |
+| TI `ti-am62x` | 22 / 32 | 只有 AM62x 全系；AM335x/AM437x/AM57x 需各自 SPL/u-boot（仓库无预编译） |
+| HiSilicon `kirin` / `hisilicon` | 21 / 19 | 设备 fastboot 固件；`edk2-non-osi` 只有服务器 fip/bl1，不适用于手机流程 |
+| NXP `nxp-uuu` | 20 / 20 | `meta-imx` 只有源码/recipe，无 `imx-boot` 预编译 |
+| Unisoc `unisoc-spd-dump` | 20 / 21 | 只有 T117 FDL1；其余 FDL1/FDL2 随设备固件 |
+| Amlogic `amlogic-pyamlboot` | 19 / 28 | `pyamlboot` 只有 7 板，现有 17 板覆盖 9 颗 SoC；其余需 BSP 构建 |
+| Xiaomi `xiaomi` | 13 / 13 | 设备 `boot.img`/`vbmeta`（MIUI/HyperOS 固件） |
+| NVIDIA `nvidia-tegra` | 6 / 7 | `edk-nvbin` 只有 T234（Orin NX）的 `uefi_jetson.bin`/`blob.bin`/`BOOTAA64.efi`；T194/T186/T124/T114/T30/T20 需各自 L4T BSP |
+| Broadcom `raspberry-rpiboot` | 4 / 6 | `usbboot` 只有 BCM2712/BCM2711 gadget；BCM2710/2837/2836/2835 需对应 bootcode |
+| SOPHGO `sophgo` | 4 / 10 | 只有 CV18xx 的 `fip.bin`/`boot.sd`；SG200x/SG2042/SG2044 需 BSP 构建 |
+| ArtInChip `artinchip` | 6 / 6 | 仅 SDK 构建 |
+| Amlogic STB `c905` | 3 / 3 | 设备固件 |
+| Rockchip `rockchip` | 1 / 44 | RK3066：`rkbin` 当前树缺 `30_LPDDR2_300MHz_DDR3_300MHz_20130517.bin` / `rk30usbplug.bin` |
+| SpacemiT `opirv2` | 1 / 2 | 只有 K1 的 FSBL/u-boot-opensbi；K1 Pro 需对应 BSP |
+| D-Robotics `rdk` | 1 / 3 | S100 无 miniboot（X3/X5 已有） |
 
-给到固件后放进 `boot/<soc>/` 或 `boot/<board>/`，并在 `boot/README.md` 记录来源即可，无需改代码。
+补充说明：
+
+- `sftool` 是 **SiFli SF32LB52/55/56/57/58** 的工具（不是 Unisoc），带 ram_patch stub；如果要支持 SiFli，需要新增一个 `sifli` 插件。
+- `bootloader-riscv / uboot-2022.10 / opensbi / buildroot / mfgtools / meta-imx` 都是**源码**，仓库里没有预编译 BL；需要交叉编译后才能生成。
+- 给到固件后放进 `boot/<soc>/`，在 manifest 里把该型号 `bl` 改成 `true`，并在 `boot/README.md` 记录来源即可，无需改代码。
 
 ---
 

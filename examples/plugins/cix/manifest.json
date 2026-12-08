@@ -84,7 +84,7 @@
     {
       "id": "cd8160",
       "name": "CIX P1S (CD8160)",
-      "bl": false
+      "bl": true
     }
   ]
 }

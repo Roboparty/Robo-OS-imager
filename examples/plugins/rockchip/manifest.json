@@ -102,18 +102,141 @@
       "storage": "emmc",
       "rkdeveloptool": "rkdeveloptool"
     },
+    "rk3036": {
+      "loader": "boot/rk3036/loader.bin"
+    },
+    "rk3126": {
+      "loader": "boot/rk3126/loader.bin"
+    },
+    "rk3128": {
+      "loader": "boot/rk3128/loader.bin"
+    },
+    "rk3188": {
+      "loader": "boot/rk3188/loader.bin"
+    },
+    "rk3228": {
+      "loader": "boot/rk3228/loader.bin"
+    },
+    "rk3229": {
+      "loader": "boot/rk3229/loader.bin"
+    },
+    "rk3288": {
+      "loader": "boot/rk3288/loader.bin"
+    },
+    "rk3308": {
+      "loader": "boot/rk3308/loader.bin"
+    },
+    "rk3326": {
+      "loader": "boot/rk3326/loader.bin"
+    },
+    "rk3328": {
+      "loader": "boot/rk3328/loader.bin"
+    },
+    "rk3368": {
+      "loader": "boot/rk3368/loader.bin"
+    },
+    "rk3399": {
+      "loader": "boot/rk3399/loader.bin"
+    },
+    "rk3399pro": {
+      "loader": "boot/rk3399pro/loader.bin"
+    },
+    "rk3506": {
+      "loader": "boot/rk3506/loader.bin"
+    },
+    "rk3562": {
+      "loader": "boot/rk3562/loader.bin"
+    },
+    "rk3566": {
+      "loader": "boot/rk3566/loader.bin"
+    },
+    "rk3568": {
+      "loader": "boot/rk3568/loader.bin"
+    },
+    "rk3576": {
+      "loader": "boot/rk3576/loader.bin"
+    },
     "rk3588": {
-      "loader": "boot/MiniLoaderAll.bin"
+      "loader": "boot/rk3588/loader.bin"
     },
     "rk3588s": {
-      "loader": "boot/MiniLoaderAll.bin"
+      "loader": "boot/rk3588s/loader.bin"
+    },
+    "rk1808": {
+      "loader": "boot/rk1808/loader.bin"
+    },
+    "rk1806": {
+      "loader": "boot/rk1806/loader.bin"
+    },
+    "rv1103": {
+      "loader": "boot/rv1103/loader.bin"
+    },
+    "rv1106": {
+      "loader": "boot/rv1106/loader.bin"
+    },
+    "rv1108": {
+      "loader": "boot/rv1108/loader.bin"
+    },
+    "rv1126": {
+      "loader": "boot/rv1126/loader.bin"
+    },
+    "rv1126b": {
+      "loader": "boot/rv1126b/loader.bin"
+    },
+    "px30": {
+      "loader": "boot/px30/loader.bin"
+    },
+    "px3": {
+      "loader": "boot/px3/loader.bin"
+    },
+    "px5": {
+      "loader": "boot/px5/loader.bin"
+    },
+    "rk3032": {
+      "loader": "boot/rk3032/loader.bin"
+    },
+    "rk3128x": {
+      "loader": "boot/rk3128x/loader.bin"
+    },
+    "rk322xh": {
+      "loader": "boot/rk322xh/loader.bin"
+    },
+    "rk3358": {
+      "loader": "boot/rk3358/loader.bin"
+    },
+    "rk3366": {
+      "loader": "boot/rk3366/loader.bin"
+    },
+    "rk3368h": {
+      "loader": "boot/rk3368h/loader.bin"
+    },
+    "rk3528": {
+      "loader": "boot/rk3528/loader.bin"
+    },
+    "rk3538": {
+      "loader": "boot/rk3538/loader.bin"
+    },
+    "rk3572": {
+      "loader": "boot/rk3572/loader.bin"
+    },
+    "rk3582": {
+      "loader": "boot/rk3582/loader.bin"
+    },
+    "rk3583": {
+      "loader": "boot/rk3583/loader.bin"
+    },
+    "rk1820": {
+      "loader": "boot/rk1820/loader.bin"
+    },
+    "rv1103b": {
+      "loader": "boot/rv1103b/loader.bin"
     }
   },
   "socs": [
     {
       "id": "rk3036",
       "name": "Rockchip RK3036",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk3066",
@@ -123,87 +246,87 @@
     {
       "id": "rk3126",
       "name": "Rockchip RK3126",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk3128",
       "name": "Rockchip RK3128",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk3188",
       "name": "Rockchip RK3188",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk3228",
       "name": "Rockchip RK3228",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk3229",
       "name": "Rockchip RK3229",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk3288",
       "name": "Rockchip RK3288",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk3308",
       "name": "Rockchip RK3308",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk3326",
       "name": "Rockchip RK3326",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk3328",
       "name": "Rockchip RK3328",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk3368",
       "name": "Rockchip RK3368",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk3399",
       "name": "Rockchip RK3399",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk3399pro",
       "name": "Rockchip RK3399PRO",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk3506",
       "name": "Rockchip RK3506",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk3562",
       "name": "Rockchip RK3562",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk3566",
       "name": "Rockchip RK3566",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk3568",
       "name": "Rockchip RK3568",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk3576",
       "name": "Rockchip RK3576",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk3588",
@@ -218,52 +341,117 @@
     {
       "id": "rk1808",
       "name": "Rockchip RK1808",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rk1806",
       "name": "Rockchip RK1806",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rv1103",
       "name": "Rockchip RV1103",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rv1106",
       "name": "Rockchip RV1106",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rv1108",
       "name": "Rockchip RV1108",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rv1126",
       "name": "Rockchip RV1126",
-      "bl": false
+      "bl": true
     },
     {
       "id": "rv1126b",
       "name": "Rockchip RV1126B",
-      "bl": false
+      "bl": true
     },
     {
       "id": "px30",
       "name": "Rockchip PX30",
-      "bl": false
+      "bl": true
     },
     {
       "id": "px3",
       "name": "Rockchip PX3",
-      "bl": false
+      "bl": true
     },
     {
       "id": "px5",
       "name": "Rockchip PX5",
-      "bl": false
+      "bl": true
+    },
+    {
+      "id": "rk3032",
+      "name": "Rockchip RK3032",
+      "bl": true
+    },
+    {
+      "id": "rk3128x",
+      "name": "Rockchip RK3128X",
+      "bl": true
+    },
+    {
+      "id": "rk322xh",
+      "name": "Rockchip RK322XH",
+      "bl": true
+    },
+    {
+      "id": "rk3358",
+      "name": "Rockchip RK3358",
+      "bl": true
+    },
+    {
+      "id": "rk3366",
+      "name": "Rockchip RK3366",
+      "bl": true
+    },
+    {
+      "id": "rk3368h",
+      "name": "Rockchip RK3368H",
+      "bl": true
+    },
+    {
+      "id": "rk3528",
+      "name": "Rockchip RK3528",
+      "bl": true
+    },
+    {
+      "id": "rk3538",
+      "name": "Rockchip RK3538",
+      "bl": true
+    },
+    {
+      "id": "rk3572",
+      "name": "Rockchip RK3572",
+      "bl": true
+    },
+    {
+      "id": "rk3582",
+      "name": "Rockchip RK3582",
+      "bl": true
+    },
+    {
+      "id": "rk3583",
+      "name": "Rockchip RK3583",
+      "bl": true
+    },
+    {
+      "id": "rk1820",
+      "name": "Rockchip RK1820",
+      "bl": true
+    },
+    {
+      "id": "rv1103b",
+      "name": "Rockchip RV1103B",
+      "bl": true
     }
   ]
 }

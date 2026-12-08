@@ -70,6 +70,14 @@
     "*": {
       "package": "boot/rdk_x5",
       "fastboot": "fastboot"
+    },
+    "x5": {
+      "package": "boot/rdk_x5",
+      "fastboot": "fastboot"
+    },
+    "x3": {
+      "package": "boot/rdk_x3",
+      "fastboot": "fastboot"
     }
   },
   "socs": [
@@ -81,7 +89,7 @@
     {
       "id": "x3",
       "name": "D-Robotics Sunrise 3 (X3)",
-      "bl": false
+      "bl": true
     },
     {
       "id": "s100",
