@@ -7,7 +7,7 @@ Robo-OS 的跨平台烧录工具，C# / .NET 10 + Avalonia。后端通过 `IFlas
 - 跨平台：Linux + Windows（Windows 物理盘写入、UAC 提权）。
 - 不含树莓派 OS 列表、在线下载、Pi Connect、定制等上游功能。
 
-> 文档：[插件开发指南](docs/PLUGINS.md) · **[插件统一标准](docs/PLUGIN_STANDARD.md)** · **[烧录指南（SoC → 版型）](docs/FLASHING.md)** · [架构说明](docs/ARCHITECTURE.md) · [版本与发布](docs/RELEASING.md) · [真实工具验证](docs/REAL_TOOLS.md) · [Windows 工具](docs/WINDOWS_TOOLS.md)
+> 文档：[插件开发指南](docs/PLUGINS.md) · **[插件统一标准](docs/PLUGIN_STANDARD.md)** · **[烧录指南（SoC → 版型）](docs/FLASHING.md)** · [SoC 支持状态](docs/SOC_STATUS.md) · [架构说明](docs/ARCHITECTURE.md) · [版本与发布](docs/RELEASING.md) · [真实工具验证](docs/REAL_TOOLS.md) · [Windows 工具](docs/WINDOWS_TOOLS.md)
 
 ## 特性
 
