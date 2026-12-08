@@ -38,6 +38,12 @@
           ]
         },
         {
+          "name": "allow_missing",
+          "label": "Allow missing files (BL-only / partial flat build)",
+          "kind": "bool",
+          "default": "false"
+        },
+        {
           "name": "qdl",
           "label": "qdl command (optional)",
           "kind": "text",
@@ -83,6 +89,12 @@
       "name": "Radxa VMARC Q9075 IO",
       "soc": "qcs9075",
       "socName": "Qualcomm QCS9075"
+    },
+    {
+      "id": "arduino-uno-q",
+      "name": "Arduino UNO Q",
+      "soc": "qrb2210",
+      "socName": "Qualcomm QRB2210"
     }
   ],
   "deviceDefaults": {
@@ -106,6 +118,16 @@
     "dragon-q6a": {
       "directory": "boot/dragon-q6a",
       "storage": "spinor"
+    },
+    "qrb2210": {
+      "directory": "boot/arduino-uno-q",
+      "storage": "emmc",
+      "allow_missing": "true"
+    },
+    "arduino-uno-q": {
+      "directory": "boot/arduino-uno-q",
+      "storage": "emmc",
+      "allow_missing": "true"
     }
   },
   "socs": [
@@ -532,7 +554,7 @@
     {
       "id": "qrb2210",
       "name": "Qualcomm QRB2210",
-      "bl": false
+      "bl": true
     },
     {
       "id": "qrb4210",

@@ -89,6 +89,9 @@
     },
     "qcs9075": {
       "loader": "boot/qcs9100/prog_firehose_ddr.elf"
+    },
+    "qrb2210": {
+      "loader": "boot/arduino-uno-q/prog_firehose_ddr.elf"
     }
   },
   "soc": "qcs6490",
@@ -537,7 +540,7 @@
     {
       "id": "qrb2210",
       "name": "Qualcomm QRB2210",
-      "bl": false
+      "bl": true
     },
     {
       "id": "qrb4210",

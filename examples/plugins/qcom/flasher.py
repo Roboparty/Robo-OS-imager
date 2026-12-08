@@ -24,10 +24,10 @@ def emit(obj):
     sys.stdout.flush()
 
 
-def run(argv):
+def run(argv, cwd=None):
     emit({"log": "+ " + " ".join(argv)})
     try:
-        proc = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        proc = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=cwd)
     except FileNotFoundError:
         emit({"error": "command not found: " + argv[0]})
         return 127
@@ -66,6 +66,7 @@ def main():
     storage = options.get("storage") or "ufs"
     directory = options.get("directory") or os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "boot")
+    directory = os.path.abspath(directory)
     programmer = options.get("programmer") or ""
     rawprogram = options.get("rawprogram") or ""
     patch = options.get("patch") or ""
@@ -89,7 +90,8 @@ def main():
     # rawprogram / patch: explicit (space or comma separated) else glob.
     rawprograms = [p for p in shlex.split(rawprogram.replace(",", " ")) if os.path.isfile(p)]
     if not rawprograms:
-        rawprograms = sorted(glob.glob(os.path.join(directory, "rawprogram*.xml")))
+        rawprograms = [p for p in sorted(glob.glob(os.path.join(directory, "rawprogram*.xml")))
+                   if not any(x in os.path.basename(p) for x in ("nouser", "BLANK", "WIPE"))]
 
     patches = [p for p in shlex.split(patch.replace(",", " ")) if os.path.isfile(p)]
     if not patches:
@@ -104,8 +106,11 @@ def main():
     emit({"log": "rawprograms: " + ", ".join(rawprograms)})
     emit({"log": "patches: " + ", ".join(patches)})
 
-    argv = tool + ["--storage", storage, programmer] + rawprograms + patches
-    code = run(argv)
+    argv = tool + ["--storage", storage]
+    if str(options.get("allow_missing", "")).lower() == "true":
+        argv.append("--allow-missing")
+    argv += [programmer] + rawprograms + patches
+    code = run(argv, cwd=directory)
     if code != 0:
         emit({"error": "qdl failed (is the device in 9008 mode?)"})
         return 1
