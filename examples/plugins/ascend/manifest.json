@@ -61,5 +61,37 @@
       "id": "ascend",
       "name": "Ascend board"
     }
+  ],
+  "socs": [
+    {
+      "id": "310",
+      "name": "Ascend 310",
+      "bl": true
+    },
+    {
+      "id": "310p",
+      "name": "Ascend 310P",
+      "bl": true
+    },
+    {
+      "id": "310b",
+      "name": "Ascend 310B",
+      "bl": true
+    },
+    {
+      "id": "610",
+      "name": "Ascend 610",
+      "bl": true
+    },
+    {
+      "id": "910",
+      "name": "Ascend 910",
+      "bl": true
+    },
+    {
+      "id": "910b",
+      "name": "Ascend 910B",
+      "bl": true
+    }
   ]
 }

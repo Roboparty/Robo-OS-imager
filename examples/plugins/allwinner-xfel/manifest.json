@@ -83,5 +83,197 @@
       "address": "0x40000000",
       "xfel": "xfel"
     }
-  }
+  },
+  "socs": [
+    {
+      "id": "a10",
+      "name": "Allwinner A10",
+      "bl": false
+    },
+    {
+      "id": "a13",
+      "name": "Allwinner A13",
+      "bl": false
+    },
+    {
+      "id": "a20",
+      "name": "Allwinner A20",
+      "bl": false
+    },
+    {
+      "id": "a23",
+      "name": "Allwinner A23",
+      "bl": false
+    },
+    {
+      "id": "a31",
+      "name": "Allwinner A31",
+      "bl": false
+    },
+    {
+      "id": "a33",
+      "name": "Allwinner A33",
+      "bl": false
+    },
+    {
+      "id": "a40i",
+      "name": "Allwinner A40I",
+      "bl": false
+    },
+    {
+      "id": "a50",
+      "name": "Allwinner A50",
+      "bl": false
+    },
+    {
+      "id": "a63",
+      "name": "Allwinner A63",
+      "bl": false
+    },
+    {
+      "id": "a64",
+      "name": "Allwinner A64",
+      "bl": false
+    },
+    {
+      "id": "a80",
+      "name": "Allwinner A80",
+      "bl": false
+    },
+    {
+      "id": "a83t",
+      "name": "Allwinner A83T",
+      "bl": false
+    },
+    {
+      "id": "a100",
+      "name": "Allwinner A100",
+      "bl": false
+    },
+    {
+      "id": "a133",
+      "name": "Allwinner A133",
+      "bl": false
+    },
+    {
+      "id": "a523",
+      "name": "Allwinner A523",
+      "bl": true
+    },
+    {
+      "id": "a527",
+      "name": "Allwinner A527",
+      "bl": false
+    },
+    {
+      "id": "a537",
+      "name": "Allwinner A537",
+      "bl": false
+    },
+    {
+      "id": "a733",
+      "name": "Allwinner A733",
+      "bl": true
+    },
+    {
+      "id": "d1",
+      "name": "Allwinner D1",
+      "bl": false
+    },
+    {
+      "id": "h2plus",
+      "name": "Allwinner H2PLUS",
+      "bl": false
+    },
+    {
+      "id": "h3",
+      "name": "Allwinner H3",
+      "bl": false
+    },
+    {
+      "id": "h5",
+      "name": "Allwinner H5",
+      "bl": false
+    },
+    {
+      "id": "h6",
+      "name": "Allwinner H6",
+      "bl": false
+    },
+    {
+      "id": "h616",
+      "name": "Allwinner H616",
+      "bl": false
+    },
+    {
+      "id": "h618",
+      "name": "Allwinner H618",
+      "bl": false
+    },
+    {
+      "id": "h700",
+      "name": "Allwinner H700",
+      "bl": false
+    },
+    {
+      "id": "h713",
+      "name": "Allwinner H713",
+      "bl": false
+    },
+    {
+      "id": "h728",
+      "name": "Allwinner H728",
+      "bl": false
+    },
+    {
+      "id": "r40",
+      "name": "Allwinner R40",
+      "bl": false
+    },
+    {
+      "id": "r328",
+      "name": "Allwinner R328",
+      "bl": false
+    },
+    {
+      "id": "r329",
+      "name": "Allwinner R329",
+      "bl": false
+    },
+    {
+      "id": "r528",
+      "name": "Allwinner R528",
+      "bl": false
+    },
+    {
+      "id": "r818",
+      "name": "Allwinner R818",
+      "bl": false
+    },
+    {
+      "id": "t3",
+      "name": "Allwinner T3",
+      "bl": false
+    },
+    {
+      "id": "t507",
+      "name": "Allwinner T507",
+      "bl": false
+    },
+    {
+      "id": "t509",
+      "name": "Allwinner T509",
+      "bl": false
+    },
+    {
+      "id": "t527",
+      "name": "Allwinner T527",
+      "bl": false
+    },
+    {
+      "id": "t536",
+      "name": "Allwinner T536",
+      "bl": false
+    }
+  ]
 }

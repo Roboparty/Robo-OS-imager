@@ -97,5 +97,107 @@
     "*": {
       "uuu": "uuu"
     }
-  }
+  },
+  "socs": [
+    {
+      "id": "imx6q",
+      "name": "i.MX 6Quad",
+      "bl": false
+    },
+    {
+      "id": "imx6dl",
+      "name": "i.MX 6DualLite",
+      "bl": false
+    },
+    {
+      "id": "imx6s",
+      "name": "i.MX 6Solo",
+      "bl": false
+    },
+    {
+      "id": "imx6sl",
+      "name": "i.MX 6SoloLite",
+      "bl": false
+    },
+    {
+      "id": "imx6sx",
+      "name": "i.MX 6SoloX",
+      "bl": false
+    },
+    {
+      "id": "imx6ul",
+      "name": "i.MX 6UltraLite",
+      "bl": false
+    },
+    {
+      "id": "imx6ull",
+      "name": "i.MX 6ULL",
+      "bl": false
+    },
+    {
+      "id": "imx7d",
+      "name": "i.MX 7Dual",
+      "bl": false
+    },
+    {
+      "id": "imx7s",
+      "name": "i.MX 7Solo",
+      "bl": false
+    },
+    {
+      "id": "imx8m",
+      "name": "i.MX 8M Quad",
+      "bl": false
+    },
+    {
+      "id": "imx8mm",
+      "name": "i.MX 8M Mini",
+      "bl": false
+    },
+    {
+      "id": "imx8mn",
+      "name": "i.MX 8M Nano",
+      "bl": false
+    },
+    {
+      "id": "imx8mp",
+      "name": "i.MX 8M Plus",
+      "bl": false
+    },
+    {
+      "id": "imx8qm",
+      "name": "i.MX 8QuadMax",
+      "bl": false
+    },
+    {
+      "id": "imx8qxp",
+      "name": "i.MX 8QuadXPlus",
+      "bl": false
+    },
+    {
+      "id": "imx8dxl",
+      "name": "i.MX 8DXL",
+      "bl": false
+    },
+    {
+      "id": "imx8x",
+      "name": "i.MX 8X",
+      "bl": false
+    },
+    {
+      "id": "imx8ulp",
+      "name": "i.MX 8ULP",
+      "bl": false
+    },
+    {
+      "id": "imx93",
+      "name": "i.MX 93",
+      "bl": false
+    },
+    {
+      "id": "imx95",
+      "name": "i.MX 95",
+      "bl": false
+    }
+  ]
 }

@@ -42,6 +42,10 @@ public sealed record ModeSpec(string Id, string Label, IReadOnlyList<FieldSpec> 
 // variants under a chip so the UI can offer "pick SoC -> pick target board".
 public sealed record BoardInfo(string Id, string Name, string? Soc = null, string? SocName = null);
 
+// A SoC model the plugin's tool can talk to (e.g. "rk3588"). `Bl` is false when
+// the plugin does not bundle a BootLoader for it yet (shown as "需 BL" in the UI).
+public sealed record SocInfo(string Id, string Name, string? Family = null, bool Bl = true);
+
 // A flashing backend. Built-in providers implement this today; external
 // process plugins are adapted to it.
 public interface IFlashProvider
@@ -72,6 +76,10 @@ public interface IFlashProvider
     // Supported board variants (目标设备) and the SoC they belong to. Empty means
     // the plugin has no fixed variants (it targets a port / block device).
     IReadOnlyList<BoardInfo> Boards => Array.Empty<BoardInfo>();
+
+    // SoC models the tool can talk to (the primary selection axis). Empty falls
+    // back to the SoCs referenced by Boards.
+    IReadOnlyList<SocInfo> Socs => Array.Empty<SocInfo>();
 
     // Primary SoC id / display name (e.g. "rk3588" / "Rockchip RK3588").
     string? Soc => null;

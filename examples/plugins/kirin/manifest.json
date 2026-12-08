@@ -75,5 +75,112 @@
       "id": "kirin",
       "name": "HiSilicon Kirin board"
     }
+  ],
+  "socs": [
+    {
+      "id": "kirin620",
+      "name": "HiSilicon KIRIN620",
+      "bl": false
+    },
+    {
+      "id": "kirin650",
+      "name": "HiSilicon KIRIN650",
+      "bl": false
+    },
+    {
+      "id": "kirin655",
+      "name": "HiSilicon KIRIN655",
+      "bl": false
+    },
+    {
+      "id": "kirin658",
+      "name": "HiSilicon KIRIN658",
+      "bl": false
+    },
+    {
+      "id": "kirin659",
+      "name": "HiSilicon KIRIN659",
+      "bl": false
+    },
+    {
+      "id": "kirin710",
+      "name": "HiSilicon KIRIN710",
+      "bl": false
+    },
+    {
+      "id": "kirin810",
+      "name": "HiSilicon KIRIN810",
+      "bl": false
+    },
+    {
+      "id": "kirin820",
+      "name": "HiSilicon KIRIN820",
+      "bl": false
+    },
+    {
+      "id": "kirin930",
+      "name": "HiSilicon KIRIN930",
+      "bl": false
+    },
+    {
+      "id": "kirin935",
+      "name": "HiSilicon KIRIN935",
+      "bl": false
+    },
+    {
+      "id": "kirin950",
+      "name": "HiSilicon KIRIN950",
+      "bl": false
+    },
+    {
+      "id": "kirin955",
+      "name": "HiSilicon KIRIN955",
+      "bl": false
+    },
+    {
+      "id": "kirin960",
+      "name": "HiSilicon KIRIN960",
+      "bl": false
+    },
+    {
+      "id": "kirin970",
+      "name": "HiSilicon KIRIN970",
+      "bl": false
+    },
+    {
+      "id": "kirin980",
+      "name": "HiSilicon KIRIN980",
+      "bl": false
+    },
+    {
+      "id": "kirin985",
+      "name": "HiSilicon KIRIN985",
+      "bl": false
+    },
+    {
+      "id": "kirin990",
+      "name": "HiSilicon KIRIN990",
+      "bl": false
+    },
+    {
+      "id": "kirin9000",
+      "name": "HiSilicon KIRIN9000",
+      "bl": false
+    },
+    {
+      "id": "kirin9000e",
+      "name": "HiSilicon KIRIN9000E",
+      "bl": false
+    },
+    {
+      "id": "kirin9000s",
+      "name": "HiSilicon KIRIN9000S",
+      "bl": false
+    },
+    {
+      "id": "kirin9010",
+      "name": "HiSilicon KIRIN9010",
+      "bl": false
+    }
   ]
 }

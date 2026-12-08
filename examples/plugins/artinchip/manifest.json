@@ -63,5 +63,37 @@
     "*": {
       "aicupg": "aicupg"
     }
-  }
+  },
+  "socs": [
+    {
+      "id": "d211",
+      "name": "ArtInChip D211",
+      "bl": false
+    },
+    {
+      "id": "d213",
+      "name": "ArtInChip D213",
+      "bl": false
+    },
+    {
+      "id": "d223",
+      "name": "ArtInChip D223",
+      "bl": false
+    },
+    {
+      "id": "d133",
+      "name": "ArtInChip D133",
+      "bl": false
+    },
+    {
+      "id": "d21x",
+      "name": "ArtInChip D21X",
+      "bl": false
+    },
+    {
+      "id": "g102",
+      "name": "ArtInChip G102",
+      "bl": false
+    }
+  ]
 }

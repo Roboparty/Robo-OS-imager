@@ -81,5 +81,187 @@
       "id": "samsung",
       "name": "Samsung Exynos device"
     }
+  ],
+  "socs": [
+    {
+      "id": "exynos3110",
+      "name": "Samsung EXYNOS3110",
+      "bl": false
+    },
+    {
+      "id": "exynos4210",
+      "name": "Samsung EXYNOS4210",
+      "bl": false
+    },
+    {
+      "id": "exynos4212",
+      "name": "Samsung EXYNOS4212",
+      "bl": false
+    },
+    {
+      "id": "exynos4412",
+      "name": "Samsung EXYNOS4412",
+      "bl": false
+    },
+    {
+      "id": "exynos5250",
+      "name": "Samsung EXYNOS5250",
+      "bl": false
+    },
+    {
+      "id": "exynos5260",
+      "name": "Samsung EXYNOS5260",
+      "bl": false
+    },
+    {
+      "id": "exynos5410",
+      "name": "Samsung EXYNOS5410",
+      "bl": false
+    },
+    {
+      "id": "exynos5420",
+      "name": "Samsung EXYNOS5420",
+      "bl": false
+    },
+    {
+      "id": "exynos5422",
+      "name": "Samsung EXYNOS5422",
+      "bl": false
+    },
+    {
+      "id": "exynos5433",
+      "name": "Samsung EXYNOS5433",
+      "bl": false
+    },
+    {
+      "id": "exynos7270",
+      "name": "Samsung EXYNOS7270",
+      "bl": false
+    },
+    {
+      "id": "exynos7420",
+      "name": "Samsung EXYNOS7420",
+      "bl": false
+    },
+    {
+      "id": "exynos7570",
+      "name": "Samsung EXYNOS7570",
+      "bl": false
+    },
+    {
+      "id": "exynos7580",
+      "name": "Samsung EXYNOS7580",
+      "bl": false
+    },
+    {
+      "id": "exynos7870",
+      "name": "Samsung EXYNOS7870",
+      "bl": false
+    },
+    {
+      "id": "exynos7880",
+      "name": "Samsung EXYNOS7880",
+      "bl": false
+    },
+    {
+      "id": "exynos7885",
+      "name": "Samsung EXYNOS7885",
+      "bl": false
+    },
+    {
+      "id": "exynos7904",
+      "name": "Samsung EXYNOS7904",
+      "bl": false
+    },
+    {
+      "id": "exynos850",
+      "name": "Samsung EXYNOS850",
+      "bl": false
+    },
+    {
+      "id": "exynos8890",
+      "name": "Samsung EXYNOS8890",
+      "bl": false
+    },
+    {
+      "id": "exynos8895",
+      "name": "Samsung EXYNOS8895",
+      "bl": false
+    },
+    {
+      "id": "exynos9110",
+      "name": "Samsung EXYNOS9110",
+      "bl": false
+    },
+    {
+      "id": "exynos960",
+      "name": "Samsung EXYNOS960",
+      "bl": false
+    },
+    {
+      "id": "exynos9610",
+      "name": "Samsung EXYNOS9610",
+      "bl": false
+    },
+    {
+      "id": "exynos980",
+      "name": "Samsung EXYNOS980",
+      "bl": false
+    },
+    {
+      "id": "exynos9810",
+      "name": "Samsung EXYNOS9810",
+      "bl": false
+    },
+    {
+      "id": "exynos9820",
+      "name": "Samsung EXYNOS9820",
+      "bl": false
+    },
+    {
+      "id": "exynos9830",
+      "name": "Samsung EXYNOS9830",
+      "bl": false
+    },
+    {
+      "id": "exynos990",
+      "name": "Samsung EXYNOS990",
+      "bl": false
+    },
+    {
+      "id": "exynos1280",
+      "name": "Samsung EXYNOS1280",
+      "bl": false
+    },
+    {
+      "id": "exynos1330",
+      "name": "Samsung EXYNOS1330",
+      "bl": false
+    },
+    {
+      "id": "exynos1380",
+      "name": "Samsung EXYNOS1380",
+      "bl": false
+    },
+    {
+      "id": "exynos1480",
+      "name": "Samsung EXYNOS1480",
+      "bl": false
+    },
+    {
+      "id": "exynos2100",
+      "name": "Samsung EXYNOS2100",
+      "bl": false
+    },
+    {
+      "id": "exynos2200",
+      "name": "Samsung EXYNOS2200",
+      "bl": false
+    },
+    {
+      "id": "exynos2400",
+      "name": "Samsung EXYNOS2400",
+      "bl": false
+    }
   ]
 }

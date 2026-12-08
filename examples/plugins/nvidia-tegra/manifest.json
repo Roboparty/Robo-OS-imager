@@ -131,5 +131,42 @@
     "*": {
       "flash": "flash.sh"
     }
-  }
+  },
+  "socs": [
+    {
+      "id": "t20",
+      "name": "NVIDIA Tegra 20 (Tegra 2)",
+      "bl": false
+    },
+    {
+      "id": "t30",
+      "name": "NVIDIA Tegra 30 (Tegra 3)",
+      "bl": false
+    },
+    {
+      "id": "t114",
+      "name": "NVIDIA Tegra 114 (Tegra 4)",
+      "bl": false
+    },
+    {
+      "id": "t124",
+      "name": "NVIDIA Tegra 124 (Tegra K1)",
+      "bl": false
+    },
+    {
+      "id": "t186",
+      "name": "NVIDIA Tegra 186 (Xavier)",
+      "bl": false
+    },
+    {
+      "id": "t194",
+      "name": "NVIDIA Tegra 194 (Xavier NX / AGX Xavier)",
+      "bl": true
+    },
+    {
+      "id": "t234",
+      "name": "NVIDIA Tegra 234 (Orin)",
+      "bl": true
+    }
+  ]
 }

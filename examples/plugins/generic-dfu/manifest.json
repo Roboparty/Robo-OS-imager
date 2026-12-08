@@ -71,5 +71,12 @@
       "id": "generic",
       "name": "Generic DFU device"
     }
+  ],
+  "socs": [
+    {
+      "id": "generic",
+      "name": "Generic (任意 SoC)",
+      "bl": true
+    }
   ]
 }

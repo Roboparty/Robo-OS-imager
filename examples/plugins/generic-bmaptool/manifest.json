@@ -61,5 +61,12 @@
       "id": "generic",
       "name": "Generic block device"
     }
+  ],
+  "socs": [
+    {
+      "id": "generic",
+      "name": "Generic (任意 SoC)",
+      "bl": true
+    }
   ]
 }

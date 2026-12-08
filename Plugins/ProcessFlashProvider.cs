@@ -29,6 +29,7 @@ public sealed class ProcessFlashProvider : IFlashProvider
     public IReadOnlyList<ModeSpec> Forms { get; }
     public IReadOnlyDictionary<string, Dictionary<string, string>>? DeviceDefaults => _manifest.DeviceDefaults;
     public IReadOnlyList<BoardInfo> Boards => _manifest.ResolvedBoards;
+    public IReadOnlyList<SocInfo> Socs => _manifest.ResolvedSocs;
     public string? Soc => _manifest.Soc;
     public string? SocName => _manifest.SocName;
     public string SocLabel => _manifest.SocLabel;

@@ -71,23 +71,233 @@
   "boards": [
     {
       "id": "beagleplay",
-      "name": "BeaglePlay"
+      "name": "BeaglePlay",
+      "soc": "am62x",
+      "socName": "TI AM62x"
     },
     {
       "id": "sk-am62",
-      "name": "TI SK-AM62"
+      "name": "TI SK-AM62",
+      "soc": "am62x",
+      "socName": "TI AM62x"
     },
     {
       "id": "am62x",
-      "name": "TI AM62x EVM"
+      "name": "TI AM62x EVM",
+      "soc": "am62x",
+      "socName": "TI AM62x"
     }
   ],
   "deviceDefaults": {
     "*": {
+      "dfu_util": "dfu-util"
+    },
+    "am6252": {
       "tiboot3": "boot/am62x/tiboot3.bin",
       "tispl": "boot/am62x/tispl.bin",
-      "uboot": "boot/am62x/u-boot.img",
-      "dfu_util": "dfu-util"
+      "uboot": "boot/am62x/u-boot.img"
+    },
+    "am6234": {
+      "tiboot3": "boot/am62x/tiboot3.bin",
+      "tispl": "boot/am62x/tispl.bin",
+      "uboot": "boot/am62x/u-boot.img"
+    },
+    "am6231": {
+      "tiboot3": "boot/am62x/tiboot3.bin",
+      "tispl": "boot/am62x/tispl.bin",
+      "uboot": "boot/am62x/u-boot.img"
+    },
+    "am62a3": {
+      "tiboot3": "boot/am62x/tiboot3.bin",
+      "tispl": "boot/am62x/tispl.bin",
+      "uboot": "boot/am62x/u-boot.img"
+    },
+    "am6255": {
+      "tiboot3": "boot/am62x/tiboot3.bin",
+      "tispl": "boot/am62x/tispl.bin",
+      "uboot": "boot/am62x/u-boot.img"
+    },
+    "am6232": {
+      "tiboot3": "boot/am62x/tiboot3.bin",
+      "tispl": "boot/am62x/tispl.bin",
+      "uboot": "boot/am62x/u-boot.img"
+    },
+    "am6251": {
+      "tiboot3": "boot/am62x/tiboot3.bin",
+      "tispl": "boot/am62x/tispl.bin",
+      "uboot": "boot/am62x/u-boot.img"
+    },
+    "am6254": {
+      "tiboot3": "boot/am62x/tiboot3.bin",
+      "tispl": "boot/am62x/tispl.bin",
+      "uboot": "boot/am62x/u-boot.img"
+    },
+    "am62a7": {
+      "tiboot3": "boot/am62x/tiboot3.bin",
+      "tispl": "boot/am62x/tispl.bin",
+      "uboot": "boot/am62x/u-boot.img"
     }
-  }
+  },
+  "socs": [
+    {
+      "id": "am62x",
+      "name": "TI AM62x",
+      "bl": true
+    },
+    {
+      "id": "am3352",
+      "name": "TI AM3352",
+      "bl": false
+    },
+    {
+      "id": "am3354",
+      "name": "TI AM3354",
+      "bl": false
+    },
+    {
+      "id": "am3356",
+      "name": "TI AM3356",
+      "bl": false
+    },
+    {
+      "id": "am3358",
+      "name": "TI AM3358",
+      "bl": false
+    },
+    {
+      "id": "am3359",
+      "name": "TI AM3359",
+      "bl": false
+    },
+    {
+      "id": "am4372",
+      "name": "TI AM4372",
+      "bl": false
+    },
+    {
+      "id": "am4376",
+      "name": "TI AM4376",
+      "bl": false
+    },
+    {
+      "id": "am4378",
+      "name": "TI AM4378",
+      "bl": false
+    },
+    {
+      "id": "am4379",
+      "name": "TI AM4379",
+      "bl": false
+    },
+    {
+      "id": "am5718",
+      "name": "TI AM5718",
+      "bl": false
+    },
+    {
+      "id": "am5728",
+      "name": "TI AM5728",
+      "bl": false
+    },
+    {
+      "id": "am5748",
+      "name": "TI AM5748",
+      "bl": false
+    },
+    {
+      "id": "am6231",
+      "name": "TI AM6231",
+      "bl": true
+    },
+    {
+      "id": "am6232",
+      "name": "TI AM6232",
+      "bl": true
+    },
+    {
+      "id": "am6234",
+      "name": "TI AM6234",
+      "bl": true
+    },
+    {
+      "id": "am6251",
+      "name": "TI AM6251",
+      "bl": true
+    },
+    {
+      "id": "am6252",
+      "name": "TI AM6252",
+      "bl": true
+    },
+    {
+      "id": "am6254",
+      "name": "TI AM6254",
+      "bl": true
+    },
+    {
+      "id": "am6255",
+      "name": "TI AM6255",
+      "bl": true
+    },
+    {
+      "id": "am62a3",
+      "name": "TI AM62A3",
+      "bl": true
+    },
+    {
+      "id": "am62a7",
+      "name": "TI AM62A7",
+      "bl": true
+    },
+    {
+      "id": "am6411",
+      "name": "TI AM6411",
+      "bl": false
+    },
+    {
+      "id": "am6412",
+      "name": "TI AM6412",
+      "bl": false
+    },
+    {
+      "id": "am6421",
+      "name": "TI AM6421",
+      "bl": false
+    },
+    {
+      "id": "am6422",
+      "name": "TI AM6422",
+      "bl": false
+    },
+    {
+      "id": "am6441",
+      "name": "TI AM6441",
+      "bl": false
+    },
+    {
+      "id": "am6442",
+      "name": "TI AM6442",
+      "bl": false
+    },
+    {
+      "id": "am6526",
+      "name": "TI AM6526",
+      "bl": false
+    },
+    {
+      "id": "am6528",
+      "name": "TI AM6528",
+      "bl": false
+    },
+    {
+      "id": "am6546",
+      "name": "TI AM6546",
+      "bl": false
+    },
+    {
+      "id": "am6548",
+      "name": "TI AM6548",
+      "bl": false
+    }
+  ]
 }

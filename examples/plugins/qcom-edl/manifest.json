@@ -74,9 +74,14 @@
   "icon": "icon.png",
   "deviceDefaults": {
     "*": {
-      "loader": "boot/prog_firehose_ddr.elf",
       "partition": "boot",
       "edl": "edl"
+    },
+    "qcs6490": {
+      "loader": "boot/prog_firehose_ddr.elf"
+    },
+    "qcm6490": {
+      "loader": "boot/prog_firehose_ddr.elf"
     }
   },
   "soc": "qcs6490",
@@ -99,6 +104,443 @@
       "name": "Qualcomm QCS8550",
       "soc": "qcs8550",
       "socName": "Qualcomm QCS8550"
+    }
+  ],
+  "socs": [
+    {
+      "id": "msm8909",
+      "name": "Qualcomm MSM8909",
+      "bl": false
+    },
+    {
+      "id": "msm8916",
+      "name": "Qualcomm MSM8916",
+      "bl": false
+    },
+    {
+      "id": "msm8920",
+      "name": "Qualcomm MSM8920",
+      "bl": false
+    },
+    {
+      "id": "msm8937",
+      "name": "Qualcomm MSM8937",
+      "bl": false
+    },
+    {
+      "id": "msm8940",
+      "name": "Qualcomm MSM8940",
+      "bl": false
+    },
+    {
+      "id": "msm8952",
+      "name": "Qualcomm MSM8952",
+      "bl": false
+    },
+    {
+      "id": "msm8953",
+      "name": "Qualcomm MSM8953",
+      "bl": false
+    },
+    {
+      "id": "msm8976",
+      "name": "Qualcomm MSM8976",
+      "bl": false
+    },
+    {
+      "id": "msm8992",
+      "name": "Qualcomm MSM8992",
+      "bl": false
+    },
+    {
+      "id": "msm8994",
+      "name": "Qualcomm MSM8994",
+      "bl": false
+    },
+    {
+      "id": "msm8996",
+      "name": "Qualcomm MSM8996",
+      "bl": false
+    },
+    {
+      "id": "msm8998",
+      "name": "Qualcomm MSM8998",
+      "bl": false
+    },
+    {
+      "id": "sdm429",
+      "name": "Qualcomm SDM429",
+      "bl": false
+    },
+    {
+      "id": "sdm439",
+      "name": "Qualcomm SDM439",
+      "bl": false
+    },
+    {
+      "id": "sdm450",
+      "name": "Qualcomm SDM450",
+      "bl": false
+    },
+    {
+      "id": "sdm460",
+      "name": "Qualcomm SDM460",
+      "bl": false
+    },
+    {
+      "id": "sdm480",
+      "name": "Qualcomm SDM480",
+      "bl": false
+    },
+    {
+      "id": "sdm630",
+      "name": "Qualcomm SDM630",
+      "bl": false
+    },
+    {
+      "id": "sdm632",
+      "name": "Qualcomm SDM632",
+      "bl": false
+    },
+    {
+      "id": "sdm636",
+      "name": "Qualcomm SDM636",
+      "bl": false
+    },
+    {
+      "id": "sdm660",
+      "name": "Qualcomm SDM660",
+      "bl": false
+    },
+    {
+      "id": "sdm662",
+      "name": "Qualcomm SDM662",
+      "bl": false
+    },
+    {
+      "id": "sdm665",
+      "name": "Qualcomm SDM665",
+      "bl": false
+    },
+    {
+      "id": "sdm670",
+      "name": "Qualcomm SDM670",
+      "bl": false
+    },
+    {
+      "id": "sdm675",
+      "name": "Qualcomm SDM675",
+      "bl": false
+    },
+    {
+      "id": "sdm678",
+      "name": "Qualcomm SDM678",
+      "bl": false
+    },
+    {
+      "id": "sdm690",
+      "name": "Qualcomm SDM690",
+      "bl": false
+    },
+    {
+      "id": "sdm695",
+      "name": "Qualcomm SDM695",
+      "bl": false
+    },
+    {
+      "id": "sdm710",
+      "name": "Qualcomm SDM710",
+      "bl": false
+    },
+    {
+      "id": "sdm712",
+      "name": "Qualcomm SDM712",
+      "bl": false
+    },
+    {
+      "id": "sdm730",
+      "name": "Qualcomm SDM730",
+      "bl": false
+    },
+    {
+      "id": "sdm730g",
+      "name": "Qualcomm SDM730G",
+      "bl": false
+    },
+    {
+      "id": "sdm750g",
+      "name": "Qualcomm SDM750G",
+      "bl": false
+    },
+    {
+      "id": "sdm765",
+      "name": "Qualcomm SDM765",
+      "bl": false
+    },
+    {
+      "id": "sdm765g",
+      "name": "Qualcomm SDM765G",
+      "bl": false
+    },
+    {
+      "id": "sdm778g",
+      "name": "Qualcomm SDM778G",
+      "bl": false
+    },
+    {
+      "id": "sdm780g",
+      "name": "Qualcomm SDM780G",
+      "bl": false
+    },
+    {
+      "id": "sdm845",
+      "name": "Qualcomm SDM845",
+      "bl": false
+    },
+    {
+      "id": "sdm850",
+      "name": "Qualcomm SDM850",
+      "bl": false
+    },
+    {
+      "id": "sdm855",
+      "name": "Qualcomm SDM855",
+      "bl": false
+    },
+    {
+      "id": "sdm860",
+      "name": "Qualcomm SDM860",
+      "bl": false
+    },
+    {
+      "id": "sdm865",
+      "name": "Qualcomm SDM865",
+      "bl": false
+    },
+    {
+      "id": "sdm870",
+      "name": "Qualcomm SDM870",
+      "bl": false
+    },
+    {
+      "id": "sdm888",
+      "name": "Qualcomm SDM888",
+      "bl": false
+    },
+    {
+      "id": "sm4250",
+      "name": "Qualcomm SM4250",
+      "bl": false
+    },
+    {
+      "id": "sm4350",
+      "name": "Qualcomm SM4350",
+      "bl": false
+    },
+    {
+      "id": "sm6115",
+      "name": "Qualcomm SM6115",
+      "bl": false
+    },
+    {
+      "id": "sm6125",
+      "name": "Qualcomm SM6125",
+      "bl": false
+    },
+    {
+      "id": "sm6225",
+      "name": "Qualcomm SM6225",
+      "bl": false
+    },
+    {
+      "id": "sm6250",
+      "name": "Qualcomm SM6250",
+      "bl": false
+    },
+    {
+      "id": "sm6350",
+      "name": "Qualcomm SM6350",
+      "bl": false
+    },
+    {
+      "id": "sm6375",
+      "name": "Qualcomm SM6375",
+      "bl": false
+    },
+    {
+      "id": "sm6450",
+      "name": "Qualcomm SM6450",
+      "bl": false
+    },
+    {
+      "id": "sm7125",
+      "name": "Qualcomm SM7125",
+      "bl": false
+    },
+    {
+      "id": "sm7150",
+      "name": "Qualcomm SM7150",
+      "bl": false
+    },
+    {
+      "id": "sm7225",
+      "name": "Qualcomm SM7225",
+      "bl": false
+    },
+    {
+      "id": "sm7250",
+      "name": "Qualcomm SM7250",
+      "bl": false
+    },
+    {
+      "id": "sm7325",
+      "name": "Qualcomm SM7325",
+      "bl": false
+    },
+    {
+      "id": "sm7350",
+      "name": "Qualcomm SM7350",
+      "bl": false
+    },
+    {
+      "id": "sm7450",
+      "name": "Qualcomm SM7450",
+      "bl": false
+    },
+    {
+      "id": "sm7475",
+      "name": "Qualcomm SM7475",
+      "bl": false
+    },
+    {
+      "id": "sm7550",
+      "name": "Qualcomm SM7550",
+      "bl": false
+    },
+    {
+      "id": "sm7635",
+      "name": "Qualcomm SM7635",
+      "bl": false
+    },
+    {
+      "id": "sm8150",
+      "name": "Qualcomm SM8150",
+      "bl": false
+    },
+    {
+      "id": "sm8250",
+      "name": "Qualcomm SM8250",
+      "bl": false
+    },
+    {
+      "id": "sm8350",
+      "name": "Qualcomm SM8350",
+      "bl": false
+    },
+    {
+      "id": "sm8450",
+      "name": "Qualcomm SM8450",
+      "bl": false
+    },
+    {
+      "id": "sm8475",
+      "name": "Qualcomm SM8475",
+      "bl": false
+    },
+    {
+      "id": "sm8550",
+      "name": "Qualcomm SM8550",
+      "bl": false
+    },
+    {
+      "id": "sm8650",
+      "name": "Qualcomm SM8650",
+      "bl": false
+    },
+    {
+      "id": "sm8750",
+      "name": "Qualcomm SM8750",
+      "bl": false
+    },
+    {
+      "id": "qcm2290",
+      "name": "Qualcomm QCM2290",
+      "bl": false
+    },
+    {
+      "id": "qcm4290",
+      "name": "Qualcomm QCM4290",
+      "bl": false
+    },
+    {
+      "id": "qcm4325",
+      "name": "Qualcomm QCM4325",
+      "bl": false
+    },
+    {
+      "id": "qcm4490",
+      "name": "Qualcomm QCM4490",
+      "bl": false
+    },
+    {
+      "id": "qcm5430",
+      "name": "Qualcomm QCM5430",
+      "bl": false
+    },
+    {
+      "id": "qcm6490",
+      "name": "Qualcomm QCM6490",
+      "bl": true
+    },
+    {
+      "id": "qcm8550",
+      "name": "Qualcomm QCM8550",
+      "bl": false
+    },
+    {
+      "id": "qcs2290",
+      "name": "Qualcomm QCS2290",
+      "bl": false
+    },
+    {
+      "id": "qcs4290",
+      "name": "Qualcomm QCS4290",
+      "bl": false
+    },
+    {
+      "id": "qcs5430",
+      "name": "Qualcomm QCS5430",
+      "bl": false
+    },
+    {
+      "id": "qcs6490",
+      "name": "Qualcomm QCS6490",
+      "bl": true
+    },
+    {
+      "id": "qcs8250",
+      "name": "Qualcomm QCS8250",
+      "bl": false
+    },
+    {
+      "id": "qcs8550",
+      "name": "Qualcomm QCS8550",
+      "bl": false
+    },
+    {
+      "id": "qrb2210",
+      "name": "Qualcomm QRB2210",
+      "bl": false
+    },
+    {
+      "id": "qrb4210",
+      "name": "Qualcomm QRB4210",
+      "bl": false
+    },
+    {
+      "id": "qrb5165",
+      "name": "Qualcomm QRB5165",
+      "bl": false
     }
   ]
 }

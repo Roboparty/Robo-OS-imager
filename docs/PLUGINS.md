@@ -23,31 +23,35 @@
 | `modes` | 是 | 支持的 mode 列表 |
 | `platforms` | 否 | OS 白名单 `linux`/`windows`/`macos`；缺省=全部，不匹配则该插件被跳过 |
 | `forms` | 否 | GUI 表单；缺省时每个 mode 给一个 `image` 字段 |
-| `soc` / `socName` | 否 | SoC id / 显示名，用于「SoC 选择」下拉 |
-| `boards` | 否 | 目标设备（版型）目录：`[{id,name,soc?,socName?}]` |
-| `deviceDefaults` | 否 | 版型 → 内部默认值；键 `"*"` 兜底 |
+| `socs` | 否 | 该工具支持的全部 **SoC 型号**：`[{id,name,family?,bl?}]` |
+| `soc` / `socName` | 否 | 主 SoC（单型号插件兼容） |
+| `boards` | 否 | 内部版型目录：`[{id,name,soc?,socName?}]`（只用于默认值/BL 路径） |
+| `deviceDefaults` | 否 | SoC / 版型 → 内部默认值；键 `"*"` 兜底 |
 | `commands` | command 必填 | `mode → 步骤 → argv`，见下 |
 
-`soc` / `boards` / `deviceDefaults` 示例：
+`socs` / `boards` / `deviceDefaults` 示例：
 
 ```json
 {
-  "soc": "rk3588",
-  "socName": "Rockchip RK3588",
+  "socs": [
+    { "id": "rk3588", "name": "Rockchip RK3588" },
+    { "id": "rk3568", "name": "Rockchip RK3568", "bl": false }
+  ],
   "boards": [
-    { "id": "orangepi5plus", "name": "Orange Pi 5 Plus" },
-    { "id": "rock5b", "name": "Radxa Rock 5B" }
+    { "id": "orangepi5plus", "name": "Orange Pi 5 Plus", "soc": "rk3588" },
+    { "id": "rock5b", "name": "Radxa Rock 5B", "soc": "rk3588" }
   ],
   "deviceDefaults": {
-    "*": { "loader": "boot/MiniLoaderAll.bin", "storage": "emmc" },
-    "rock5b": { "storage": "sd" }
+    "*": { "storage": "emmc" },
+    "rk3588": { "loader": "boot/MiniLoaderAll.bin" }
   }
 }
 ```
 
-- GUI 先按 `soc` 过滤，再显示 `boards`；切换版型自动套 `deviceDefaults[board]`。
-- 运行时 `board` 是版型 id，`device` 是端口/块设备；若 `device` 字段本身是 `choice` 版型下拉，则 `device == board`。
-- 合并顺序：用户参数 → `deviceDefaults[board]` → `deviceDefaults["*"]` → 字段 `default`。
+- GUI 主选择是 **厂商 → SoC 型号**（`socs`，带筛选）；`boards` 不显示，内部按 SoC 自动匹配。
+- `socs[].bl=false` 显示 `· 需 BL`，表示暂无内置 BootLoader。
+- 运行时 `soc` 是主参数；`board` 可选覆盖；`device` 是端口/块设备（`choice` 时由 `board`/`soc` 派生）。
+- 合并顺序：用户参数 → `deviceDefaults[board]` → `deviceDefaults[soc]` → `deviceDefaults["*"]` → 字段 `default`。
 
 `forms` 结构：
 

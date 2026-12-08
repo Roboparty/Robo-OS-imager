@@ -42,7 +42,7 @@ public partial class MainWindow : Window
         HeaderVersion.Text = "v" + AppInfo.Version;
         SubtitleText.Text = Tabs.SelectedIndex switch
         {
-            FlashTabIndex => "选择 SoC、目标设备（版型）和镜像，然后开始烧录。",
+            FlashTabIndex => "选择厂商、SoC 型号和镜像，然后开始烧录。",
             DevicesTabIndex => "统一扫描所有已连接的目标。",
             _ => "查看插件状态，或从文件夹 / ZIP 安装新插件。",
         };
@@ -97,7 +97,6 @@ public partial class MainWindow : Window
     // ---------- unified flash wizard ----------
 
     private sealed record FoundDevice(IFlashProvider Provider, string Id, string Name);
-    private sealed record SocChoice(IFlashProvider Provider, string? Soc, string? SocName, string Label);
 
     private Control BuildFlashTab()
     {
@@ -128,21 +127,22 @@ public partial class MainWindow : Window
         modeRow.Children.Add(storageRadio);
         root.Children.Add(Card(Caption("烧录方式", modeRow)));
 
-        // -- Card 2: SoC / 平台 --
-        var socItems = new List<SocChoice>();
-        var socCombo = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
-        root.Children.Add(Card(Caption("SoC / 平台", socCombo)));
+        // -- Card 2: 厂商 / 平台 --
+        var providerItems = new List<IFlashProvider>();
+        var providerCombo = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
+        root.Children.Add(Card(Caption("厂商 / 平台", providerCombo)));
 
-        // -- Card 3: 目标设备（版型） --
-        var boardItems = new List<BoardInfo>();
-        var boardCombo = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
-        var boardNote = new TextBlock { Classes = { "muted" }, FontSize = 12, IsVisible = false };
-        var boardBody = new StackPanel { Spacing = 10 };
-        boardBody.Children.Add(new TextBlock { Text = "目标设备", Classes = { "h2" } });
-        boardBody.Children.Add(boardCombo);
-        boardBody.Children.Add(boardNote);
-        var boardCard = Card(boardBody);
-        root.Children.Add(boardCard);
+        // -- Card 3: 目标设备（SoC 型号）--
+        var socItems = new List<SocInfo>();
+        var socFilter = new TextBox { Watermark = "筛选型号（如 3588 / orin / genio）" };
+        var socCombo = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
+        var socNote = new TextBlock { Classes = { "muted" }, FontSize = 12 };
+        var socBody = new StackPanel { Spacing = 8 };
+        socBody.Children.Add(new TextBlock { Text = "目标设备（SoC 型号）", Classes = { "h2" } });
+        socBody.Children.Add(socFilter);
+        socBody.Children.Add(socCombo);
+        socBody.Children.Add(socNote);
+        root.Children.Add(Card(socBody));
 
         // -- Card 4: 已连接设备 --
         var deviceItems = new List<FoundDevice>();
@@ -193,33 +193,52 @@ public partial class MainWindow : Window
         ModeSpec? currentForm = null;
         var updating = false;
 
-        List<SocChoice> BuildSocChoices()
+        void RebuildProviderCombo()
         {
-            var items = new List<SocChoice>();
-            foreach (var provider in providers.Where(p => p.Class == selectedClass))
+            updating = true;
+            try
             {
-                var groups = provider.Boards
-                    .Where(b => !string.IsNullOrWhiteSpace(b.Soc) || !string.IsNullOrWhiteSpace(b.SocName))
-                    .Select(b => (b.Soc, b.SocName))
-                    .Distinct()
+                providerItems.Clear();
+                providerItems.AddRange(providers.Where(p => p.Class == selectedClass));
+                providerCombo.ItemsSource = providerItems
+                    .Select(p => string.IsNullOrWhiteSpace(p.Version) ? p.DisplayName : $"{p.DisplayName} · v{p.Version}")
                     .ToList();
-                if (groups.Count == 0)
-                {
-                    var label = string.IsNullOrWhiteSpace(provider.SocName)
-                        ? provider.DisplayName
-                        : $"{provider.SocName} · {provider.DisplayName}";
-                    items.Add(new SocChoice(provider, provider.Soc, provider.SocName, label));
-                    continue;
-                }
-                foreach (var g in groups)
-                {
-                    var socLabel = string.IsNullOrWhiteSpace(g.SocName)
-                        ? (string.IsNullOrWhiteSpace(g.Soc) ? provider.DisplayName : g.Soc!)
-                        : g.SocName!;
-                    items.Add(new SocChoice(provider, g.Soc, g.SocName, $"{socLabel} · {provider.DisplayName}"));
-                }
+                if (selected is null || !providerItems.Contains(selected))
+                    selected = providerItems.FirstOrDefault();
+                providerCombo.SelectedIndex = selected is null ? -1 : providerItems.IndexOf(selected);
             }
-            return items;
+            finally
+            {
+                updating = false;
+            }
+        }
+
+        // Auto-pick a board variant for the selected SoC; it only feeds internal
+        // defaults/BL paths, it is not shown in the main flow.
+        void AutoSelectBoard()
+        {
+            _selectedBoard = null;
+            if (selected is null)
+                return;
+            var match = selected.Boards.FirstOrDefault(b =>
+                            !string.IsNullOrEmpty(b.Soc) &&
+                            string.Equals(b.Soc, _selectedSoc, StringComparison.OrdinalIgnoreCase))
+                        ?? selected.Boards.FirstOrDefault(b => string.IsNullOrEmpty(b.Soc));
+            _selectedBoard = match?.Id;
+        }
+
+        void UpdateSocNote()
+        {
+            var soc = socItems.FirstOrDefault(s =>
+                string.Equals(s.Id, _selectedSoc, StringComparison.OrdinalIgnoreCase));
+            if (soc is null)
+            {
+                socNote.Text = "该平台没有 SoC 型号目录。";
+                return;
+            }
+            socNote.Text = soc.Bl
+                ? "按 SoC 自动匹配 loader / 分区 / 地址等默认值。"
+                : "该 SoC 暂无内置 BL，需要把 BootLoader 放进 boot/（仍可直接烧系统镜像）。";
         }
 
         void RebuildSocCombo()
@@ -228,70 +247,39 @@ public partial class MainWindow : Window
             try
             {
                 socItems.Clear();
-                socItems.AddRange(BuildSocChoices());
-                socCombo.ItemsSource = socItems.Select(s => s.Label).ToList();
-                var idx = selected is null
-                    ? -1
-                    : socItems.FindIndex(s => s.Provider == selected && s.Soc == _selectedSoc);
-                if (idx < 0 && selected is not null)
-                    idx = socItems.FindIndex(s => s.Provider == selected);
+                if (selected is not null)
+                {
+                    var all = selected.Socs.Count > 0
+                        ? selected.Socs
+                        : (!string.IsNullOrWhiteSpace(selected.Soc)
+                            ? new[] { new SocInfo(selected.Soc!, selected.SocName ?? selected.Soc!) }
+                            : Array.Empty<SocInfo>());
+                    var q = (socFilter.Text ?? string.Empty).Trim();
+                    socItems.AddRange(all.Where(s =>
+                        q.Length == 0 ||
+                        s.Id.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                        s.Name.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                        (s.Family?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false)));
+                }
+
+                socCombo.ItemsSource = socItems
+                    .Select(s => s.Bl ? s.Name : $"{s.Name}  · 需 BL")
+                    .ToList();
+
+                // Default to the plugin's primary SoC instead of the first enum.
+                if (string.IsNullOrEmpty(_selectedSoc) && !string.IsNullOrWhiteSpace(selected?.Soc))
+                    _selectedSoc = selected!.Soc;
+
+                var idx = socItems.FindIndex(s =>
+                    string.Equals(s.Id, _selectedSoc, StringComparison.OrdinalIgnoreCase));
                 if (idx < 0 && socItems.Count > 0)
                     idx = 0;
-                if (idx >= 0)
-                {
-                    selected = socItems[idx].Provider;
-                    _activeProvider = selected;
-                    _selectedSoc = socItems[idx].Soc;
-                }
                 socCombo.SelectedIndex = idx;
-            }
-            finally
-            {
-                updating = false;
-            }
-        }
+                if (idx >= 0)
+                    _selectedSoc = socItems[idx].Id;
 
-        List<BoardInfo> BoardsForSelected()
-        {
-            if (selected is null)
-                return new List<BoardInfo>();
-            return selected.Boards
-                .Where(b => string.IsNullOrEmpty(_selectedSoc) ||
-                            string.IsNullOrEmpty(b.Soc) ||
-                            b.Soc == _selectedSoc)
-                .ToList();
-        }
-
-        void RebuildBoardCombo()
-        {
-            updating = true;
-            try
-            {
-                boardItems.Clear();
-                if (selected is null)
-                {
-                    boardCard.IsVisible = false;
-                    return;
-                }
-
-                boardItems.AddRange(BoardsForSelected());
-                if (boardItems.Count == 0)
-                {
-                    boardCard.IsVisible = false;
-                    return;
-                }
-
-                boardCard.IsVisible = true;
-                boardCombo.IsVisible = true;
-                boardNote.IsVisible = false;
-                boardCombo.ItemsSource = boardItems
-                    .Select(b => string.IsNullOrWhiteSpace(b.SocName)
-                        ? $"{b.Name}  [{b.Id}]"
-                        : $"{b.Name}  [{b.Id}] · {b.SocName}")
-                    .ToList();
-                if (string.IsNullOrEmpty(_selectedBoard) || boardItems.All(b => b.Id != _selectedBoard))
-                    _selectedBoard = boardItems[0].Id;
-                boardCombo.SelectedIndex = boardItems.FindIndex(b => b.Id == _selectedBoard);
+                AutoSelectBoard();
+                UpdateSocNote();
             }
             finally
             {
@@ -316,21 +304,23 @@ public partial class MainWindow : Window
             var panel = new StackPanel { Spacing = 10 };
             panel.Children.Add(new TextBlock { Text = currentForm.Label, Classes = { "h2" } });
 
-            // Per-board defaults (board -> { field: value }); "*" is baked into field.Default.
+            // Per-board / per-SoC defaults; "*" is baked into field.Default.
             var dd = selected.DeviceDefaults;
             string? EffDefault(string name, string? baseDef)
             {
-                var key = _selectedBoard ?? _selectedDeviceId;
-                if (key is not null && dd is not null &&
-                    dd.TryGetValue(key, out var m) && m.TryGetValue(name, out var v))
-                    return v;
+                foreach (var key in new[] { _selectedBoard, _selectedSoc })
+                {
+                    if (!string.IsNullOrEmpty(key) && dd is not null &&
+                        dd.TryGetValue(key!, out var m) && m.TryGetValue(name, out var v))
+                        return v;
+                }
                 return baseDef;
             }
 
             var deviceField = currentForm.Fields.FirstOrDefault(f => f.Name is "device" or "dev");
-            var deviceIsBoard = deviceField is not null &&
-                                deviceField.Kind == FieldKind.Choice &&
-                                selected.Boards.Count > 0;
+            var deviceIsSoc = deviceField is not null &&
+                              deviceField.Kind == FieldKind.Choice &&
+                              (selected.Boards.Count > 0 || selected.Socs.Count > 0);
 
             foreach (var field in currentForm.Fields)
             {
@@ -339,12 +329,9 @@ public partial class MainWindow : Window
 
                 if (field.Name is "device" or "dev")
                 {
-                    if (deviceIsBoard)
+                    if (deviceIsSoc)
                     {
-                        // Board-variant selector: rendered by the 目标设备 card.
-                        if (string.IsNullOrEmpty(_selectedBoard) && field.Choices is { Count: > 0 })
-                            _selectedBoard = !string.IsNullOrEmpty(field.Default) && field.Choices.Contains(field.Default)
-                                ? field.Default : field.Choices[0];
+                        // Derived from the SoC selection; nothing to render.
                         continue;
                     }
 
@@ -377,10 +364,29 @@ public partial class MainWindow : Window
             deviceCombo.ItemsSource = null;
             deviceCombo.IsVisible = false;
             deviceStatus.Text = "未扫描";
+            RebuildProviderCombo();
             RebuildSocCombo();
-            RebuildBoardCombo();
             RebuildParams();
         }
+
+        providerCombo.SelectionChanged += (_, _) =>
+        {
+            if (updating)
+                return;
+            var idx = providerCombo.SelectedIndex;
+            if (idx < 0 || idx >= providerItems.Count)
+                return;
+            var chosen = providerItems[idx];
+            if (chosen == selected)
+                return;
+            selected = chosen;
+            _activeProvider = chosen;
+            _selectedSoc = null;
+            _selectedBoard = null;
+            RebuildSocCombo();
+            RebuildParams();
+            Log($"厂商: {chosen.DisplayName} ({chosen.Id})");
+        };
 
         socCombo.SelectionChanged += (_, _) =>
         {
@@ -389,29 +395,18 @@ public partial class MainWindow : Window
             var idx = socCombo.SelectedIndex;
             if (idx < 0 || idx >= socItems.Count)
                 return;
-            var item = socItems[idx];
-            if (selected != item.Provider || _selectedSoc != item.Soc)
-            {
-                selected = item.Provider;
-                _activeProvider = item.Provider;
-                _selectedSoc = item.Soc;
-                _selectedBoard = null;
-            }
-            RebuildBoardCombo();
+            _selectedSoc = socItems[idx].Id;
+            AutoSelectBoard();
+            UpdateSocNote();
             RebuildParams();
-            Log($"SoC: {item.Label}");
+            Log($"SoC: {socItems[idx].Name} ({_selectedSoc})");
         };
 
-        boardCombo.SelectionChanged += (_, _) =>
+        socFilter.TextChanged += (_, _) =>
         {
             if (updating)
                 return;
-            var idx = boardCombo.SelectedIndex;
-            if (idx < 0 || idx >= boardItems.Count)
-                return;
-            _selectedBoard = boardItems[idx].Id;
-            RebuildParams();
-            Log($"目标设备: {boardItems[idx].Name} ({_selectedBoard})");
+            RebuildSocCombo();
         };
 
         scan.Click += async (_, _) =>
@@ -460,17 +455,11 @@ public partial class MainWindow : Window
                     selectedClass = found.Provider.Class;
                     boardRadio.IsChecked = selectedClass == FlashClass.Board;
                     storageRadio.IsChecked = selectedClass == FlashClass.Storage;
-                    _selectedSoc = null;
-                    _selectedBoard = null;
-                    RebuildSocCombo();
                 }
-                else
-                {
-                    _selectedSoc = null;
-                    _selectedBoard = null;
-                    RebuildSocCombo();
-                }
-                RebuildBoardCombo();
+                _selectedSoc = null;
+                _selectedBoard = null;
+                RebuildProviderCombo();
+                RebuildSocCombo();
                 RebuildParams();
             }
             Log($"选中 {found.Provider.DisplayName}: {found.Name} ({found.Id})");
@@ -478,8 +467,8 @@ public partial class MainWindow : Window
 
         run.Click += async (_, _) => await RunWizardAsync(run, selected, currentForm, getters, imageBox.Text);
 
+        RebuildProviderCombo();
         RebuildSocCombo();
-        RebuildBoardCombo();
         RebuildParams();
         return root;
     }
@@ -489,7 +478,7 @@ public partial class MainWindow : Window
     {
         if (provider is null || form is null)
         {
-            Log("error: 请先选择目标平台");
+            Log("error: 请先选择厂商 / SoC");
             return;
         }
 
@@ -516,18 +505,23 @@ public partial class MainWindow : Window
             }
         }
 
-        // 目标设备 (board variant) is a distinct axis from the runtime port.
+        // The SoC is the primary selection; the board variant is internal and
+        // only supplies BL paths / defaults.
+        if (!string.IsNullOrEmpty(_selectedSoc))
+            options["soc"] = _selectedSoc!;
         if (!string.IsNullOrEmpty(_selectedBoard))
             options["board"] = _selectedBoard!;
 
         var deviceField = form.Fields.FirstOrDefault(f => f.Name is "device" or "dev");
         if (deviceField is not null)
         {
-            var deviceIsBoard = deviceField.Kind == FieldKind.Choice && provider.Boards.Count > 0;
-            if (deviceIsBoard)
+            var deviceIsSoc = deviceField.Kind == FieldKind.Choice &&
+                              (provider.Boards.Count > 0 || provider.Socs.Count > 0);
+            if (deviceIsSoc)
             {
-                if (!string.IsNullOrEmpty(_selectedBoard))
-                    options[deviceField.Name] = _selectedBoard!;
+                var value = _selectedBoard ?? _selectedSoc;
+                if (!string.IsNullOrEmpty(value))
+                    options[deviceField.Name] = value!;
             }
             else
             {

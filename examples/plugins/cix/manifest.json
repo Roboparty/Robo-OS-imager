@@ -59,16 +59,32 @@
   "boards": [
     {
       "id": "opi6plus",
-      "name": "Orange Pi 6 Plus"
+      "name": "Orange Pi 6 Plus",
+      "soc": "cd8180",
+      "socName": "CIX P1 (CD8180)"
     },
     {
       "id": "orion-o6",
-      "name": "Radxa Orion O6"
+      "name": "Radxa Orion O6",
+      "soc": "cd8180",
+      "socName": "CIX P1 (CD8180)"
     }
   ],
   "deviceDefaults": {
     "*": {
       "dd": "dd"
     }
-  }
+  },
+  "socs": [
+    {
+      "id": "cd8180",
+      "name": "CIX P1 (CD8180)",
+      "bl": true
+    },
+    {
+      "id": "cd8160",
+      "name": "CIX P1S (CD8160)",
+      "bl": false
+    }
+  ]
 }

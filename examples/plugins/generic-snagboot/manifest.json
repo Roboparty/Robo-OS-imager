@@ -104,5 +104,12 @@
       "id": "generic",
       "name": "Generic Snagboot device"
     }
+  ],
+  "socs": [
+    {
+      "id": "generic",
+      "name": "Generic (任意 SoC)",
+      "bl": true
+    }
   ]
 }

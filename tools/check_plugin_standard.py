@@ -76,22 +76,26 @@ def main():
         conform = (write_form is not None) and has_device and has_image
 
         soc = m.get("soc") or m.get("socName") or ""
+        soc_ids = [s.get("id") for s in m.get("socs", []) if s.get("id")]
         board_ids = [b.get("id") for b in m.get("boards", []) if b.get("id")]
         dd_keys = [k for k in (m.get("deviceDefaults") or {}) if k != "*"]
-        bad_defaults = sorted(set(dd_keys) - set(board_ids)) if board_ids else []
+        valid_keys = set(board_ids) | set(soc_ids)
+        bad_defaults = sorted(set(dd_keys) - valid_keys) if valid_keys else sorted(dd_keys)
         boards = len(board_ids)
+        socs = len(soc_ids)
 
         rows.append({"id": pid, "kind": kinds, "write": write_form is not None,
                      "special": special, "device": has_device, "image": has_image,
                      "tool_win": win, "bins": bins, "conform": conform,
-                     "soc": soc, "boards": boards, "bad_defaults": bad_defaults})
+                     "soc": soc, "socs": socs, "boards": boards,
+                     "bad_defaults": bad_defaults})
 
     if "--json" in sys.argv:
         print(json.dumps(rows, indent=2))
         return 0
 
-    print(f"{'plugin':22} {'write':6} {'device':6} {'image':6} {'tool(win)':16} {'bins':4} {'soc':28} status")
-    print("-" * 116)
+    print(f"{'plugin':22} {'write':6} {'device':6} {'image':6} {'tool(win)':16} {'bins':4} {'soc':28} {'#soc':4} status")
+    print("-" * 122)
     nconf = 0
     nsoc = 0
     for r in rows:
@@ -108,8 +112,8 @@ def main():
             st = "TODO"
         print(f"{r['id']:22} {'Y' if r['write'] else '-':6} {'Y' if r['device'] else '-':6} "
               f"{'Y' if r['image'] else '-':6} {r['tool_win']:16} {r['bins']:<4} "
-              f"{(r['soc'] or '-')[:28]:28} {st}")
-    print("-" * 116)
+              f"{(r['soc'] or '-')[:28]:28} {r['socs']:<4} {st}")
+    print("-" * 122)
     print(f"{nconf}/{len(rows)} conform (device + image on the write form); "
           f"{nsoc}/{len(rows)} declare a SoC. "
           f"SPECIAL = no plain write form (e.g. expose/recovery).")

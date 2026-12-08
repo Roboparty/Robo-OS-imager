@@ -66,37 +66,41 @@ device = qcs6490   → boot/qcs6490/firehose  → qdl firehose
 device = a733      → boot/a733/emmc-thunk.bin → sunxi-fel FEL→eMMC
 ```
 
-### 2.5 SoC 与版型（目标设备）—— 两级选择
+### 2.5 SoC 型号（目标设备）—— 主选择轴
 
-GUI/CLI 先选 **SoC**，再选 **目标设备（版型）**。manifest 用三个字段描述：
+GUI/CLI 的主选择是 **厂商 → SoC 型号**。烧录协议和 BL 都是 SoC 级的；板型只用于匹配分区默认值，不出现在主流程。
+
+manifest 字段：
 
 | 字段 | 含义 | 例 |
 |---|---|---|
-| `soc` | SoC id（全局唯一） | `rk3588` · `qcs6490` · `t234` |
-| `socName` | SoC 显示名（下拉用） | `Rockchip RK3588` |
-| `boards` | 版型目录 `[{id,name,soc?,socName?}]` | `orangepi5plus` / `Orange Pi 5 Plus` |
+| `socs` | 该工具支持的 **全部 SoC 型号** `[{id,name,family?,bl?}]` | `rk3588` / `Rockchip RK3588` |
+| `soc` / `socName` | 主 SoC（兼容单型号插件） | `rk3588` / `Rockchip RK3588` |
+| `boards` | 内部版型目录 `[{id,name,soc?,socName?}]`，仅用于默认值/BL 路径 | `orangepi5plus` / `Orange Pi 5 Plus` |
 
-`boards[].soc` 可选：一个厂商插件跨多颗 SoC 时（如 `mtk-genio` 的 MT8390/MT8395、`nvidia-tegra` 的 T234/T194），每个版型写自己的 SoC；否则继承顶层 `soc`。
+- `socs[].bl=false`：该型号暂无内置 BL，UI 显示 `· 需 BL`，仍可选。
+- `boards[].soc`：版型归属的 SoC；内部按 `soc` 自动选一个匹配版型，用户不用选。
 
-运行时的两个独立参数：
+运行时的参数：
 
 | option | 含义 |
 |---|---|
-| `board` | 选中的版型 id（用于 `deviceDefaults[board]` 和 `boot/<board>/`） |
-| `device` | 实际端口 / 块设备 / 扫描到的设备；**当插件把 `device` 建成 `choice` 版型下拉时，它等于 `board`** |
+| `soc` | **选中的 SoC 型号 id（主）** |
+| `board` | 内部/可选的版型 id（覆盖默认值和 `boot/<board>/`） |
+| `device` | 实际端口 / 块设备 / 扫描到的设备；`device` 是 `choice` 时由 `board`/`soc` 自动派生 |
 
-`deviceDefaults` 按键 `board`（没有则回退 `device`）应用，键 `"*"` 是兜底：
+`deviceDefaults` 的键可以是 `soc`、`board` 或 `"*"`：
 
 ```json
 "deviceDefaults": {
-  "*":        { "storage": "emmc" },
-  "rk3588":   { "loader": "boot/MiniLoaderAll.bin" },
-  "rock5b":   { "loader": "boot/MiniLoaderAll.bin", "storage": "sd" }
+  "*":       { "storage": "emmc" },
+  "rk3588":  { "loader": "boot/MiniLoaderAll.bin" },
+  "rk3588s": { "loader": "boot/MiniLoaderAll.bin" }
 }
 ```
 
 应用顺序（用户显式值永远优先）：
-`用户 options` → `deviceDefaults[board]` → `deviceDefaults["*"]` → 表单字段 `default`。
+`用户 options` → `deviceDefaults[board]` → `deviceDefaults[soc]` → `deviceDefaults["*"]` → 表单字段 `default`。
 
 ---
 
@@ -136,10 +140,10 @@ examples/plugins/<command-plugin>/
 ## 4. 一致性检查清单（每个命令插件过一遍）
 
 - [ ] `modes` 含 `flash`，`forms.flash.fields` 含 **`device` + `image`**
-- [ ] 声明 `soc` + `socName`，并用 `boards` 给出可选版型（目标设备）
-- [ ] `deviceDefaults` 的键要么是 `"*"`，要么是某个 `boards[].id`
+- [ ] 用 `socs` 列出该工具支持的**全部 SoC 型号**（至少 `id` + `name`）
+- [ ] `deviceDefaults` 的键是 `"*"`、某个 `socs[].id` 或 `boards[].id`
 - [ ] 工具是**原生 CLI**（Win+Linux），或已 vendor 官方 Windows exe，或 `patches/` 提供原生构建
-- [ ] 该设备的 BL 二进制在 `boot/<device>/`（或 README 明确缺口）
+- [ ] 该 SoC 的 BL 二进制在 `boot/<soc>/`（或 `boot/<board>/`；缺口在 README 标注）
 - [ ] `boot/README.md` 列出每个 bin 的来源 fork
 - [ ] 有 `platforms: [linux, windows]`
 - [ ] 通过 `python tools/build_plugins.py --check` 与 `dotnet test`
@@ -149,7 +153,7 @@ examples/plugins/<command-plugin>/
 ## 5. 当前对齐情况（可执行检查：`python tools/check_plugin_standard.py`）
 
 **30/31 符合**：所有带 write 表单（`flash`/`write`/`spiflash`）的插件都有 `device` + `image`。
-**31/31 声明 SoC + 版型目录**：`soc` / `socName` / `boards` 全量覆盖（`generic-command` 只有 SoC，无固定版型）。
+**31/31 声明 SoC 型号目录**：`socs` 全量覆盖，共 **650+ 条型号**（`--cli socs` 可查）。
 
 - ✅ **30 个符合**：MTK · 高通 · RK · 全志 · 树莓派 · 英伟达 · TI · CIX · 地瓜 · opirv2 · 算能 · 晶晨 · 紫光 · NXP · 三星 · 小米 · 麒麟 · 昇腾 · 海思 · 匠芯创 · C905 + `generic-bmaptool/dfu/fastboot/flashrom/snagboot`
 - ◻ **SPECIAL（1 个）**（无普通 img-write 表单，不属于「img 烧录」）：

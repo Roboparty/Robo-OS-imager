@@ -79,24 +79,64 @@
   "boards": [
     {
       "id": "cm5",
-      "name": "Raspberry Pi Compute Module 5"
+      "name": "Raspberry Pi Compute Module 5",
+      "soc": "bcm2712",
+      "socName": "Broadcom BCM2712 (Pi 5 / CM5)"
     },
     {
       "id": "cm4",
-      "name": "Raspberry Pi Compute Module 4"
+      "name": "Raspberry Pi Compute Module 4",
+      "soc": "bcm2711",
+      "socName": "Broadcom BCM2711 (Pi 4 / CM4)"
     },
     {
       "id": "pi5",
-      "name": "Raspberry Pi 5"
+      "name": "Raspberry Pi 5",
+      "soc": "bcm2712",
+      "socName": "Broadcom BCM2712 (Pi 5 / CM5)"
     },
     {
       "id": "pi4",
-      "name": "Raspberry Pi 4"
+      "name": "Raspberry Pi 4",
+      "soc": "bcm2711",
+      "socName": "Broadcom BCM2711 (Pi 4 / CM4)"
     }
   ],
   "deviceDefaults": {
     "*": {
       "rpiboot": "rpiboot"
     }
-  }
+  },
+  "socs": [
+    {
+      "id": "bcm2712",
+      "name": "Broadcom BCM2712 (Pi 5 / CM5)",
+      "bl": true
+    },
+    {
+      "id": "bcm2711",
+      "name": "Broadcom BCM2711 (Pi 4 / CM4)",
+      "bl": true
+    },
+    {
+      "id": "bcm2710",
+      "name": "Broadcom BCM2710 (Pi 3 / Zero 2)",
+      "bl": true
+    },
+    {
+      "id": "bcm2837",
+      "name": "Broadcom BCM2837 (Pi 3)",
+      "bl": true
+    },
+    {
+      "id": "bcm2836",
+      "name": "Broadcom BCM2836 (Pi 2)",
+      "bl": true
+    },
+    {
+      "id": "bcm2835",
+      "name": "Broadcom BCM2835 (Pi 1 / Zero)",
+      "bl": true
+    }
+  ]
 }

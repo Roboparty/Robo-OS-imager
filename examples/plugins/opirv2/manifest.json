@@ -69,5 +69,17 @@
       "package": "boot/rv2",
       "fastboot": "fastboot"
     }
-  }
+  },
+  "socs": [
+    {
+      "id": "k1",
+      "name": "SpacemiT K1",
+      "bl": true
+    },
+    {
+      "id": "k1pro",
+      "name": "SpacemiT K1 Pro",
+      "bl": false
+    }
+  ]
 }

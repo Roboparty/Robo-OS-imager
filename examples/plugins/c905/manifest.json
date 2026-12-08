@@ -74,5 +74,22 @@
       "id": "c905",
       "name": "Amlogic C905 STB"
     }
+  ],
+  "socs": [
+    {
+      "id": "c905",
+      "name": "Amlogic C905 (STB)",
+      "bl": false
+    },
+    {
+      "id": "c908",
+      "name": "Amlogic C908 (STB)",
+      "bl": false
+    },
+    {
+      "id": "c908x",
+      "name": "Amlogic C908X (STB)",
+      "bl": false
+    }
   ]
 }

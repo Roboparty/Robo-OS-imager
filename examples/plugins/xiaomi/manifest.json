@@ -75,5 +75,72 @@
       "id": "xiaomi",
       "name": "Xiaomi Snapdragon device"
     }
+  ],
+  "socs": [
+    {
+      "id": "sdm845",
+      "name": "Qualcomm SDM845",
+      "bl": false
+    },
+    {
+      "id": "sdm855",
+      "name": "Qualcomm SDM855",
+      "bl": false
+    },
+    {
+      "id": "sdm865",
+      "name": "Qualcomm SDM865",
+      "bl": false
+    },
+    {
+      "id": "sdm888",
+      "name": "Qualcomm SDM888",
+      "bl": false
+    },
+    {
+      "id": "sm8250",
+      "name": "Qualcomm SM8250",
+      "bl": false
+    },
+    {
+      "id": "sm8350",
+      "name": "Qualcomm SM8350",
+      "bl": false
+    },
+    {
+      "id": "sm8450",
+      "name": "Qualcomm SM8450",
+      "bl": false
+    },
+    {
+      "id": "sm8550",
+      "name": "Qualcomm SM8550",
+      "bl": false
+    },
+    {
+      "id": "sm8650",
+      "name": "Qualcomm SM8650",
+      "bl": false
+    },
+    {
+      "id": "sm8750",
+      "name": "Qualcomm SM8750",
+      "bl": false
+    },
+    {
+      "id": "mt6893",
+      "name": "Qualcomm MT6893",
+      "bl": false
+    },
+    {
+      "id": "mt6983",
+      "name": "Qualcomm MT6983",
+      "bl": false
+    },
+    {
+      "id": "mt6989",
+      "name": "Qualcomm MT6989",
+      "bl": false
+    }
   ]
 }

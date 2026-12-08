@@ -61,7 +61,9 @@
   "boards": [
     {
       "id": "rdk_x5",
-      "name": "D-Robotics RDK X5"
+      "name": "D-Robotics RDK X5",
+      "soc": "x5",
+      "socName": "D-Robotics Sunrise 5 (X5)"
     }
   ],
   "deviceDefaults": {
@@ -69,5 +71,22 @@
       "package": "boot/rdk_x5",
       "fastboot": "fastboot"
     }
-  }
+  },
+  "socs": [
+    {
+      "id": "x5",
+      "name": "D-Robotics Sunrise 5 (X5)",
+      "bl": true
+    },
+    {
+      "id": "x3",
+      "name": "D-Robotics Sunrise 3 (X3)",
+      "bl": false
+    },
+    {
+      "id": "s100",
+      "name": "D-Robotics S100",
+      "bl": false
+    }
+  ]
 }

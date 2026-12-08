@@ -59,8 +59,10 @@
   "icon": "icon.png",
   "deviceDefaults": {
     "*": {
-      "fdl1": "boot/t117_fdl1.bin",
       "spd_dump": "spd_dump"
+    },
+    "t117": {
+      "fdl1": "boot/t117_fdl1.bin"
     }
   },
   "soc": "t117",
@@ -69,6 +71,113 @@
     {
       "id": "t117",
       "name": "Unisoc T117"
+    }
+  ],
+  "socs": [
+    {
+      "id": "sc7731e",
+      "name": "Unisoc SC7731E",
+      "bl": false
+    },
+    {
+      "id": "sc9820e",
+      "name": "Unisoc SC9820E",
+      "bl": false
+    },
+    {
+      "id": "sc9832a",
+      "name": "Unisoc SC9832A",
+      "bl": false
+    },
+    {
+      "id": "sc9832e",
+      "name": "Unisoc SC9832E",
+      "bl": false
+    },
+    {
+      "id": "sc9863a",
+      "name": "Unisoc SC9863A",
+      "bl": false
+    },
+    {
+      "id": "t107",
+      "name": "Unisoc T107",
+      "bl": false
+    },
+    {
+      "id": "t117",
+      "name": "Unisoc T117",
+      "bl": true
+    },
+    {
+      "id": "t310",
+      "name": "Unisoc T310",
+      "bl": false
+    },
+    {
+      "id": "t312",
+      "name": "Unisoc T312",
+      "bl": false
+    },
+    {
+      "id": "t606",
+      "name": "Unisoc T606",
+      "bl": false
+    },
+    {
+      "id": "t610",
+      "name": "Unisoc T610",
+      "bl": false
+    },
+    {
+      "id": "t612",
+      "name": "Unisoc T612",
+      "bl": false
+    },
+    {
+      "id": "t616",
+      "name": "Unisoc T616",
+      "bl": false
+    },
+    {
+      "id": "t618",
+      "name": "Unisoc T618",
+      "bl": false
+    },
+    {
+      "id": "t760",
+      "name": "Unisoc T760",
+      "bl": false
+    },
+    {
+      "id": "t765",
+      "name": "Unisoc T765",
+      "bl": false
+    },
+    {
+      "id": "t770",
+      "name": "Unisoc T770",
+      "bl": false
+    },
+    {
+      "id": "t820",
+      "name": "Unisoc T820",
+      "bl": false
+    },
+    {
+      "id": "ums512",
+      "name": "Unisoc UMS512",
+      "bl": false
+    },
+    {
+      "id": "ums9230",
+      "name": "Unisoc UMS9230",
+      "bl": false
+    },
+    {
+      "id": "ums9230e",
+      "name": "Unisoc UMS9230E",
+      "bl": false
     }
   ]
 }

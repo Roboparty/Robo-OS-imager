@@ -74,5 +74,102 @@
       "id": "hisilicon",
       "name": "HiSilicon Hi37xx board"
     }
+  ],
+  "socs": [
+    {
+      "id": "hi3516",
+      "name": "HiSilicon HI3516",
+      "bl": false
+    },
+    {
+      "id": "hi3519",
+      "name": "HiSilicon HI3519",
+      "bl": false
+    },
+    {
+      "id": "hi3559",
+      "name": "HiSilicon HI3559",
+      "bl": false
+    },
+    {
+      "id": "hi3716",
+      "name": "HiSilicon HI3716",
+      "bl": false
+    },
+    {
+      "id": "hi3719",
+      "name": "HiSilicon HI3719",
+      "bl": false
+    },
+    {
+      "id": "hi3751",
+      "name": "HiSilicon HI3751",
+      "bl": false
+    },
+    {
+      "id": "hi3798",
+      "name": "HiSilicon HI3798",
+      "bl": false
+    },
+    {
+      "id": "hi3798m",
+      "name": "HiSilicon HI3798M",
+      "bl": false
+    },
+    {
+      "id": "hi3798cv200",
+      "name": "HiSilicon HI3798CV200",
+      "bl": false
+    },
+    {
+      "id": "hi3650",
+      "name": "HiSilicon HI3650",
+      "bl": false
+    },
+    {
+      "id": "hi3660",
+      "name": "HiSilicon HI3660",
+      "bl": false
+    },
+    {
+      "id": "hi3670",
+      "name": "HiSilicon HI3670",
+      "bl": false
+    },
+    {
+      "id": "hi6250",
+      "name": "HiSilicon HI6250",
+      "bl": false
+    },
+    {
+      "id": "hi6220",
+      "name": "HiSilicon HI6220",
+      "bl": false
+    },
+    {
+      "id": "hi6210sft",
+      "name": "HiSilicon HI6210SFT",
+      "bl": false
+    },
+    {
+      "id": "hi3630",
+      "name": "HiSilicon HI3630",
+      "bl": false
+    },
+    {
+      "id": "hi3635",
+      "name": "HiSilicon HI3635",
+      "bl": false
+    },
+    {
+      "id": "hi6620",
+      "name": "HiSilicon HI6620",
+      "bl": false
+    },
+    {
+      "id": "hi6920",
+      "name": "HiSilicon HI6920",
+      "bl": false
+    }
   ]
 }

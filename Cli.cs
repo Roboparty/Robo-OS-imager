@@ -108,6 +108,13 @@ public static class Cli
                         Console.WriteLine($"{provider.Id}{ver}  ({provider.DisplayName}){os}{cls}  modes={string.Join(',', provider.Modes)}");
                         if (!string.IsNullOrWhiteSpace(provider.Soc) || !string.IsNullOrWhiteSpace(provider.SocName))
                             Console.WriteLine($"  soc: {provider.SocLabel} ({provider.Soc})");
+                        if (provider.Socs.Count > 0)
+                        {
+                            var ids = provider.Socs.Select(s => s.Id).ToList();
+                            var shown = string.Join(", ", ids.Take(16));
+                            var more = ids.Count > 16 ? $" … (+{ids.Count - 16})" : string.Empty;
+                            Console.WriteLine($"  socs({ids.Count}): {shown}{more}");
+                        }
                         if (provider.Boards.Count > 0)
                             Console.WriteLine($"  boards: {string.Join(", ", provider.Boards.Select(b => $"{b.Id}={b.Name}"))}");
                         foreach (var form in provider.Forms)
@@ -116,6 +123,18 @@ public static class Cli
                                 $"{f.Name}:{f.Kind}{(f.Required ? "*" : "")}"));
                             Console.WriteLine($"  {form.Id}: {form.Label} [{fields}]");
                         }
+                    }
+                    return 0;
+                }
+                case "socs":
+                {
+                    foreach (var provider in registry.All)
+                    {
+                        if (provider.Socs.Count == 0)
+                            continue;
+                        Console.WriteLine($"{provider.Id}: {provider.Socs.Count} SoCs");
+                        Console.WriteLine("  " + string.Join(", ", provider.Socs.Select(s =>
+                            s.Bl ? s.Id : $"{s.Id}(no-bl)")));
                     }
                     return 0;
                 }
@@ -144,6 +163,7 @@ public static class Cli
               --cli detect --provider <id> [--opt key=value ...]
               --cli version
               --cli providers
+              --cli socs
               --cli run --provider <id> --mode <mode> [--image <path>] [--opt key=value ...]
             """);
     }

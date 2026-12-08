@@ -70,5 +70,12 @@
       "id": "generic",
       "name": "Generic SPI flash"
     }
+  ],
+  "socs": [
+    {
+      "id": "generic",
+      "name": "Generic (任意 SoC)",
+      "bl": true
+    }
   ]
 }

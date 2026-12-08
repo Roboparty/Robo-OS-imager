@@ -62,5 +62,317 @@
       "id": "x8390",
       "name": "MT8390 / X8390 EVK"
     }
+  ],
+  "socs": [
+    {
+      "id": "mt6580",
+      "name": "MediaTek MT6580",
+      "bl": false
+    },
+    {
+      "id": "mt6582",
+      "name": "MediaTek MT6582",
+      "bl": false
+    },
+    {
+      "id": "mt6592",
+      "name": "MediaTek MT6592",
+      "bl": false
+    },
+    {
+      "id": "mt6735",
+      "name": "MediaTek MT6735",
+      "bl": false
+    },
+    {
+      "id": "mt6737",
+      "name": "MediaTek MT6737",
+      "bl": false
+    },
+    {
+      "id": "mt6739",
+      "name": "MediaTek MT6739",
+      "bl": false
+    },
+    {
+      "id": "mt6750",
+      "name": "MediaTek MT6750",
+      "bl": false
+    },
+    {
+      "id": "mt6752",
+      "name": "MediaTek MT6752",
+      "bl": false
+    },
+    {
+      "id": "mt6753",
+      "name": "MediaTek MT6753",
+      "bl": false
+    },
+    {
+      "id": "mt6755",
+      "name": "MediaTek MT6755",
+      "bl": false
+    },
+    {
+      "id": "mt6757",
+      "name": "MediaTek MT6757",
+      "bl": false
+    },
+    {
+      "id": "mt6761",
+      "name": "MediaTek MT6761",
+      "bl": false
+    },
+    {
+      "id": "mt6762",
+      "name": "MediaTek MT6762",
+      "bl": false
+    },
+    {
+      "id": "mt6763",
+      "name": "MediaTek MT6763",
+      "bl": false
+    },
+    {
+      "id": "mt6765",
+      "name": "MediaTek MT6765",
+      "bl": false
+    },
+    {
+      "id": "mt6768",
+      "name": "MediaTek MT6768",
+      "bl": false
+    },
+    {
+      "id": "mt6771",
+      "name": "MediaTek MT6771",
+      "bl": false
+    },
+    {
+      "id": "mt6779",
+      "name": "MediaTek MT6779",
+      "bl": false
+    },
+    {
+      "id": "mt6781",
+      "name": "MediaTek MT6781",
+      "bl": false
+    },
+    {
+      "id": "mt6785",
+      "name": "MediaTek MT6785",
+      "bl": false
+    },
+    {
+      "id": "mt6789",
+      "name": "MediaTek MT6789",
+      "bl": false
+    },
+    {
+      "id": "mt6795",
+      "name": "MediaTek MT6795",
+      "bl": false
+    },
+    {
+      "id": "mt6797",
+      "name": "MediaTek MT6797",
+      "bl": false
+    },
+    {
+      "id": "mt6799",
+      "name": "MediaTek MT6799",
+      "bl": false
+    },
+    {
+      "id": "mt6833",
+      "name": "MediaTek MT6833",
+      "bl": false
+    },
+    {
+      "id": "mt6835",
+      "name": "MediaTek MT6835",
+      "bl": false
+    },
+    {
+      "id": "mt6853",
+      "name": "MediaTek MT6853",
+      "bl": false
+    },
+    {
+      "id": "mt6855",
+      "name": "MediaTek MT6855",
+      "bl": false
+    },
+    {
+      "id": "mt6873",
+      "name": "MediaTek MT6873",
+      "bl": false
+    },
+    {
+      "id": "mt6877",
+      "name": "MediaTek MT6877",
+      "bl": false
+    },
+    {
+      "id": "mt6879",
+      "name": "MediaTek MT6879",
+      "bl": false
+    },
+    {
+      "id": "mt6880",
+      "name": "MediaTek MT6880",
+      "bl": false
+    },
+    {
+      "id": "mt6883",
+      "name": "MediaTek MT6883",
+      "bl": false
+    },
+    {
+      "id": "mt6885",
+      "name": "MediaTek MT6885",
+      "bl": false
+    },
+    {
+      "id": "mt6886",
+      "name": "MediaTek MT6886",
+      "bl": false
+    },
+    {
+      "id": "mt6889",
+      "name": "MediaTek MT6889",
+      "bl": false
+    },
+    {
+      "id": "mt6891",
+      "name": "MediaTek MT6891",
+      "bl": false
+    },
+    {
+      "id": "mt6893",
+      "name": "MediaTek MT6893",
+      "bl": false
+    },
+    {
+      "id": "mt6895",
+      "name": "MediaTek MT6895",
+      "bl": false
+    },
+    {
+      "id": "mt6983",
+      "name": "MediaTek MT6983",
+      "bl": false
+    },
+    {
+      "id": "mt6985",
+      "name": "MediaTek MT6985",
+      "bl": false
+    },
+    {
+      "id": "mt6989",
+      "name": "MediaTek MT6989",
+      "bl": false
+    },
+    {
+      "id": "mt8163",
+      "name": "MediaTek MT8163",
+      "bl": false
+    },
+    {
+      "id": "mt8167",
+      "name": "MediaTek MT8167",
+      "bl": false
+    },
+    {
+      "id": "mt8168",
+      "name": "MediaTek MT8168",
+      "bl": false
+    },
+    {
+      "id": "mt8173",
+      "name": "MediaTek MT8173",
+      "bl": false
+    },
+    {
+      "id": "mt8176",
+      "name": "MediaTek MT8176",
+      "bl": false
+    },
+    {
+      "id": "mt8183",
+      "name": "MediaTek MT8183",
+      "bl": false
+    },
+    {
+      "id": "mt8186",
+      "name": "MediaTek MT8186",
+      "bl": false
+    },
+    {
+      "id": "mt8188",
+      "name": "MediaTek MT8188",
+      "bl": false
+    },
+    {
+      "id": "mt8192",
+      "name": "MediaTek MT8192",
+      "bl": false
+    },
+    {
+      "id": "mt8195",
+      "name": "MediaTek MT8195",
+      "bl": false
+    },
+    {
+      "id": "mt8365",
+      "name": "MediaTek MT8365",
+      "bl": false
+    },
+    {
+      "id": "mt8385",
+      "name": "MediaTek MT8385",
+      "bl": false
+    },
+    {
+      "id": "mt8390",
+      "name": "MediaTek MT8390",
+      "bl": true
+    },
+    {
+      "id": "mt8395",
+      "name": "MediaTek MT8395",
+      "bl": true
+    },
+    {
+      "id": "mt8666",
+      "name": "MediaTek MT8666",
+      "bl": false
+    },
+    {
+      "id": "mt8675",
+      "name": "MediaTek MT8675",
+      "bl": false
+    },
+    {
+      "id": "mt8678",
+      "name": "MediaTek MT8678",
+      "bl": false
+    },
+    {
+      "id": "mt8788",
+      "name": "MediaTek MT8788",
+      "bl": false
+    },
+    {
+      "id": "mt8791",
+      "name": "MediaTek MT8791",
+      "bl": false
+    },
+    {
+      "id": "mt8797",
+      "name": "MediaTek MT8797",
+      "bl": false
+    }
   ]
 }

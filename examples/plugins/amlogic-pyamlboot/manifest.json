@@ -159,5 +159,147 @@
   ],
   "deviceDefaults": {
     "*": {}
-  }
+  },
+  "socs": [
+    {
+      "id": "s805",
+      "name": "Amlogic S805",
+      "bl": false
+    },
+    {
+      "id": "s805x",
+      "name": "Amlogic S805X",
+      "bl": true
+    },
+    {
+      "id": "s805y",
+      "name": "Amlogic S805Y",
+      "bl": false
+    },
+    {
+      "id": "s812",
+      "name": "Amlogic S812",
+      "bl": false
+    },
+    {
+      "id": "s905",
+      "name": "Amlogic S905",
+      "bl": false
+    },
+    {
+      "id": "s905d",
+      "name": "Amlogic S905D",
+      "bl": true
+    },
+    {
+      "id": "s905l",
+      "name": "Amlogic S905L",
+      "bl": false
+    },
+    {
+      "id": "s905w",
+      "name": "Amlogic S905W",
+      "bl": false
+    },
+    {
+      "id": "s905x",
+      "name": "Amlogic S905X",
+      "bl": true
+    },
+    {
+      "id": "s905x2",
+      "name": "Amlogic S905X2",
+      "bl": true
+    },
+    {
+      "id": "s905x3",
+      "name": "Amlogic S905X3",
+      "bl": true
+    },
+    {
+      "id": "s905x4",
+      "name": "Amlogic S905X4",
+      "bl": false
+    },
+    {
+      "id": "s905x5",
+      "name": "Amlogic S905X5",
+      "bl": false
+    },
+    {
+      "id": "s905y2",
+      "name": "Amlogic S905Y2",
+      "bl": false
+    },
+    {
+      "id": "s905y4",
+      "name": "Amlogic S905Y4",
+      "bl": false
+    },
+    {
+      "id": "s905d3",
+      "name": "Amlogic S905D3",
+      "bl": true
+    },
+    {
+      "id": "s905w2",
+      "name": "Amlogic S905W2",
+      "bl": false
+    },
+    {
+      "id": "s912",
+      "name": "Amlogic S912",
+      "bl": true
+    },
+    {
+      "id": "s922x",
+      "name": "Amlogic S922X",
+      "bl": true
+    },
+    {
+      "id": "a311d",
+      "name": "Amlogic A311D",
+      "bl": true
+    },
+    {
+      "id": "a311d2",
+      "name": "Amlogic A311D2",
+      "bl": false
+    },
+    {
+      "id": "t962",
+      "name": "Amlogic T962",
+      "bl": false
+    },
+    {
+      "id": "t962e",
+      "name": "Amlogic T962E",
+      "bl": false
+    },
+    {
+      "id": "t972",
+      "name": "Amlogic T972",
+      "bl": false
+    },
+    {
+      "id": "t982",
+      "name": "Amlogic T982",
+      "bl": false
+    },
+    {
+      "id": "c302x",
+      "name": "Amlogic C302X",
+      "bl": false
+    },
+    {
+      "id": "c308l",
+      "name": "Amlogic C308L",
+      "bl": false
+    },
+    {
+      "id": "c308x",
+      "name": "Amlogic C308X",
+      "bl": false
+    }
+  ]
 }

@@ -103,13 +103,55 @@ public class PluginBoardsTests
 
         var merged = manifest.ApplyDefaults(new Dictionary<string, string>
         {
-            ["board"] = "rk3588",
+            ["soc"] = "rk3588",
             ["tool"] = "user-tool",
         });
 
         Assert.Equal("boot/rk3588.bin", merged["loader"]);
         Assert.Equal("sd", merged["storage"]);
         Assert.Equal("user-tool", merged["tool"]);
+    }
+
+    [Fact]
+    public void ApplyDefaultsBoardWinsOverSoc()
+    {
+        var manifest = new PluginManifest
+        {
+            DeviceDefaults = new Dictionary<string, Dictionary<string, string>>
+            {
+                ["rk3588"] = new() { ["loader"] = "boot/soc.bin" },
+                ["orangepi5plus"] = new() { ["loader"] = "boot/board.bin" },
+            },
+        };
+
+        var merged = manifest.ApplyDefaults(new Dictionary<string, string>
+        {
+            ["soc"] = "rk3588",
+            ["board"] = "orangepi5plus",
+        });
+
+        Assert.Equal("boot/board.bin", merged["loader"]);
+    }
+
+    [Fact]
+    public void ResolvedSocsPrefersExplicitCatalog()
+    {
+        var manifest = new PluginManifest
+        {
+            Soc = "rk3588",
+            SocName = "Rockchip RK3588",
+            Socs = new List<PluginSoc>
+            {
+                new() { Id = "rk3588", Name = "Rockchip RK3588" },
+                new() { Id = "rk3568", Name = "Rockchip RK3568", Bl = false },
+            },
+        };
+
+        var socs = manifest.ResolvedSocs;
+
+        Assert.Equal(2, socs.Count);
+        Assert.Equal("rk3568", socs[1].Id);
+        Assert.False(socs[1].Bl);
     }
 
     [Fact]
@@ -125,19 +167,22 @@ public class PluginBoardsTests
                 File.ReadAllText(path), options);
             Assert.NotNull(manifest);
 
-            Assert.False(string.IsNullOrWhiteSpace(manifest!.Soc) &&
-                         string.IsNullOrWhiteSpace(manifest.SocName),
-                $"{manifest.Id}: declare soc or socName");
-            Assert.False(string.IsNullOrWhiteSpace(manifest.SocName),
-                $"{manifest.Id}: socName is required for the SoC dropdown");
+            var socIds = manifest!.ResolvedSocs.Select(s => s.Id)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            Assert.NotEmpty(socIds);
 
             var boardIds = manifest.Boards?.Select(b => b.Id).ToHashSet(StringComparer.OrdinalIgnoreCase)
                            ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var board in manifest.Boards ?? new List<PluginBoard>())
+                if (!string.IsNullOrEmpty(board.Soc))
+                    Assert.Contains(board.Soc, socIds);
+
             foreach (var key in manifest.DeviceDefaults?.Keys ?? Enumerable.Empty<string>())
             {
                 if (key == "*")
                     continue;
-                Assert.Contains(key, boardIds);
+                Assert.True(socIds.Contains(key) || boardIds.Contains(key),
+                    $"{manifest.Id}: deviceDefaults key '{key}' is neither a SoC nor a board");
             }
         }
     }

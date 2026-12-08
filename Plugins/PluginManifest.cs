@@ -53,6 +53,10 @@ public sealed class PluginManifest
     // so a single vendor plugin can span several chips (e.g. i.MX 8M -> i.MX 95).
     public List<PluginBoard>? Boards { get; set; }
 
+    // SoC models the vendor tool supports (the primary selection axis). When
+    // present the UI lists these; Boards only supply per-board defaults/BL.
+    public List<PluginSoc>? Socs { get; set; }
+
     // Per-board (device) defaults for internal fields (partition/loader/address/...).
     // Key "*" is the fallback for any device. Selected by the `device` option, so
     // internal details auto-fill per board variant instead of being hard-required.
@@ -102,21 +106,59 @@ public sealed class PluginManifest
         }
     }
 
-    // Merge per-board defaults then "*" then form defaults (user options win).
-    // Both `board` (variant id) and `device` are checked so command plugins
-    // (device == board) and process plugins (device == port) both work.
+    // SoC list with a fallback: explicit Socs, else the SoCs referenced by
+    // Boards, else the top-level Soc/SocName.
+    [JsonIgnore]
+    public IReadOnlyList<SocInfo> ResolvedSocs
+    {
+        get
+        {
+            if (Socs is { Count: > 0 })
+                return Socs
+                    .Where(s => !string.IsNullOrWhiteSpace(s.Id))
+                    .Select(s => new SocInfo(
+                        s.Id!,
+                        string.IsNullOrWhiteSpace(s.Name) ? s.Id! : s.Name!,
+                        s.Family,
+                        s.Bl))
+                    .ToList();
+
+            var fromBoards = ResolvedBoards
+                .Where(b => !string.IsNullOrWhiteSpace(b.Soc))
+                .Select(b => new SocInfo(
+                    b.Soc!,
+                    string.IsNullOrWhiteSpace(b.SocName) ? b.Soc! : b.SocName!))
+                .DistinctBy(s => s.Id)
+                .ToList();
+            if (fromBoards.Count > 0)
+                return fromBoards;
+
+            if (!string.IsNullOrWhiteSpace(Soc) || !string.IsNullOrWhiteSpace(SocName))
+                return new[] { new SocInfo(Soc ?? SocName!, SocName ?? Soc!) };
+
+            return Array.Empty<SocInfo>();
+        }
+    }
+
+    // Merge per-board / per-SoC defaults then "*" then form defaults (user
+    // options win). Lookup order: board -> soc -> "*".
     public Dictionary<string, string> ApplyDefaults(IReadOnlyDictionary<string, string> options)
     {
         var merged = new Dictionary<string, string>(options);
 
         if (DeviceDefaults is { Count: > 0 } dd)
         {
-            var key = merged.TryGetValue("board", out var b) ? b
-                : merged.TryGetValue("device", out var d) ? d
-                : string.Empty;
-            if (!string.IsNullOrEmpty(key) && dd.TryGetValue(key, out var perBoard))
-                foreach (var kv in perBoard)
-                    if (!merged.ContainsKey(kv.Key)) merged[kv.Key] = kv.Value;
+            foreach (var key in new[]
+                     {
+                         merged.TryGetValue("board", out var b) ? b : null,
+                         merged.TryGetValue("soc", out var s) ? s : null,
+                     })
+            {
+                if (!string.IsNullOrEmpty(key) && dd.TryGetValue(key!, out var perKey))
+                    foreach (var kv in perKey)
+                        if (!merged.ContainsKey(kv.Key)) merged[kv.Key] = kv.Value;
+            }
+
             if (dd.TryGetValue("*", out var wild))
                 foreach (var kv in wild)
                     if (!merged.ContainsKey(kv.Key)) merged[kv.Key] = kv.Value;
@@ -195,6 +237,14 @@ public sealed class PluginBoard
     public string? Name { get; set; }
     public string? Soc { get; set; }
     public string? SocName { get; set; }
+}
+
+public sealed class PluginSoc
+{
+    public string Id { get; set; } = string.Empty;
+    public string? Name { get; set; }
+    public string? Family { get; set; }
+    public bool Bl { get; set; } = true;
 }
 
 public sealed class PluginForm

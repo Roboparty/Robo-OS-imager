@@ -38,5 +38,12 @@
   },
   "icon": "icon.png",
   "soc": "generic",
-  "socName": "Generic free-form command"
+  "socName": "Generic free-form command",
+  "socs": [
+    {
+      "id": "generic",
+      "name": "Generic (任意 SoC)",
+      "bl": true
+    }
+  ]
 }
