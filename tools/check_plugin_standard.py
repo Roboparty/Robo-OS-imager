@@ -124,7 +124,7 @@ def main():
                 unique_bl.add(s.get("id"))
     print(f"{nconf}/{len(rows)} conform (device + image on the write form); "
           f"{nsoc}/{len(rows)} declare a SoC; "
-          f"{len(unique_bl)}/{len(unique_soc)} unique models have BL. "
+          f"{len(unique_bl)}/{len(unique_soc)} unique models are usable (BL or direct write). "
           f"SPECIAL = no plain write form (e.g. expose/recovery).")
     return 0
 

@@ -53,7 +53,7 @@ robo-os-imager --cli run --provider raspberry-rpiboot --mode flash \
 
 ## 2. SoC 覆盖
 
-当前共 **650+ 条 SoC 型号（按工具去重后 467 个）**，其中 **100 个型号已内置 BL**。按厂商/工具分组：
+当前共 **650+ 条 SoC 型号（按工具去重后 467 个）**，其中 **100 个型号可用（87 个内置 BL + 13 个直写）**。按厂商/工具分组：
 
 | 厂商 / 插件 | SoC 数 | 代表型号 | 已内置 BL（`bl=true`） |
 |---|---:|---|---|
@@ -159,7 +159,7 @@ robo-os-imager --cli run --provider raspberry-rpiboot --mode flash \
 
 已从 `rkbin / mtkbin / boot-assets / pyamlboot / usbboot / edk-nvbin /
 hobot-miniboot / x5-hobot-miniboot / CIX edk2-non-osi / edk2-platforms` 提取：
-**100 个唯一 SoC 型号、111 条 BL 记录**。剩余 **367 个唯一型号**没有可直接分发的 BL：
+**100 个唯一可用型号（87 个内置 BL + 13 个直写）**。剩余 **367 个唯一型号**没有可直接分发的 BL：
 
 | 厂商 / 插件 | 缺 BL 的型号 | 卡点 |
 |---|---:|---|
