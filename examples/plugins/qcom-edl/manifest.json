@@ -15,7 +15,13 @@
         {
           "name": "device",
           "label": "设备/目标 (board · SoC · 串口 · 块设备)",
-          "kind": "text"
+          "kind": "choice",
+          "choices": [
+            "qcs6490",
+            "qcm6490",
+            "qcs8550"
+          ],
+          "default": "qcs6490"
         },
         {
           "name": "loader",

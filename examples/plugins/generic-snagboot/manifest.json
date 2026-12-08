@@ -44,7 +44,11 @@
         {
           "name": "device",
           "label": "设备/目标 (board · SoC · 串口 · 块设备)",
-          "kind": "text"
+          "kind": "choice",
+          "choices": [
+            "generic"
+          ],
+          "default": "generic"
         },
         {
           "name": "image",

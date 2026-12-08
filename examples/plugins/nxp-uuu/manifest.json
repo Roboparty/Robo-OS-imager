@@ -14,7 +14,15 @@
         {
           "name": "device",
           "label": "设备/目标 (board · SoC · 串口 · 块设备)",
-          "kind": "text"
+          "kind": "choice",
+          "choices": [
+            "imx8mp",
+            "imx8mm",
+            "imx8qm",
+            "imx93",
+            "imx95"
+          ],
+          "default": "imx8mp"
         },
         {
           "name": "image",

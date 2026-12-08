@@ -204,11 +204,43 @@ public partial class MainWindow : Window
             getters.Clear();
             var panel = new StackPanel { Spacing = 10 };
             panel.Children.Add(new TextBlock { Text = currentForm.Label, Classes = { "h2" } });
+
+            // Per-board defaults (device -> { field: value }); "*" is baked into field.Default.
+            var dd = selected.DeviceDefaults;
+            string? EffDefault(string name, string? baseDef)
+            {
+                if (_selectedDeviceId is not null && dd is not null &&
+                    dd.TryGetValue(_selectedDeviceId, out var m) && m.TryGetValue(name, out var v))
+                    return v;
+                return baseDef;
+            }
+
             foreach (var field in currentForm.Fields)
             {
-                if (field.Name is "image" or "device" or "dev")
+                if (field.Name is "image")
                     continue;
-                getters[field.Name] = AddField(panel, field);
+
+                if (field.Name is "device" or "dev")
+                {
+                    // Board-variant selector: render as a combo and re-apply defaults on change.
+                    if (field.Kind == FieldKind.Choice && field.Choices is { Count: > 0 } choices)
+                    {
+                        if (string.IsNullOrEmpty(_selectedDeviceId) || !choices.Contains(_selectedDeviceId))
+                            _selectedDeviceId = !string.IsNullOrEmpty(field.Default) && choices.Contains(field.Default)
+                                ? field.Default : choices[0];
+                        var spec = field with { Default = _selectedDeviceId };
+                        getters[field.Name] = AddField(panel, spec, () =>
+                        {
+                            _selectedDeviceId = getters[field.Name]?.Invoke();
+                            RebuildParams();
+                        });
+                    }
+                    // Text device -> handled by the scan card; nothing to render here.
+                    continue;
+                }
+
+                var effective = field with { Default = EffDefault(field.Name, field.Default) };
+                getters[field.Name] = AddField(panel, effective);
             }
             paramCard.Child = panel;
             run.IsEnabled = true;
@@ -491,7 +523,7 @@ public partial class MainWindow : Window
 
     // ---------- field rendering ----------
 
-    private Func<string?> AddField(StackPanel panel, FieldSpec field)
+    private Func<string?> AddField(StackPanel panel, FieldSpec field, Action? onChange = null)
     {
         switch (field.Kind)
         {
@@ -540,6 +572,8 @@ public partial class MainWindow : Window
                     Width = 220,
                     HorizontalAlignment = HorizontalAlignment.Left,
                 };
+                if (onChange is not null)
+                    combo.SelectionChanged += (_, _) => onChange();
                 panel.Children.Add(Label(field.Label));
                 panel.Children.Add(combo);
                 return () => combo.SelectedItem as string;

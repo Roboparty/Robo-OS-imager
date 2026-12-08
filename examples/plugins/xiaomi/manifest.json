@@ -16,7 +16,11 @@
         {
           "name": "device",
           "label": "目标设备 (fastboot serial，可空=auto)",
-          "kind": "text"
+          "kind": "choice",
+          "choices": [
+            "xiaomi"
+          ],
+          "default": "xiaomi"
         },
         {
           "name": "image",

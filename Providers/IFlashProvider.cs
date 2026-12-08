@@ -61,6 +61,10 @@ public interface IFlashProvider
         }))
         .ToList();
 
+    // Per-board (device) defaults the GUI uses to auto-fill internal fields
+    // (partition/loader/…) when the user picks a board variant. "*" is the fallback.
+    IReadOnlyDictionary<string, Dictionary<string, string>>? DeviceDefaults => null;
+
     Task<IReadOnlyList<DeviceInfo>> DetectAsync(IReadOnlyDictionary<string, string> options,
         Action<string> log, CancellationToken ct = default);
 

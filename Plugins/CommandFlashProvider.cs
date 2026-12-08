@@ -29,6 +29,7 @@ public sealed class CommandFlashProvider : IFlashProvider
     public IReadOnlyList<string> Modes => _manifest.Modes;
     public FlashClass Class => _manifest.ResolvedClass;
     public IReadOnlyList<ModeSpec> Forms { get; }
+    public IReadOnlyDictionary<string, Dictionary<string, string>>? DeviceDefaults => _manifest.DeviceDefaults;
 
     public async Task<IReadOnlyList<DeviceInfo>> DetectAsync(
         IReadOnlyDictionary<string, string> options, Action<string> log, CancellationToken ct = default)
