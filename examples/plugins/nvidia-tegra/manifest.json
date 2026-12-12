@@ -1,101 +1,62 @@
 {
   "id": "nvidia-tegra",
-  "name": "NVIDIA Tegra (tegrarcm / l4t)",
-  "version": "1.8",
+  "name": "NVIDIA Jetson Orin (T234 RCM, native Windows)",
+  "version": "2.0.0",
   "apiVersion": 1,
-  "kind": "command",
-  "platforms": [
-    "linux",
-    "windows"
-  ],
-  "overrides": {
-    "windows": {
-      "commands": {
-        "flash": [
-          [
-            "{flash}",
-            "{device}",
-            "mmcblk0p1",
-            "{image}"
-          ]
-        ],
-        "rcm": [
-          [
-            "{tegrarcm}",
-            "--list"
-          ]
-        ]
-      }
-    }
-  },
+  "kind": "process",
+  "class": "board",
+  "exec": "flasher.py",
+  "interpreter": "python3",
   "modes": [
     "flash",
-    "rcm"
+    "detect"
   ],
   "forms": [
     {
       "id": "flash",
-      "label": "Flash Jetson (tegraflash)",
+      "label": "RCM bootloader download + write image (T234 Orin)",
       "fields": [
         {
           "name": "device",
-          "label": "Target board",
-          "kind": "choice",
-          "default": "jetson-orin-nano-devkit",
-          "choices": [
-            "jetson-orin-nano-devkit",
-            "jetson-orin-nx-devkit",
-            "jetson-agx-orin-devkit",
-            "jetson-xavier-nx-devkit"
-          ]
+          "label": "APX / 端口（可选，自动检测）",
+          "kind": "text"
         },
         {
           "name": "image",
-          "label": "Image / L4T package (.tar.gz)",
+          "label": "Image (.img / .img.xz / .img.gz / .zip)",
           "kind": "file",
           "required": true
         },
         {
-          "name": "flash",
-          "label": "flash.sh / flash.bat (optional)",
+          "name": "tegrarcm",
+          "label": "tegrarcm_v2 (optional)",
           "kind": "text",
-          "default": "flash.sh"
+          "default": "tegrarcm_v2"
+        },
+        {
+          "name": "block_device",
+          "label": "暴露的块设备（可选，如 \\\\.\\PhysicalDrive2；不填则自动找新出现的 USB 盘）",
+          "kind": "text"
+        },
+        {
+          "name": "no_write",
+          "label": "只做 RCM 引导，不写镜像（安全测试）",
+          "kind": "bool",
+          "default": "false"
         }
       ]
     },
     {
-      "id": "rcm",
-      "label": "List RCM devices",
-      "fields": [
-        {
-          "name": "tegrarcm",
-          "label": "tegrarcm (optional)",
-          "kind": "text",
-          "default": "tegrarcm"
-        }
-      ]
+      "id": "detect",
+      "label": "List RCM (NVIDIA APX) devices",
+      "fields": []
     }
   ],
-  "commands": {
-    "flash": [
-      [
-        "sudo",
-        "{flash}",
-        "{device}",
-        "mmcblk0p1",
-        "{image}"
-      ]
-    ],
-    "rcm": [
-      [
-        "{tegrarcm}",
-        "--list"
-      ]
-    ]
-  },
+  "platforms": [
+    "windows"
+  ],
   "tool": {
-    "name": "tegrarcm",
-    "version": "1.8",
+    "name": "tegrarcm_v2",
     "url": "https://github.com/NVIDIA/tegrarcm"
   },
   "icon": "icon.png",
@@ -129,7 +90,13 @@
   ],
   "deviceDefaults": {
     "*": {
-      "flash": "flash.sh"
+      "tegrarcm": "tegrarcm_v2"
+    },
+    "t234": {
+      "rcm": "boot/jetson-orin-nx/rcm"
+    },
+    "jetson-orin-nx-devkit": {
+      "rcm": "boot/jetson-orin-nx/rcm"
     }
   },
   "socs": [

@@ -110,9 +110,13 @@ robo-os-imager --cli run --provider raspberry-rpiboot --mode flash \
 1. 板子进 USB Burn 模式。
 2. `boot-g12` 下发对应板型的 `u-boot.bin*`，进入 U-Boot 后写 eMMC/SD。
 
-### NVIDIA Jetson（RCM / tegraflash）
-1. 板子进 RCM。
-2. `tegrarcm` / `tegrarcm_v2` 下发 BCT + bootloader，随后 `flash.sh` 写 eMMC/NVMe。
+### NVIDIA Jetson（RCM / tegrarcm_v2 原生）
+1. 板子进 RCM（短接 `FC REC` / 按住 Recovery 上电），USB 识别为 `NVIDIA APX`（VID 0955）。
+2. `tegrarcm_v2` 两步下发：BCT_BR → MB1 → PSC_BL1 → BCT_MB1 → POLLBL → BCT_MEM → blob。
+   T234 没有 RCM 帧，prom 直接读 bulk OUT 裸字节；镜像长度是 512 倍数时补 ZLP 收尾。
+3. blob 启动后板子把 eMMC 暴露成 USB mass-storage，插件把 `.img` 写到该块设备。
+
+> ✅ 已在 **Jetson Orin NX 16GB**（`0955:7323`）验证 RCM 下载 + 存储暴露。
 
 ### TI AM62x（DFU）
 1. 板子进 DFU。

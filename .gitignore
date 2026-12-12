@@ -19,3 +19,6 @@ tools/windows/**/*.lib
 tools/windows/**/*.pdb
 tools/windows/**/*.exp
 tools/windows/**/*.ilk
+
+# runtime RCM state (created by nvidia-tegra/flasher.py)
+**/rcm_state

@@ -9,6 +9,7 @@
 | 日期 | SoC | 板卡 | 镜像 / 内核 | 结果 |
 |---|---|---|---|---|
 | 2026-12-12 | MT8390 (x8390) | MediaTek Genio 700 EVK | Armbian 7.3.7-edge-genio | ✅ 启动成功 |
+| 2026-12-12 | T234 (Orin NX 16GB) | Jetson Orin NX | T234 RCM 下载 + USB mass-storage 暴露 | ✅ |
 
 ## 总览
 
