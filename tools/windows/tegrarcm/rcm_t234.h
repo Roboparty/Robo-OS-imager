@@ -1,88 +1,86 @@
 /*
- * Tegra RCM message framing — from the open-source tegrarcm (NVIDIA/tegrarcm),
- * used as the documented base for the T234 (Jetson Orin) native reimplementation.
+ * rcm_t234.h — Tegra234 (Jetson Orin) RCM protocol constants.
  *
- * NOTE: tegrarcm_v2's "new_session / --download <name> <file>" extension is
- * v2-specific; the structs below cover the public RCM base (v1 / 0x35 / 0x40).
+ * Reverse-engineered from NVIDIA's closed-source `tegrarcm_v2` Linux ELF
+ * (function `mainT23x` / `tegrarcm_core_t23x.c`). The T234 bootrom RCM path is
+ * fundamentally different from the classic T20/T30/T114/T124 (`NVIDIA/tegrarcm`)
+ * and even from T186/T194/T210: it has *no* RCM message framing at all.
+ *
+ * Key findings (validated against the vendor binary, see PROTOCOL.md):
+ *
+ *   1. --uid        -> USB control GET_DESCRIPTOR(string #3) = chip ID (BR_CID).
+ *   2. --new_session-> reset a host-side "rcm_state" counter to 0.
+ *   3. --download   -> write the *raw* file bytes to the bulk OUT endpoint,
+ *                      in state order.  No header, no opcode, no CMAC.
+ *   4. --pollbl     -> read 68 bytes from the bulk IN endpoint (BL info).
+ *   5. The RCM state is persisted in a 1-byte file "rcm_state" in the CWD, so
+ *      the two-invocation sequence in rcmbootcmd.txt works across process runs.
+ *
+ * State machine (persisted in "rcm_state"):
+ *
+ *     0 --uid--> 1 --bct_br--> 2 --mb1--> 3 --psc_bl1--> 4 --bct_mb1--> 5
+ *     5 --pollbl--> 6 --bct_mem--> 7 --blob--> 8
  */
 #ifndef RCM_T234_H
 #define RCM_T234_H
 
 #include <stdint.h>
 
-#define RCM_MIN_MSG_LENGTH 1024u
+/* APX device (RCM / recovery mode) vendor ID. */
+#define NVIDIA_VID 0x0955u
 
-#define NVBOOT_VERSION(a, b) ((((a) & 0xffffu) << 16) | ((b) & 0xffffu))
-#define RCM_VERSION_1  NVBOOT_VERSION(1, 0)
-#define RCM_VERSION_35 NVBOOT_VERSION(0x35, 1)
-#define RCM_VERSION_40 NVBOOT_VERSION(0x40, 1)
+/* USB control request used by --uid (== NvTegraUsbCtrlReadTimeout in the
+ * vendor binary): bmRequestType 0x80, bRequest GET_DESCRIPTOR (6),
+ * wValue 0x0303 (descriptor type 3 = STRING, index 3 = iSerialNumber). */
+#define RCM_UID_BM_REQUEST_TYPE 0x80u
+#define RCM_UID_BREQUEST        0x06u
+#define RCM_UID_WVALUE          0x0303u
+#define RCM_UID_WINDEX          0x0000u
+#define RCM_UID_LENGTH          130u  /* 0x82 */
 
-/* recovery-mode commands */
-#define RCM_CMD_NONE               0x0u
-#define RCM_CMD_SYNC               0x1u
-#define RCM_CMD_DL_MINILOADER      0x4u
-#define RCM_CMD_QUERY_BR_VERSION   0x5u
-#define RCM_CMD_QUERY_RCM_VERSION  0x6u
-#define RCM_CMD_QUERY_BD_VERSION   0x7u
+/* --pollbl reads 68 bytes (0x44) from bulk IN: version string (NUL-terminated)
+ * followed by a u32 last_boot_error at offset 64. */
+#define RCM_POLLBL_LENGTH       68u
+#define RCM_POLLBL_ERR_OFFSET   64u
 
-#define RCM_AES_BLOCK_SIZE (128 / 8)
-#define RCM_RSA_MODULUS_SIZE (2048 / 8)
-#define RCM_RSA_SIG_SIZE RCM_RSA_MODULUS_SIZE
+/* Bulk transfer chunk size used by the vendor NvTegraUsbWriteTimeout. */
+#define RCM_USB_XFER_MAX        0x4000u  /* 16 KiB */
+#define RCM_USB_TIMEOUT         5000u
 
-/* Host -> target message header (RCM v1) */
+/* High-speed bulk endpoint max packet size (the APX device reports 512).
+ * Used for end-of-transfer ZLP framing: a bulk-OUT write whose total length is
+ * an exact multiple of this must be followed by a zero-length packet, otherwise
+ * the bootROM keeps waiting for the transfer terminator and never ACKs. */
+#define RCM_USB_MAXPACKET       512u
+
+/* Persisted state file name (matches the vendor binary). */
+#define RCM_STATE_FILE          "rcm_state"
+
+/* RCM state values. */
+#define RCM_STATE_INIT          0u
+#define RCM_STATE_BCT_BR        1u
+#define RCM_STATE_MB1           2u
+#define RCM_STATE_PSC_BL1       3u
+#define RCM_STATE_BCT_MB1       4u
+#define RCM_STATE_BL_READY      5u
+#define RCM_STATE_BCT_MEM       6u
+#define RCM_STATE_BLOB          7u
+#define RCM_STATE_DONE          8u
+
+/* Ordered image table (phase == required RCM state before sending). */
 typedef struct {
-    uint32_t len_insecure;
-    uint8_t  cmac_hash[RCM_AES_BLOCK_SIZE];
-    uint8_t  reserved[16];
-    uint32_t opcode;
-    uint32_t len_secure;
-    uint32_t payload_len;
-    uint32_t rcm_version;
-    uint8_t  args[48];
-    uint8_t  padding[16];
-} rcm1_msg_t;
+    const char *name;
+    uint8_t     phase;
+} rcm_image_t;
 
-/* RCM v0x35 */
-typedef struct {
-    uint32_t len_insecure;
-    uint8_t  modulus[RCM_RSA_MODULUS_SIZE];
-    union {
-        uint8_t cmac_hash[RCM_AES_BLOCK_SIZE];
-        uint8_t rsa_pss_sig[RCM_RSA_SIG_SIZE];
-    } object_sig;
-    uint8_t  reserved[16];
-    uint32_t ecid[4];
-    uint32_t opcode;
-    uint32_t len_secure;
-    uint32_t payload_len;
-    uint32_t rcm_version;
-    uint8_t  args[48];
-    uint8_t  padding[16];
-} rcm35_msg_t;
-
-/* RCM v0x40 */
-typedef struct {
-    uint32_t len_insecure;
-    uint8_t  modulus[RCM_RSA_MODULUS_SIZE];
-    struct {
-        uint8_t cmac_hash[RCM_AES_BLOCK_SIZE];
-        uint8_t rsa_pss_sig[RCM_RSA_SIG_SIZE];
-    } object_sig;
-    uint8_t  reserved[16];
-    uint32_t ecid[4];
-    uint32_t opcode;
-    uint32_t len_secure;
-    uint32_t payload_len;
-    uint32_t rcm_version;
-    uint8_t  args[48];
-    uint8_t  padding[16];
-} rcm40_msg_t;
-
-/* security operating modes */
-#define RCM_OP_MODE_PRE_PRODUCTION 0x1u
-#define RCM_OP_MODE_DEVEL          0x3u
-#define RCM_OP_MODE_ODM_SECURE     0x4u
-#define RCM_OP_MODE_ODM_OPEN       0x5u
-#define RCM_OP_MODE_ODM_SECURE_PKC 0x6u
+static const rcm_image_t rcm_image_table[] = {
+    { "bct_br",   RCM_STATE_BCT_BR  },
+    { "mb1",      RCM_STATE_MB1     },
+    { "psc_bl1",  RCM_STATE_PSC_BL1 },
+    { "bct_mb1",  RCM_STATE_BCT_MB1 },
+    { "bct_mem",  RCM_STATE_BCT_MEM },
+    { "blob",     RCM_STATE_BLOB    },
+};
+#define RCM_IMAGE_TABLE_LEN (sizeof(rcm_image_table) / sizeof(rcm_image_table[0]))
 
 #endif /* RCM_T234_H */
