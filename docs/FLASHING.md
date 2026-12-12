@@ -92,6 +92,8 @@ robo-os-imager --cli run --provider raspberry-rpiboot --mode flash \
 2. 选 SoC（如 `rk3588`）→ `rkdeveloptool db boot/MiniLoaderAll.bin` → 写 eMMC/SD。
 
 ### MediaTek（BROM → DA → fastboot）
+
+> ✅ 已在 **MT8390 / X8390 EVK** 真机验证：Armbian `7.3.7-edge-genio` 启动成功（DA = `boot/x8390/lk.bin`）。
 1. 板子进 BROM/Preloader。
 2. `mtk-flash` 下发对应 SoC 的 `lk.bin`（MT8390 → `boot/x8390/`，MT8395 → `boot/radxa-nio-12l/`）。
 3. 进入 fastboot 后写分区/系统镜像。
