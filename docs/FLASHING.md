@@ -175,6 +175,42 @@ UFS 的逻辑扇区是 **4096 B**，所以镜像的 GPT 必须落在字节偏移
 - 确认写的是 UFS：XBL 日志 `Boot Interface: UFS` / `UFS INQUIRY ID: SKhynix ...`；Linux 里根分区为 `sda*`。
   Rubik Pi 3 的 M.2 是 PCIe 扩展位，不参与启动。
 
+#### Rubik Pi 3（QCS6490）启动链的五个硬约束
+
+真机上逐个踩出来的，全部有日志证据，换机器/换镜像前先对照：
+
+1. **GPT 必须按真实盘容量生成**（`AlternateLBA` = 盘尾）。
+   `image_to_rawprogram.py --disk-sectors <盘 LBA 数>`。`AlternateLBA=0` 或落在镜像末尾
+   都会让 EDK2 在分区扫描时堆崩：`alloc magic is broken at 0x...: ...` → `Aborted. Press any key to exit.`
+2. **ESP 的 FAT 必须是 512 字节扇区**。换成 `mkfs.vfat -S 4096` 后 UEFI 立刻
+   `alloc magic is broken`（同样是堆崩，连 GRUB 都到不了）。
+   厂商镜像里的 `ARMBI_EFI` / `system-boot` 都是 512 扇区，就是这个原因。
+3. **Linux 侧不要挂 ESP**。UFS 逻辑扇区 4096，vfat 驱动会拒绝 512 扇区 FAT：
+   `FAT-fs (sda1): logical sector size too small for device (logical sector size = 512)`
+   → `boot-efi.mount` 失败 → `local-fs.target` 依赖失败 → **emergency mode**。
+   ESP 只在 UEFI 阶段被读，内核/initrd/grub.cfg 都在 rootfs 上，fstab 里删掉该行即可。
+4. **Armbian 的 GRUB 不能执行它自己的 `grub.cfg`**（这套 4K UFS 上）：
+   - `save_env`（`recordfail` 分支）要**写 ext4**，GRUB ext2fs 写路径在 4096 块上越界 →
+     固件堆被写坏（`alloc magic is broken`，报错值每次完全相同 `0x323670315f6338`，确定性）；
+   - `devicetree` 命令（`fdt.mod`）走 EDK2 `EFI_DT_FIXUP_PROTOCOL` 安装 FDT 配置表，
+     同样触发同一处堆崩。
+   可用做法：手写一个**只读**的最小 `grub.cfg`（无 `recordfail`/`save_env`/`devicetree`），
+   直接 `search --fs-uuid` + `linux` + `initrd` + `boot`。
+5. **固件 DTB 不能直接喂 Armbian 7.3.1-edge**。UEFI 自带的那份 DTB 把 CoreSight funnel、
+   LPASS（`lpassaudiocc_sc7280`）、相机/GPU 时钟都标成可用，probe 时去写没上电的寄存器：
+   - `lpassaudiocc`/`pinctrl_lpass_lpi` → `Internal error: synchronous external abort`（杀掉任务）
+   - `coresight_funnel` → `Kernel panic - not syncing: Asynchronous SError Interrupt`
+   → PMIC `PM: Reset by PSHOLD` / `Hard Reset`（看起来像"电源问题"，实际是 SError）
+   绕法：`module_blacklist=coresight,...,lpassaudiocc_sc7280,pinctrl_lpass_lpi,camcc_sc7280,
+   disp_cc_sc7280,videocc_sc7280,gpucc_sc7280,qcom_q6v5_pas,msm,venus_core,video_codec`。
+   正解是用 Armbian 自己的 `qcs6490-thundercomm-rubikpi3.dtb`，但 `devicetree` 在本固件上会崩（见第 4 条）。
+
+附带两条经验：
+- **别在脏 FS 上直接写块**：崩溃掉电后 initramfs 的 `fsck -a` 会重放 journal，把你裸写的
+  文件内容回滚成旧数据。要给 rootfs 打小补丁（`tools/ext4patch.py`），先保证上一次是**干净关机**。
+- 复位元凶区分：`PM: Reset by PSHOLD` + `Hard Reset` = SoC 侧致命异常松了 PS_HOLD（不是软件 reboot）；
+  软件 reboot 会打印 `reboot: Restarting system`。
+
 ### 全志（FEL）
 1. 板子进 FEL。
 2. `sunxi-fel` / `xfel` 下发 `emmc-thunk.bin`（sun60iw2：A523/A733），再写 eMMC/SPI。
@@ -209,8 +245,21 @@ UFS 的逻辑扇区是 **4096 B**，所以镜像的 GPT 必须落在字节偏移
 2. `dfu-util` 下发 `tiboot3.bin` → `tispl.bin` → `u-boot.img`，再写 eMMC/SD。
 
 ### 树莓派 CM（rpiboot）
-1. CM 拨到 USB Boot，插 USB。
-2. `rpiboot` 暴露 eMMC 为块设备，自动识别并写 `.img`。
+
+> ✅ BCM2712（CM5 / Pi5）已在 **Windows 原生**真机验证：`robo-os ...Rpi-cm5...img`（9.02 GiB）
+> 写入 eMMC，回读 SHA256 一致（`verify ok`），从 eMMC 正常启动。完整步骤见
+> **[CM5_FLASH.md](CM5_FLASH.md)**（含驱动、`nRPIBOOT=GPIO20`、排错）。
+
+1. **进 USB Boot**（上电前就位）：把 `nRPIBOOT`/`EMMC_DISABLE` 拉低——**CM5 是 BCM2712 GPIO 20**
+   （CM4 是 GPIO 40）；官方 CM5 IO Board 是 J2 跳线；USB-C 从 slave 口接主机；最后上电。
+2. **Windows 驱动**：USB Boot 时枚举为 `BCM2712 Boot`（`VID_0A5C&PID_2712`）。必须用 **Zadig**
+   给它绑 **WinUSB**，否则 rpiboot 报 `failed to initialize device` 并卡在 `Waiting for ...2712`。
+3. **暴露 eMMC**：`rpiboot -d mass-storage-gadget64`（Linux gadget，**eMMC+NVMe** 都能暴露，
+   带调试串口）。gadget 起来后 eMMC 变成 `mmcblk0` → Linux `/dev/sdX` / Windows `\\.\PhysicalDriveN`。
+4. **写盘**：此时是普通 USB 盘，用 `--cli write`（或 GUI `Write SD / USB`，走 `WindowsRawDisk`）：
+   `robo-os-imager --cli write --image <img> --device \\.\PhysicalDriveN --verify`。
+   ⚠️ 别用 `raspberry-rpiboot` 的 `flash` 模式——它会再跑 rpiboot，而设备已不是 USB Boot 模式。
+5. **启动**：拔 `nRPIBOOT` 跳线 → 断电重上电 → 从 eMMC 启动。
 
 ### CIX / RDK / OPi RV2 / SOPHGO
 - CIX：内置写盘写 SD/NVMe；EFI 更新包在 `boot/opi6plus/`，P1/P1S 固件在 `boot/cd8180/`、`boot/cd8160/`。

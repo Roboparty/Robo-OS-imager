@@ -13,6 +13,7 @@
 | 2026-12-14 | T234 (Orin NX 16GB) | DM-ORIN NX 载板 | R39.2.1 flash blob（含 mb2_applet）+ nv3p | ⚠️ applet 不响应（NVIDIA 原版工具同样失败） |
 | 2026-12-14 | QCS6490 | Rubik Pi 3（128 GB UFS 2.2） | QLI.1.4 Ubuntu 24.04（`qdl -s ufs`） | ✅ 启动到登录界面 |
 | 2026-12-14 | QCS6490 | Rubik Pi 3 + `robo-os_26.11.0 ... _Rubikpi-3_...img` | 512 B 扇区 GPT 镜像写入 4K UFS | ❌ UEFI 停在 `UEFI End` / `alloc magic is broken`（镜像布局问题，非板卡故障；见 `docs/FLASHING.md`） |
+| 2026-12-14 | QCS6490 | Rubik Pi 3 + `robo-os_26.11.0 ...` | `image_to_rawprogram` 按真实盘容量重建 4K GPT + 按分区写入 | ✅ 启动到 `root@rubikpi-3`（`robo-os 26.11.0-trunk-2.0.5 noble` / 内核 `7.3.1-edge-qcs6490` / root 密码 `robo`），需最小 `grub.cfg` + 模块黑名单，详见 `docs/FLASHING.md` |
 
 ### Rubik Pi 3 存储定性
 
