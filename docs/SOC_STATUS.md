@@ -14,6 +14,7 @@
 | 2026-12-14 | QCS6490 | Rubik Pi 3（128 GB UFS 2.2） | QLI.1.4 Ubuntu 24.04（`qdl -s ufs`） | ✅ 启动到登录界面 |
 | 2026-12-14 | QCS6490 | Rubik Pi 3 + `robo-os_26.11.0 ... _Rubikpi-3_...img` | 512 B 扇区 GPT 镜像写入 4K UFS | ❌ UEFI 停在 `UEFI End` / `alloc magic is broken`（镜像布局问题，非板卡故障；见 `docs/FLASHING.md`） |
 | 2026-12-14 | QCS6490 | Rubik Pi 3 + `robo-os_26.11.0 ...` | `image_to_rawprogram` 按真实盘容量重建 4K GPT + 按分区写入 | ✅ 启动到 `root@rubikpi-3`（`robo-os 26.11.0-trunk-2.0.5 noble` / 内核 `7.3.1-edge-qcs6490` / root 密码 `robo`），需最小 `grub.cfg` + 模块黑名单，详见 `docs/FLASHING.md` |
+| 2026-12-14 | QCS6490 | Rubik Pi 3 + `robo-os_27.02.0-trunk-2.0.5_Rubikpi-3_noble_edge_7.3.1_xfce_desktop.img`（sha256 `5e922f1e…`） | `image_to_rawprogram --trim-tail --split-out` + 最小 `grub.cfg` + 去掉 `/boot/efi` 的 `fstab` + LUN1–6 + patch1–6 | ✅ 稳定运行：`systemd is-system-running=running`、0 failed units、自动 root 登录、uptime 5 min+ |
 
 ### Rubik Pi 3 存储定性
 
@@ -70,18 +71,30 @@ nvme0n1  238.5G disk  TRAN=nvme  Great Wall GW3500 256GB
 - `systemd.mask=systemd-udev-trigger.service` 启动可稳定（但缺 `/dev/disk/by-label/*`，
   会挂 90 s 进 degraded、无串口 getty）。
 
-**结论**：不是镜像内容/服务的问题，而是**这块 QCS6490 板在 systemd 拉起设备时的峰值电流
-超出当前 PMIC 默认限流**，导致 `xVdd` 塌陷；软件侧没有 charger/regulator 驱动可调，
-而固件 DTB 里也没有这些节点（`PM_DT_PARSING_ERR: charger` 每次出现）。
-`init=/bin/bash` 因负载低而稳定，偶发的完整启动成功也符合"余量临界"的特征。
+**结论（2026-12-14 晚更新，已跑通稳定启动）**：
+- 用 **27.02.0 镜像**（`robo-os_27.02.0-trunk-2.0.5_Rubikpi-3_noble_edge_7.3.1_xfce_desktop.img`，
+  sha256 `5e922f1e…`）全量刷写 + 我们那套最小 `grub.cfg` / 去掉 `/boot/efi` 的 `fstab`
+  之后，板子可以稳定跑起来：`systemctl is-system-running = running`、failed units = 0、
+  自动 root 登录、`uptime` 连续 5 分钟以上。**26.11.0 镜像上的 PSHOLD/xVdd 复位在 27.02.0 上没再复现**。
+- 27.02.0 的 rootfs 分区尾部不在 4K 边界（518 B LBA 28860382），用
+  `image_to_rawprogram.py --trim-tail` 向下取整丢掉 3584 B 尾零头（ext4 按 4K 块分配，不受影响）。
+- 启动后的实测：
+  - DT 里**没有** `typec@1500` / `usb-vbus-regulator@1100`（`dtb_con` 的 DTBO overlay
+    在 UEFI 侧走 `OsConfigTableSelection` → `Dtb apply overlay skipped`，没生效；
+    裸 DTBO、ext4 内嵌 DTBO、`fdtoverlay` 合进 `dtb_a` 三种方式都试过：
+    前两种被跳过，合进 `dtb_a` 后 UEFI 在下一步堆崩
+    `alloc magic is broken at 0x27ecb8520: 6572760036397032`，需全量重刷才能恢复）
+  - `/sys/class/power_supply/` 有 `qcom-battmgr-bat/usb/wls`（pmic-glink），但属性读值全是
+    `Resource temporarily unavailable` —— 因为 ADSP 的 `qcom_q6v5_pas` 在黑名单里，
+    pmic_glink 没法和 ADSP 通信。
+  - 因此**充电输入限流这条链路仍未被软件接管**（XBL 仍打印 `PM_DT_PARSING_ERR: charger`、
+    `usb: chgr - SDP_CHARGER`），但系统目前已经能稳定运行。
 
-**下一步（按优先级）**：
-1. 给 QCS6490 用**正确 DTB**（含 PMIC charger/regulator 节点）——但本固件 `devicetree`
-   命令（`fdt.mod` → `EFI_DT_FIXUP_PROTOCOL`）会写坏 EDK2 堆，需先在构建侧解决
-   （例如把 DTB 打进镜像/UEFI，或在镜像里去掉依赖 4K ext4 写的 `save_env`）。
-2. 或者确认硬件侧输入限流/供电余量（12 V 输入路径、PMIC buck 配置），
-   因为软件现在完全没有接管这条路径。
-3. 临时可用形态：`init=/bin/bash` + 手工拉起需要的子系统（稳定性已实测）。
+**下一步**：
+1. 把 `qcom_q6v5_pas` 从黑名单里去掉（其余保留），看 ADSP 起来后 `qcom-battmgr-*`
+   属性是否可读、输入限流是否被设置——这是让充电管理生效最省事的路径。
+2. 构建侧把 typec/vbus/vph-pwr 直接加进基础 DTS（而不是靠 `rubikpi_dtso.img` overlay）。
+3. 若 `dtb_con` 可用：确认 `OsConfigTableSelection` UEFI 变量/配置来源，让 UEFI 真正应用 overlay。
 
 ## 总览
 
