@@ -111,12 +111,25 @@ robo-os-imager --cli run --provider raspberry-rpiboot --mode flash \
 2. `boot-g12` 下发对应板型的 `u-boot.bin*`，进入 U-Boot 后写 eMMC/SD。
 
 ### NVIDIA Jetson（RCM / tegrarcm_v2 原生）
-1. 板子进 RCM（短接 `FC REC` / 按住 Recovery 上电），USB 识别为 `NVIDIA APX`（VID 0955）。
-2. `tegrarcm_v2` 两步下发：BCT_BR → MB1 → PSC_BL1 → BCT_MB1 → POLLBL → BCT_MEM → blob。
-   T234 没有 RCM 帧，prom 直接读 bulk OUT 裸字节；镜像长度是 512 倍数时补 ZLP 收尾。
-3. blob 启动后板子把 eMMC 暴露成 USB mass-storage，插件把 `.img` 写到该块设备。
+1. 板子进 RCM（按住 Recovery 上电），USB 识别为 `NVIDIA APX`（VID 0955）。
+   Recovery 口**必须直连主机**——经过 USB Hub 时 applet 枚举不上。
+2. `tegrarcm_v2` 两步下发：stage1 `bct_br → mb1 → psc_bl1 → bct_mb1`，
+   stage2 `pollbl → bct_mem → blob`。T234 没有 RCM 帧，bootROM 直接读 bulk OUT 裸字节；
+   长度是 512 整数倍时补 ZLP 收尾。
+3. blob 启动后进入 **nv3p applet**（`0955:7023`，接口 `ff/ff/ff` + 两个 bulk 端点），
+   由 `tegrarcm_v2 --write/--erase/--reboot` 按 `/<dev>/<inst>/<name>` 写分区（协议见
+   `tools/windows/tegrarcm/NV3P_PROTOCOL.md`）。
+   - **blob 必须是 flash 版**（含 `mb2_applet`，R39.2.1 为 24,523,072 B）；
+     L4T 的 `rcmboot_blob`（81 MB）只会引导进 UEFI，不会停 applet。
+   - Windows 需给 `0955:7023` 绑 WinUSB（Zadig）；设备要**端口重枚举**才会从
+     `7323` 切到 `7023`（软件等价：`pnputil /disable-device` + `/enable-device`）。
+4. QSPI 布局与签名分区镜像用官方工具链生成一次后 vendor 进插件：
+   `boot/jetson-orin-nx/rcm-r39/`（含 `flash.xml`、`qspi_write_list.txt` 与生成说明）。
 
-> ✅ 已在 **Jetson Orin NX 16GB**（`0955:7323`）验证 RCM 下载 + 存储暴露。
+> ✅ RCM 两段已在 **Jetson Orin NX 16GB**（`0955:7323`）多次验证（`BL 1.0.1.17`，blob 24.5 MB 全 ACK）。
+> ⚠️ DM-ORIN NX 载板上 applet 枚举成 `7023` 后不服务 bulk OUT：**NVIDIA 原版
+> `tegrarcm_v2 --ismb2applet` 在同一台机器上同样失败（`rc=8`/无限阻塞）**，
+> 属载板 + JP7 flash blob 的兼容问题，不是本仓库实现问题。
 
 ### TI AM62x（DFU）
 1. 板子进 DFU。

@@ -25,3 +25,6 @@ tools/windows/**/*.ilk
 
 # rkdeveloptool runtime logs (root-level, created by the native build)
 /log/
+
+# vendor driver-assistant bundle (downloaded, not part of the toolchain)
+/tools/windows/Rockchip_DriverAssitant_v5.12/
