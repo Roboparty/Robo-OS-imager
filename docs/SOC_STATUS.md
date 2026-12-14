@@ -42,18 +42,46 @@ nvme0n1  238.5G disk  TRAN=nvme  Great Wall GW3500 256GB
 
 ### Rubik Pi 3 间歇性复位（systemd 阶段）
 
-现象：systemd 启动到 ~15 s 硬复位（无 panic、无 `systemd-shutdown`，PBL 从零重来），
-而 `init=/bin/bash`（纯内核）和 GRUB 命令行都能长时间稳定。
+现象：systemd 启动到 ~13–16 s 硬复位（无 panic、无 `systemd-shutdown`，PBL 从零重来），
+而 `init=/bin/bash`（纯内核）能长时间稳定。
 
-排查记录：
-- 用 GRUB 手工 `linux ... init=/bin/bash` → 稳定，说明内核/UFS/PCIe/WiFi 驱动本身没问题；
-  手动 `modprobe brcmfmac`（AP6256 / BCM43456 SDIO）也稳定，**WiFi 不是元凶**。
-- `systemd.mask=systemd-udev-trigger.service` → 稳定（但缺 `/dev/disk/by-label/*`
-  与 `/dev/ttyMSM0`，会挂 90 s 后进 degraded，无串口 getty）；
-  同一 boot 里 `oem-tangshan-usb-load-fw.service` 一直挂着（`no limit`）。
-- 结论方向：**udev 冷插拔 / Thundercomm USB 控制器固件加载**这一组服务。
-  之后一次普通重启又恢复正常（间歇性），尚未复现出稳定触发序列，
-  复位前最后一条日志常是 `brcmfmac: brcmf_fw_alloc_request ...`。
+**已定位的证据（均为真机日志）**：
+
+- 复位不由内核 panic 引起；下一次 XBL 日志出现 `PM: xVdd reset` + `PM: PON by PWR key DEB`，
+  即 **PMIC 侧看到供电轨塌陷**，不是 SoC 侧 `PSHOLD` 异常。
+- 崩溃点**与具体服务无关**：每次复位的最后一条 systemd 消息都不同
+  （`hpm-sreset` / `run-rpc_pipefs` / `NetworkManager-dispatcher` / `armbian-hardware-optimize` / `udisks2`），
+  说明是**时间/负载相关**而非某驱动 probe。
+- Linux 侧**没有任何供电管理驱动**：`/sys/class/power_supply/` 为空，SPMI 下只绑了 `pon`/`rtc`，
+  `pmic-glink` 还是 `deferred probe pending: failed to initialize pdr`。
+  XBL 每次也报 `PM: PM_DT_PARSING_ERR: charger`、`usb: chgr - SDP_CHARGER`。
+  → 输入限流/充电器策略始终是 PMIC 默认值，没有被软件配置过。
+- 排除项（都在 `init=/bin/bash` 里实测稳定）：
+  - 单核跑满 CPU 20 s → `LOAD_SURVIVED_20S`
+  - UFS 连续写 300 MB（592 MB/s, fsync）→ 正常
+  - 读 `/dev/hwrng` 64 B（QCOM RNG/crypto）→ 正常
+  - 手动 `udevadm trigger --action=add`（无 udevd）→ 正常
+  - `robopi-seven-capture`（CAN + 采集）→ 正常
+  - `modprobe brcmfmac`（AP6256 / BCM43456 SDIO）→ 正常
+- 把 RoboParty 全部服务（`hpm-*`/`usbcan-capture`/`robopi-*`/`rp-*`/`hpm-autoflash`）+
+  `NetworkManager`/`bluetooth`/`armbian-zram-config`/`armbian-hardware-optimize`/
+  `lttng-sessiond`/`udisks2` 共 17 个单元 `mask` 后，从 bash `exec systemd` **仍然立刻塌**，
+  且连一条 `systemd[1]:` 都没打印出来 → 崩溃发生在 systemd 极早期。
+- `systemd.mask=systemd-udev-trigger.service` 启动可稳定（但缺 `/dev/disk/by-label/*`，
+  会挂 90 s 进 degraded、无串口 getty）。
+
+**结论**：不是镜像内容/服务的问题，而是**这块 QCS6490 板在 systemd 拉起设备时的峰值电流
+超出当前 PMIC 默认限流**，导致 `xVdd` 塌陷；软件侧没有 charger/regulator 驱动可调，
+而固件 DTB 里也没有这些节点（`PM_DT_PARSING_ERR: charger` 每次出现）。
+`init=/bin/bash` 因负载低而稳定，偶发的完整启动成功也符合"余量临界"的特征。
+
+**下一步（按优先级）**：
+1. 给 QCS6490 用**正确 DTB**（含 PMIC charger/regulator 节点）——但本固件 `devicetree`
+   命令（`fdt.mod` → `EFI_DT_FIXUP_PROTOCOL`）会写坏 EDK2 堆，需先在构建侧解决
+   （例如把 DTB 打进镜像/UEFI，或在镜像里去掉依赖 4K ext4 写的 `save_env`）。
+2. 或者确认硬件侧输入限流/供电余量（12 V 输入路径、PMIC buck 配置），
+   因为软件现在完全没有接管这条路径。
+3. 临时可用形态：`init=/bin/bash` + 手工拉起需要的子系统（稳定性已实测）。
 
 ## 总览
 
