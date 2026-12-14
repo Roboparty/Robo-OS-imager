@@ -152,9 +152,15 @@ UFS 的逻辑扇区是 **4096 B**，所以镜像的 GPT 必须落在字节偏移
   # 板上取真实容量（512 字节单位）：cat /sys/block/sda/size   -> 239812608
   # 除以 (4096/512)=8 得到 4K LBA 数 -> 29976576
   python tools/qualcomm/image_to_rawprogram.py DISK.img \
-      --disk-sectors 29976576 --sector 4096 --out-dir <flatbuild 目录>
+      --disk-sectors 29976576 --sector 4096 --out-dir <flatbuild 目录> --split-out <同上>
   qdl -s ufs prog_firehose_ddr.elf rawprogram0.xml rawprogram1..6.xml patch1..6.xml
   ```
+
+  **必须带 `--split-out`**：QDL 2.8 不按 `file_sector_offset` 处理，会打印
+  `image too big for <label> truncated to <n>`（甚至 truncate 成负数）然后写坏数据。
+  `--split-out` 把各分区载荷拆成独立文件（`efi.img` / `rootfs.img`），
+  rawprogram 里 `file_sector_offset="0"`，就是标准 Thundercomm 写法。
+  拆分只读一次源镜像，13 GB 复制约几分钟。
 
   产物：`gpt_primary0.bin`（MBR + 主 GPT）、`gpt_backup0.bin`（备份 GPT）、
   `rawprogram0.xml`（GPT + 各分区载荷，`file_sector_offset` 直接指向原镜像）。

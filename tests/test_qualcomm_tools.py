@@ -253,6 +253,36 @@ def test_image_to_rawprogram(tmp):
     assert 'filename="disk512.img"' in xml, xml
 
 
+def test_image_to_rawprogram_split(tmp):
+    """--split-out writes standalone payloads; qdl then needs no file_sector_offset."""
+    image = os.path.join(tmp, "disk512.img")
+    build_gpt_image(image, 512, 16384,
+                    [("efi", 2048, 4095), ("rootfs", 4096, 12287)])
+    parts_dir = os.path.join(tmp, "parts")
+    result = subprocess.run(
+        [sys.executable, IMAGE2RAW, image, "--disk-sectors", "4096", "--sector", "4096",
+         "--out-dir", tmp, "--split-out", parts_dir], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+
+    with open(image, "rb") as fh:
+        fh.seek(2048 * 512)
+        want_efi = fh.read(256 * 4096)
+        fh.seek(4096 * 512)
+        want_rootfs = fh.read(1024 * 4096)
+    with open(os.path.join(parts_dir, "efi.img"), "rb") as fh:
+        got_efi = fh.read()
+    with open(os.path.join(parts_dir, "rootfs.img"), "rb") as fh:
+        got_rootfs = fh.read()
+    assert got_efi == want_efi, "efi payload differs from the image slice"
+    assert got_rootfs == want_rootfs, "rootfs payload differs from the image slice"
+
+    with open(os.path.join(tmp, "rawprogram0.xml")) as fh:
+        xml = fh.read()
+    assert 'file_sector_offset="0"' in xml, xml
+    assert 'filename="efi.img"' in xml and 'filename="rootfs.img"' in xml, xml
+    assert 'filename="disk512.img"' not in xml, xml
+
+
 def test_image_to_rawprogram_refuses_unaligned(tmp):
     image = os.path.join(tmp, "unaligned.img")
     build_gpt_image(image, 512, 16384,

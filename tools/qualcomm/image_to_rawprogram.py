@@ -75,6 +75,10 @@ def main():
     ap.add_argument("--sector", type=int, default=4096, choices=[512, 4096])
     ap.add_argument("--out-dir", default=".")
     ap.add_argument("--lun", type=int, default=0, help="physical_partition_number")
+    ap.add_argument("--split-out", metavar="DIR",
+                    help="extract each partition payload to DIR/<label>.img and reference those "
+                         "files from the rawprogram (file_sector_offset=0). Use this when the "
+                         "flasher ignores file_sector_offset (QDL 2.8 truncates such entries).")
     args = ap.parse_args()
 
     size = os.path.getsize(args.image)
@@ -174,10 +178,34 @@ def main():
             % (start, count * args.sector / 1024.0, args.lun, file_off_sectors, count,
                filename, start * args.sector, args.sector, label))
 
+    if args.split_out:
+        os.makedirs(args.split_out, exist_ok=True)
+        with open(args.image, "rb") as src_fh:
+            for p in parts:
+                safe = "".join(c if c.isalnum() or c in "-_." else "_" for c in (p["name"] or "part"))
+                out_name = "%s.img" % safe
+                out_path = os.path.join(args.split_out, out_name)
+                remaining = p["lba_count"] * args.sector
+                src_fh.seek(p["src_start"])
+                with open(out_path, "wb") as dst:
+                    while remaining:
+                        chunk = src_fh.read(min(remaining, 8 << 20))
+                        if not chunk:
+                            die("%s ended early while extracting %s" % (args.image, p["name"]))
+                        dst.write(chunk)
+                        remaining -= len(chunk)
+                p["filename"] = out_name
+                p["file_off_sectors"] = 0
+                print("  extracted %-24s %d bytes" % (out_name, os.path.getsize(out_path)))
+    else:
+        for p in parts:
+            p["filename"] = image_name
+            p["file_off_sectors"] = p["src_start"] // args.sector
+
     program(0, len(primary) // args.sector, 0, os.path.basename(primary_path), "PrimaryGPT")
     for p in parts:
-        program(p["dst_lba"], p["lba_count"], p["src_start"] // args.sector,
-                image_name, p["name"] or ("part%d" % p["index"]))
+        program(p["dst_lba"], p["lba_count"], p["file_off_sectors"],
+                p["filename"], p["name"] or ("part%d" % p["index"]))
     program(backup_ent_lba, len(backup) // args.sector, 0,
             os.path.basename(backup_path), "BackupGPT")
 
@@ -196,9 +224,9 @@ def main():
     print("  payload %.1f MiB, backup GPT at LBA %d (alternate of LBA 1)" %
           (total / 1048576.0, last_lba))
     for p in parts:
-        print("  %-12s -> LBA %9d .. %9d  (%d sectors, from image byte %d)"
+        print("  %-12s -> LBA %9d .. %9d  (%d sectors, %s @ %d)"
               % (p["name"], p["dst_lba"], p["dst_lba"] + p["lba_count"] - 1,
-                 p["lba_count"], p["src_start"]))
+                 p["lba_count"], p["filename"], p["file_off_sectors"]))
     return 0
 
 
