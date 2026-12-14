@@ -99,8 +99,31 @@ robo-os-imager --cli run --provider raspberry-rpiboot --mode flash \
 3. 进入 fastboot 后写分区/系统镜像。
 
 ### Qualcomm（EDL 9008 → Firehose）
-1. 板子进 EDL。
-2. `qdl` 加载 `prog_firehose_*.elf`，按 `rawprogram*.xml` + `patch*.xml` 写 UFS/eMMC。
+1. 板子进 EDL（9008）。Rubik Pi 3：断电 → 按住 **EDL** → 插 12V → 插 USB-C（port 5）→ 3 秒后松手
+   （老版本再按一下 `PWR`）。正常枚举为 `05c6:9008`。
+2. Windows 驱动必须用 **WinUSB**（官方要求）：
+   - Qualcomm QDLoader 串口驱动（QUD，出现在 COM 口）会让 `qdl` 打不开设备；
+   - Zadig → 选 `05c6:9008` → **WinUSB** → Replace Driver → **重新插拔/重进 EDL** 让驱动生效；
+   - 自检：`libusb_open` 返回 `LIBUSB_ERROR_ACCESS` = 驱动未生效或旧句柄未释放。
+3. 烧录（UFS）：
+   ```
+   qdl -s ufs prog_firehose_ddr.elf rawprogram0.xml ... rawprogram6.xml patch1.xml ... patch6.xml
+   ```
+   - `rawprogram0` 写整盘系统镜像（`label="disk"`，5.3 GB）；
+   - `rawprogram1..6` 写 bootloader / GPT（7 个 UFS LUN，扇区 4096）；
+   - 完成标志：`78 patches applied` + `partition N is now bootable`。
+4. 拔插 12V 正常启动，默认账号 `ubuntu/ubuntu`（首次登录强制改密码）。
+
+镜像/工具来源：
+- Ubuntu 24.04 FlatBuild：Canonical / Thundercomm 的 Rubik Pi 3 下载页（`QLI.<ver>-ubuntu-rubikpi3-nhlos-bins-*.tar.gz`）；
+- 官方 QDL：同页 `QDL_<ver>_Win_x64.zip`（`qdl.exe`，需要 WinUSB）。
+
+排错：
+- `qud: no Qualcomm COM ports found` + `qdl: unable to open USB device` 死循环 → 驱动/句柄问题（见第 2 步）。
+- 设备已在 `QUSB_BULK_...`（Firehose）时，`qdl` 需要从 Sahara 起步 → 重新进一次 EDL。
+- `edl-ng` 会被**残留 COM 端口**干扰（`CreateFile(COM26) failed: error 5`）→ 在设备管理器“显示隐藏设备”里删掉旧的 QDLoader 串口。
+- 确认写的是 UFS：XBL 日志 `Boot Interface: UFS` / `UFS INQUIRY ID: SKhynix ...`；Linux 里根分区为 `sda*`。
+  Rubik Pi 3 的 M.2 是 PCIe 扩展位，不参与启动。
 
 ### 全志（FEL）
 1. 板子进 FEL。
