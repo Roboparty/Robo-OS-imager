@@ -12,6 +12,17 @@
 | 2026-12-12 | T234 (Orin NX 16GB) | Jetson Orin NX | T234 RCM 下载 + USB mass-storage 暴露 | ✅ |
 | 2026-12-14 | T234 (Orin NX 16GB) | DM-ORIN NX 载板 | R39.2.1 flash blob（含 mb2_applet）+ nv3p | ⚠️ applet 不响应（NVIDIA 原版工具同样失败） |
 | 2026-12-14 | QCS6490 | Rubik Pi 3（128 GB UFS 2.2） | QLI.1.4 Ubuntu 24.04（`qdl -s ufs`） | ✅ 启动到登录界面 |
+| 2026-12-14 | QCS6490 | Rubik Pi 3 + `robo-os_26.11.0 ... _Rubikpi-3_...img` | 512 B 扇区 GPT 镜像写入 4K UFS | ❌ UEFI 停在 `UEFI End` / `alloc magic is broken`（镜像布局问题，非板卡故障；见 `docs/FLASHING.md`） |
+
+### Rubik Pi 3 存储定性
+
+板上存储是 **SK hynix H9QT0G6CN6X146**：uMCP，**128 GB UFS 2.2 + 8 GB LPDDR4X**（254-ball FBGA），
+不是 PCIe NVMe。M.2 2280 槽是 PCIe 扩展位，不参与启动。证据：
+
+- XBL：`Boot Interface: UFS`、`UFS INQUIRY ID: SKhynix H9QT0G6CN6X146  A003`、
+  `UFS Boot LUN: 1`、`UFS Init Speed: HS, Gear 4, 2 Lane`（Gear/LUN 是 UFS 专有字段）；
+- Linux：UFS 以 SCSI 盘出现（根分区 `sda3`，`EXT4-fs (sda3)`），不是 `nvme0n1`；
+- 逻辑扇区 **4096 B**，7 个 LUN（`rawprogram0..6`）。
 
 ## 总览
 

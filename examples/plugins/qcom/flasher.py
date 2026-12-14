@@ -14,6 +14,7 @@ and runs:
 import glob
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -42,6 +43,58 @@ def first(patterns):
         if matches:
             return matches[0]
     return None
+
+
+def sector_layout_problems(rawprograms):
+    """Refuse whole-disk images whose partition table is laid out for another
+    sector size than the rawprogram declares.
+
+    UFS on QCS6490 (Rubik Pi 3) has 4096-byte logical sectors. A 512-byte-sector
+    image flashed to it keeps its GPT at byte 512, where the board's UEFI never
+    looks; the symptom is a stall after "UEFI End" or an EDK2 heap abort
+    (`alloc magic is broken`), with nothing in the log naming the real cause.
+    Detect it before writing gigabytes.
+    """
+    problems = []
+    for xml in rawprograms:
+        try:
+            with open(xml, "r", errors="replace") as fh:
+                text = fh.read()
+        except OSError:
+            continue
+        base = os.path.dirname(os.path.abspath(xml))
+        for tag in re.findall(r"<program\b[^>]*>", text):
+            sector = re.search(r'SECTOR_SIZE_IN_BYTES="(\d+)"', tag)
+            name = re.search(r'filename="([^"]+)"', tag)
+            start = re.search(r'start_sector="(\d+)"', tag)
+            if not sector or not name or not name.group(1):
+                continue
+            if start and start.group(1) != "0":
+                continue
+            size = int(sector.group(1))
+            if size <= 512:
+                continue
+            path = name.group(1)
+            if not os.path.isabs(path):
+                path = os.path.join(base, path)
+            if not os.path.isfile(path):
+                continue
+            try:
+                with open(path, "rb") as fh:
+                    head = fh.read(size + 512)
+            except OSError:
+                continue
+            if len(head) < size + 8:
+                continue
+            if head[size:size + 8] != b"EFI PART" and head[512:520] == b"EFI PART":
+                problems.append(
+                    "%s: %s is a 512-byte-sector disk image but the rawprogram writes "
+                    "with SECTOR_SIZE_IN_BYTES=%d -- its GPT sits at byte 512, so the "
+                    "board will not find any partition. Convert it first:\n"
+                    "    python tools/qualcomm/gpt_sector_convert.py %s --to %d --out %s\n"
+                    % (os.path.basename(xml), os.path.basename(path), size,
+                       path, size, path + ".swap"))
+    return problems
 
 
 def main():
@@ -99,6 +152,13 @@ def main():
 
     if not rawprograms:
         emit({"error": "no rawprogram*.xml found in " + directory})
+        return 1
+
+    problems = sector_layout_problems(rawprograms)
+    if problems:
+        for problem in problems:
+            emit({"error": problem})
+        emit({"error": "refusing to flash: fix the image sector layout first"})
         return 1
 
     emit({"log": "programmer: " + programmer})

@@ -118,6 +118,34 @@ robo-os-imager --cli run --provider raspberry-rpiboot --mode flash \
 - Ubuntu 24.04 FlatBuild：Canonical / Thundercomm 的 Rubik Pi 3 下载页（`QLI.<ver>-ubuntu-rubikpi3-nhlos-bins-*.tar.gz`）；
 - 官方 QDL：同页 `QDL_<ver>_Win_x64.zip`（`qdl.exe`，需要 WinUSB）。
 
+#### 镜像扇区大小必须匹配（4096 vs 512）
+
+UFS 的逻辑扇区是 **4096 B**，所以镜像的 GPT 必须落在字节偏移 **4096**（LBA1）。
+上游发行版/厂商镜像常按 **512 B 扇区** 制作，GPT 落在偏移 512，直接 `qdl -s ufs` 写进去后：
+
+- UEFI 找不到分区表 → 串口停在 `UEFI End` 之后再无输出；或
+- EDK2 堆被踩坏 → `alloc magic is broken at 0x...: ...` + `Aborted. Press any key to exit.`
+
+两种症状都不会提到“分区”，极易误判成 bootloader / 固件问题。判断方法（看前 4 KB）：
+
+```
+偏移 512  = "EFI PART"  -> 512 B 扇区布局（不能直接写 UFS）
+偏移 4096 = "EFI PART"  -> 4096 B 扇区布局（可以直接写 UFS）
+```
+
+- 插件已内置预检：`examples/plugins/qcom/flasher.py::sector_layout_problems()`
+  在实际写盘前会拒绝 512 布局的整盘镜像，并给出转换命令。
+- 转换（只改 GPT 元数据，分区数据一字节不动；分区必须 4K 对齐，否则拒绝）：
+
+  ```
+  python tools/qualcomm/gpt_sector_convert.py IMAGE.img --to 4096 --out IMAGE-4k.img
+  python tools/qualcomm/gpt_sector_convert.py IMAGE.img --to 4096 --in-place --backup
+  ```
+
+  自检：`python tests/test_qualcomm_tools.py`
+- 另一种更彻底的做法：用 `tools/qualcomm/ptool/ptool.py` 从 `partition_ufs.xml`
+  直接生成 4K 的 `rawprogram*.xml` + `gpt_*.bin`，再按分区写（不写整盘）。
+
 排错：
 - `qud: no Qualcomm COM ports found` + `qdl: unable to open USB device` 死循环 → 驱动/句柄问题（见第 2 步）。
 - 设备已在 `QUSB_BULK_...`（Firehose）时，`qdl` 需要从 Sahara 起步 → 重新进一次 EDL。
