@@ -16,13 +16,43 @@
 
 ### Rubik Pi 3 存储定性
 
-板上存储是 **SK hynix H9QT0G6CN6X146**：uMCP，**128 GB UFS 2.2 + 8 GB LPDDR4X**（254-ball FBGA），
-不是 PCIe NVMe。M.2 2280 槽是 PCIe 扩展位，不参与启动。证据：
+板上**有两块存储**，别混：
 
-- XBL：`Boot Interface: UFS`、`UFS INQUIRY ID: SKhynix H9QT0G6CN6X146  A003`、
-  `UFS Boot LUN: 1`、`UFS Init Speed: HS, Gear 4, 2 Lane`（Gear/LUN 是 UFS 专有字段）；
-- Linux：UFS 以 SCSI 盘出现（根分区 `sda3`，`EXT4-fs (sda3)`），不是 `nvme0n1`；
-- 逻辑扇区 **4096 B**，7 个 LUN（`rawprogram0..6`）。
+| 设备 | 型号 | 容量 | 接口 | 用途 |
+|---|---|---|---|---|
+| `sda`（LUN0）| SK hynix **H9QT0G6CN6X146** uMCP | 128 GB（UFS 2.2）+ 8 GB LPDDR4X | `ufshcd-qcom 1d84000.ufs` | 厂商默认启动盘 |
+| `nvme0n1` | **Great Wall GW3500 256GB**（MAXIO MAP1202） | 256 GB | PCIe `0001:01:00.0` | M.2 2280 扩展位 |
+
+板上实测（`lsblk` + `lspci`，Ubuntu 24.04）：
+
+```
+sda      114.4G disk  H9QT0G6CN6X146     (sda1 /boot/efi, sda2 /var/persist, sda3 /)
+sdb..sdh         各 LUN（20M ~ 2.5G）
+nvme0n1  238.5G disk  TRAN=nvme  Great Wall GW3500 256GB
+         0001:01:00.0 Non-Volatile memory controller: MAXIO MAP1202 (DRAM-less)
+```
+
+- XBL：`Boot Device: UFS`、`UFS INQUIRY ID: SKhynix H9QT0G6CN6X146 A003`、
+  `UFS Boot LUN: 1`（Gear/LUN 是 UFS 专有字段，NVMe 不会报）。
+- UFS 逻辑扇区 **4096 B**、7 个 LUN（`rawprogram0..6`）；UFS 在 Linux 里以 SCSI 盘出现。
+- 所以：**启动盘是 UFS；"PCIe 存储"是 M.2 上的 NVMe**，二者独立。
+  512 字节扇区的发行版镜像（如 `robo-os_*_Rubikpi-3_*.img`）天然适合写 NVMe，
+  写 UFS 必须先按 4K 重建 GPT（见 `docs/FLASHING.md`）。
+
+### Rubik Pi 3 间歇性复位（systemd 阶段）
+
+现象：systemd 启动到 ~15 s 硬复位（无 panic、无 `systemd-shutdown`，PBL 从零重来），
+而 `init=/bin/bash`（纯内核）和 GRUB 命令行都能长时间稳定。
+
+排查记录：
+- 用 GRUB 手工 `linux ... init=/bin/bash` → 稳定，说明内核/UFS/PCIe/WiFi 驱动本身没问题；
+  手动 `modprobe brcmfmac`（AP6256 / BCM43456 SDIO）也稳定，**WiFi 不是元凶**。
+- `systemd.mask=systemd-udev-trigger.service` → 稳定（但缺 `/dev/disk/by-label/*`
+  与 `/dev/ttyMSM0`，会挂 90 s 后进 degraded，无串口 getty）；
+  同一 boot 里 `oem-tangshan-usb-load-fw.service` 一直挂着（`no limit`）。
+- 结论方向：**udev 冷插拔 / Thundercomm USB 控制器固件加载**这一组服务。
+  之后一次普通重启又恢复正常（间歇性），尚未复现出稳定触发序列，
+  复位前最后一条日志常是 `brcmfmac: brcmf_fw_alloc_request ...`。
 
 ## 总览
 

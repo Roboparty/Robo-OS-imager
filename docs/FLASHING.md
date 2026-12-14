@@ -142,7 +142,23 @@ UFS 的逻辑扇区是 **4096 B**，所以镜像的 GPT 必须落在字节偏移
   python tools/qualcomm/gpt_sector_convert.py IMAGE.img --to 4096 --in-place --backup
   ```
 
-  自检：`python tests/test_qualcomm_tools.py`
+- **推荐做法：按真实盘容量生成 rawprogram**（`tools/qualcomm/image_to_rawprogram.py`）。
+  上面的整盘转换还有一个隐患：镜像的备份 GPT 落在**镜像末尾**，但真实 UFS 是 128 GB，
+  镜像只有 13 GB，于是 `AlternateLBA` 会指到盘外（EDK2 可能直接
+  `alloc magic is broken`）。这个工具把备份 GPT 放到**真实盘尾**，并按原字节偏移
+  分区分段写（镜像不用拷贝、不用转换）：
+
+  ```
+  # 板上取真实容量（512 字节单位）：cat /sys/block/sda/size   -> 239812608
+  # 除以 (4096/512)=8 得到 4K LBA 数 -> 29976576
+  python tools/qualcomm/image_to_rawprogram.py DISK.img \
+      --disk-sectors 29976576 --sector 4096 --out-dir <flatbuild 目录>
+  qdl -s ufs prog_firehose_ddr.elf rawprogram0.xml rawprogram1..6.xml patch1..6.xml
+  ```
+
+  产物：`gpt_primary0.bin`（MBR + 主 GPT）、`gpt_backup0.bin`（备份 GPT）、
+  `rawprogram0.xml`（GPT + 各分区载荷，`file_sector_offset` 直接指向原镜像）。
+- 自检：`python tests/test_qualcomm_tools.py`
 - 另一种更彻底的做法：用 `tools/qualcomm/ptool/ptool.py` 从 `partition_ufs.xml`
   直接生成 4K 的 `rawprogram*.xml` + `gpt_*.bin`，再按分区写（不写整盘）。
 

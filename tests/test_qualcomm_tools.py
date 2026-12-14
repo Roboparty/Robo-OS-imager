@@ -21,6 +21,7 @@ import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONVERT = os.path.join(ROOT, "tools", "qualcomm", "gpt_sector_convert.py")
+IMAGE2RAW = os.path.join(ROOT, "tools", "qualcomm", "image_to_rawprogram.py")
 FLASHER = os.path.join(ROOT, "examples", "plugins", "qcom", "flasher.py")
 
 ENT_COUNT, ENT_SIZE = 128, 128
@@ -195,6 +196,72 @@ def test_flasher_ignores_partition_payloads(tmp):
         fh.write('<data>\n<program start_sector="6" SECTOR_SIZE_IN_BYTES="4096" '
                  'filename="xbl_a0.bin" label="xbl_a"/>\n</data>\n')
     assert load_flasher().sector_layout_problems([path]) == []
+
+
+def test_image_to_rawprogram(tmp):
+    """A 512-byte-sector disk image becomes a 4K rawprogram sized to the real disk."""
+    image = os.path.join(tmp, "disk512.img")
+    build_gpt_image(image, 512, 16384,
+                    [("efi", 2048, 4095), ("rootfs", 4096, 12287)])
+    disk_sectors = 4096  # 16 MiB of 4K sectors: much bigger than the 8 MiB image
+    result = subprocess.run(
+        [sys.executable, IMAGE2RAW, image, "--disk-sectors", str(disk_sectors),
+         "--sector", "4096", "--out-dir", tmp], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+
+    with open(os.path.join(tmp, "gpt_primary0.bin"), "rb") as fh:
+        primary = fh.read()
+    with open(os.path.join(tmp, "gpt_backup0.bin"), "rb") as fh:
+        backup = fh.read()
+    assert primary[510:512] == b"\x55\xaa", "protective MBR signature missing"
+    assert struct.unpack_from("<I", primary, 446 + 12)[0] == (disk_sectors * 4096) // 512 - 1
+
+    hdr = primary[4096:4096 + 92]
+    assert hdr[:8] == b"EFI PART"
+    stored = struct.unpack_from("<I", hdr, 16)[0]
+    tmp_hdr = bytearray(hdr)
+    struct.pack_into("<I", tmp_hdr, 16, 0)
+    assert stored == zlib.crc32(bytes(tmp_hdr)) & 0xFFFFFFFF, "primary header CRC"
+    my_lba, alt_lba = struct.unpack_from("<QQ", hdr, 24)
+    ent_lba, nent, esz, ent_crc = struct.unpack_from("<QIII", hdr, 72)
+    assert (my_lba, alt_lba) == (1, disk_sectors - 1), (my_lba, alt_lba)
+    ents = primary[ent_lba * 4096:ent_lba * 4096 + nent * esz]
+    assert ent_crc == zlib.crc32(ents) & 0xFFFFFFFF, "primary entries CRC"
+
+    # backup entries identical, backup header points back at LBA 1
+    assert backup[:nent * esz] == ents, "backup entries differ"
+    bhdr = backup[nent * esz:nent * esz + 92]
+    b_my, b_alt = struct.unpack_from("<QQ", bhdr, 24)
+    assert (b_my, b_alt) == (disk_sectors - 1, 1), (b_my, b_alt)
+
+    parts = []
+    for i in range(nent):
+        off = i * esz
+        if ents[off:off + 16] == b"\0" * 16:
+            continue
+        first, last = struct.unpack_from("<QQ", ents, off + 32)
+        name = ents[off + 56:off + 128].decode("utf-16-le").rstrip("\0")
+        parts.append((name, first, last))
+    assert parts == [("efi", 256, 511), ("rootfs", 512, 1535)], parts
+
+    with open(os.path.join(tmp, "rawprogram0.xml")) as fh:
+        xml = fh.read()
+    # payloads are read straight out of the source image at their original byte offsets
+    assert 'start_sector="256"' in xml and 'file_sector_offset="256"' in xml, xml   # efi
+    assert 'start_sector="512"' in xml and 'file_sector_offset="512"' in xml, xml   # rootfs
+    assert 'label="PrimaryGPT"' in xml and 'label="BackupGPT"' in xml, xml
+    assert 'filename="disk512.img"' in xml, xml
+
+
+def test_image_to_rawprogram_refuses_unaligned(tmp):
+    image = os.path.join(tmp, "unaligned.img")
+    build_gpt_image(image, 512, 16384,
+                    [("efi", 2048, 4095), ("rootfs", 4096, 12286)])
+    result = subprocess.run(
+        [sys.executable, IMAGE2RAW, image, "--disk-sectors", "4096",
+         "--sector", "4096", "--out-dir", tmp], capture_output=True, text=True)
+    assert result.returncode == 2, result.returncode
+    assert "not 4096-byte aligned" in result.stderr, result.stderr
 
 
 def main():
