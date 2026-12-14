@@ -79,6 +79,9 @@ def main():
                     help="extract each partition payload to DIR/<label>.img and reference those "
                          "files from the rawprogram (file_sector_offset=0). Use this when the "
                          "flasher ignores file_sector_offset (QDL 2.8 truncates such entries).")
+    ap.add_argument("--trim-tail", action="store_true",
+                    help="round a partition end that is off the target sector boundary down to "
+                         "it (drops a sub-sector tail, which no filesystem can use)")
     args = ap.parse_args()
 
     size = os.path.getsize(args.image)
@@ -110,9 +113,24 @@ def main():
             if entries[off:off + 16] == b"\0" * 16:
                 continue
             first, last = struct.unpack_from("<QQ", entries, off + 32)
-            if first % ratio or (last + 1) % ratio:
-                die("partition %d (%d..%d) is not %d-byte aligned; it cannot be mapped to"
-                    " %d-byte sectors without moving data" % (i, first, last, args.sector, args.sector))
+            if first % ratio:
+                die("partition %d (%d..%d) does not start on a %d-byte boundary; it cannot be"
+                    " mapped to %d-byte sectors without moving data"
+                    % (i, first, last, args.sector, args.sector))
+            if (last + 1) % ratio:
+                # The last partition often ends on a sector size the image was built
+                # for (e.g. 512) rather than the target. A filesystem cannot use a
+                # sub-block tail, so --trim-tail rounds the end down to the boundary.
+                if not args.trim_tail:
+                    die("partition %d (%d..%d) ends off a %d-byte boundary; pass --trim-tail to"
+                        " round the end down (drops %d bytes of tail)"
+                        % (i, first, last, args.sector, (last + 1) % ratio * src))
+                sys.stderr.write("note: partition %d (%s) end rounded down from LBA %d to %d"
+                                 " (drops %d bytes)\n"
+                                 % (i, gpt["entries"][off + 56:off + 128].decode("utf-16-le", "replace")
+                                    .rstrip("\0"), last, (last + 1) // ratio * ratio - 1,
+                                    (last + 1) % ratio * src))
+                last = (last + 1) // ratio * ratio - 1
             nfirst = first // ratio
             nlast = (last + 1) // ratio - 1
             if nfirst < first_usable or nlast > last_usable:

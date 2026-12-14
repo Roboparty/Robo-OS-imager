@@ -291,7 +291,24 @@ def test_image_to_rawprogram_refuses_unaligned(tmp):
         [sys.executable, IMAGE2RAW, image, "--disk-sectors", "4096",
          "--sector", "4096", "--out-dir", tmp], capture_output=True, text=True)
     assert result.returncode == 2, result.returncode
-    assert "not 4096-byte aligned" in result.stderr, result.stderr
+    assert "ends off a 4096-byte boundary" in result.stderr, result.stderr
+    assert "--trim-tail" in result.stderr, result.stderr
+
+
+def test_image_to_rawprogram_trim_tail(tmp):
+    """--trim-tail rounds an off-boundary partition end down (e.g. 512-sector image)."""
+    img = os.path.join(tmp, "tail.img")
+    build_gpt_image(img, 512, 16384,
+                    [("efi", 2048, 4095), ("rootfs", 4096, 12286)])
+    result = subprocess.run(
+        [sys.executable, IMAGE2RAW, img, "--disk-sectors", "4096", "--sector", "4096",
+         "--out-dir", tmp, "--trim-tail"], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert "rounded down" in result.stderr, result.stderr
+    with open(os.path.join(tmp, "rawprogram0.xml")) as fh:
+        xml = fh.read()
+    # rootfs 4096..12286 -> end rounded down to 12280 -> 4K LBAs 512..1534 = 1023 sectors
+    assert 'start_sector="512"' in xml and 'num_partition_sectors="1023"' in xml, xml
 
 
 def main():
