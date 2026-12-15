@@ -234,6 +234,12 @@ UFS 的逻辑扇区是 **4096 B**，所以镜像的 GPT 必须落在字节偏移
    绕法：`module_blacklist=coresight,...,lpassaudiocc_sc7280,pinctrl_lpass_lpi,camcc_sc7280,
    disp_cc_sc7280,videocc_sc7280,gpucc_sc7280,qcom_q6v5_pas,msm,venus_core,video_codec`。
    正解是用 Armbian 自己的 `qcs6490-thundercomm-rubikpi3.dtb`，但 `devicetree` 在本固件上会崩（见第 4 条）。
+   构建侧（`Roboparty/roboparty_build`，`d50303bf2`）的现状：`rubikpi-3` 设
+   `GRUB_WITH_DTB_DEPLOY="no"`（`extensions/grub-with-dtb.sh` 开关，不部署 `/boot/armbian-dtb-*`，
+   `grub.cfg` 不再出 `devicetree`），并用 `packages/bsp/rubikpi-3/patch-vendor-dtb.sh` +
+   `a-overlay.dtso` 把 PM7250B 的 `typec@1500` / `usb-vbus-regulator@1100` / `regulator-vph-pwr`
+   合进 `dtb.bin`（`dtb_a` 分区），由固件把这份 DTB 交给内核。**该路径尚未在板上验证完成**，
+   状态见 `docs/SOC_STATUS.md`。
 
 附带两条经验：
 - **别在脏 FS 上直接写块**：崩溃掉电后 initramfs 的 `fsck -a` 会重放 journal，把你裸写的

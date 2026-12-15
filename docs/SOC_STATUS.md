@@ -14,7 +14,7 @@
 | 2026-12-14 | QCS6490 | Rubik Pi 3（128 GB UFS 2.2） | QLI.1.4 Ubuntu 24.04（`qdl -s ufs`） | ✅ 启动到登录界面 |
 | 2026-12-14 | QCS6490 | Rubik Pi 3 + `robo-os_26.11.0 ... _Rubikpi-3_...img` | 512 B 扇区 GPT 镜像写入 4K UFS | ❌ UEFI 停在 `UEFI End` / `alloc magic is broken`（镜像布局问题，非板卡故障；见 `docs/FLASHING.md`） |
 | 2026-12-14 | QCS6490 | Rubik Pi 3 + `robo-os_26.11.0 ...` | `image_to_rawprogram` 按真实盘容量重建 4K GPT + 按分区写入 | ✅ 启动到 `root@rubikpi-3`（`robo-os 26.11.0-trunk-2.0.5 noble` / 内核 `7.3.1-edge-qcs6490` / root 密码 `robo`），需最小 `grub.cfg` + 模块黑名单，详见 `docs/FLASHING.md` |
-| 2026-12-14 | QCS6490 | Rubik Pi 3 + `robo-os_27.02.0-trunk-2.0.5_Rubikpi-3_noble_edge_7.3.1_xfce_desktop.img`（sha256 `5e922f1e…`） | `image_to_rawprogram --trim-tail --split-out` + 最小 `grub.cfg` + 去掉 `/boot/efi` 的 `fstab` + LUN1–6 + patch1–6 | ✅ 稳定运行：`systemd is-system-running=running`、0 failed units、自动 root 登录、uptime 5 min+ |
+| 2026-12-14 | QCS6490 | Rubik Pi 3 + `robo-os_27.02.0-trunk-2.0.5_Rubikpi-3_noble_edge_7.3.1_xfce_desktop.img`（sha256 `5e922f1e…`） | `image_to_rawprogram --trim-tail --split-out` + 最小 `grub.cfg` + 去掉 `/boot/efi` 的 `fstab` + LUN1–6 + patch1–6（已产品化为 qcom 插件 `imageprep`，`0435c9b`） | ✅ 稳定运行：`systemd is-system-running=running`、0 failed units、自动 root 登录、uptime 5 min+ |
 
 ### Rubik Pi 3 存储定性
 
@@ -91,10 +91,26 @@ nvme0n1  238.5G disk  TRAN=nvme  Great Wall GW3500 256GB
     `usb: chgr - SDP_CHARGER`），但系统目前已经能稳定运行。
 
 **下一步**：
-1. 把 `qcom_q6v5_pas` 从黑名单里去掉（其余保留），看 ADSP 起来后 `qcom-battmgr-*`
+1. 构建侧（`Roboparty/roboparty_build`，`d50303bf2 "update uefi board"` 已推）：
+   - `config/boards/rubikpi-3.conf` 新增 `GRUB_WITH_DTB_DEPLOY="no"` + `extensions/grub-with-dtb.sh`
+     增加该开关（不部署 `/boot/armbian-dtb-*`，`grub.cfg` 不再出 `devicetree`，绕开 EDK2 堆崩）；
+   - `packages/bsp/rubikpi-3/patch-vendor-dtb.sh`（+ `a-overlay.dtso`）：把 `pm7250b` 的
+     `typec@1500` / `usb-vbus-regulator@1100` 与 `regulator-vph-pwr` 合进 `dtb.bin`（`dtb_a` 分区）；
+   - `patch/kernel/archive/qcs6490-7.3/0119-...-enable-typec-vbus.patch`：内核自带的
+     `qcs6490-thundercomm-rubikpi3.dts` 使能 `&pm7250b_typec` / `&pm7250b_vbus`（备用；GRUB 不用内核 DTB 时用不到）；
+   - `packages/bsp/rubikpi-3/build-dtso-img.sh` + `rubikpi.dtso`：构建 `rubikpi_dtso.img`（`dtb_con` overlay，
+     但本 UEFI 会跳过它，见上）。
+   - **待验证**：用上述改动重新构建镜像 + 刷入打补丁的 `dtb.bin`（`dtb_a`）后，从干净全量刷写启动，
+     确认 `ls /sys/class/typec` 出现 `typec@1500`、`/sys/class/power_supply/qcom-battmgr-usb/input_current_limit`
+     可读（当前尚未在板上确认；之前合进 `dtb_a` 的实验是在 UEFI 已崩坏的持久状态上做的，不能说明补丁本身有问题）。
+2. 把 `qcom_q6v5_pas` 从黑名单里去掉（其余保留），看 ADSP 起来后 `qcom-battmgr-*`
    属性是否可读、输入限流是否被设置——这是让充电管理生效最省事的路径。
-2. 构建侧把 typec/vbus/vph-pwr 直接加进基础 DTS（而不是靠 `rubikpi_dtso.img` overlay）。
 3. 若 `dtb_con` 可用：确认 `OsConfigTableSelection` UEFI 变量/配置来源，让 UEFI 真正应用 overlay。
+
+**工具位置**
+- 一键刷 27.02.0 这类整盘镜像：`qcom` 插件内置 `examples/plugins/qcom/imageprep.py`（commit `0435c9b`），
+  `--cli run --provider qcom --mode flash --image <img> --opt directory=<FlatBuild>` 自动完成
+  4K GPT、裁尾、拆分区、`grub.cfg`/`fstab` 补丁，再 `qdl` 一次写完（用法见 `docs/FLASHING.md`）。
 
 ## 总览
 
