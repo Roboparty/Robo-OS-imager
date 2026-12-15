@@ -9,6 +9,12 @@ Given a FlatBuild directory (e.g. the extracted Thundercomm image package's
     - patch*.xml
 and runs:
     qdl --storage <ufs|emmc|nand|...> <firehose> <rawprograms...> <patches...>
+
+When the request carries a disk `image` (e.g. a 512-byte-sector Robo-OS .img),
+imageprep.prepare() converts its GPT to 4096-byte sectors sized to the real
+disk, splits the partitions into files next to the FlatBuild directory and
+patches the rootfs copy's grub.cfg/fstab; rawprogram1..N and patch*.xml come
+from the FlatBuild directory as usual.
 """
 
 import glob
@@ -97,6 +103,21 @@ def sector_layout_problems(rawprograms):
     return problems
 
 
+def bootloader_rawprograms(directory):
+    """rawprogram1..N from the FlatBuild directory (partition 0 is replaced by
+    the prepared image rawprogram when a disk image is supplied)."""
+    out = []
+    for p in sorted(glob.glob(os.path.join(directory, "rawprogram*.xml"))):
+        base = os.path.basename(p)
+        m = re.match(r"rawprogram(\d+)\.xml$", base)
+        if not m or int(m.group(1)) < 1:
+            continue
+        if any(x in base for x in ("nouser", "BLANK", "WIPE")):
+            continue
+        out.append(p)
+    return out
+
+
 def main():
     raw = sys.stdin.readline()
     if not raw:
@@ -143,8 +164,24 @@ def main():
     # rawprogram / patch: explicit (space or comma separated) else glob.
     rawprograms = [p for p in shlex.split(rawprogram.replace(",", " ")) if os.path.isfile(p)]
     if not rawprograms:
-        rawprograms = [p for p in sorted(glob.glob(os.path.join(directory, "rawprogram*.xml")))
-                   if not any(x in os.path.basename(p) for x in ("nouser", "BLANK", "WIPE"))]
+        image = (request.get("image") or options.get("image") or "").strip()
+        if image and os.path.isfile(image):
+            try:
+                here = os.path.dirname(os.path.abspath(__file__))
+                if here not in sys.path:
+                    sys.path.insert(0, here)
+                import imageprep
+                disk_sectors = int(options.get("disk_sectors") or imageprep.DEFAULT_DISK_SECTORS)
+                emit({"log": "image: " + image})
+                res = imageprep.prepare(image, directory, disk_sectors=disk_sectors,
+                                        log=lambda m: emit({"log": m}))
+                rawprograms = [res["rawprogram0"]] + bootloader_rawprograms(directory)
+            except Exception as exc:
+                emit({"error": "image preparation failed: %s" % exc})
+                return 1
+        else:
+            rawprograms = [p for p in sorted(glob.glob(os.path.join(directory, "rawprogram*.xml")))
+                       if not any(x in os.path.basename(p) for x in ("nouser", "BLANK", "WIPE"))]
 
     patches = [p for p in shlex.split(patch.replace(",", " ")) if os.path.isfile(p)]
     if not patches:

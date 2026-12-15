@@ -118,6 +118,36 @@ robo-os-imager --cli run --provider raspberry-rpiboot --mode flash \
 - Ubuntu 24.04 FlatBuild：Canonical / Thundercomm 的 Rubik Pi 3 下载页（`QLI.<ver>-ubuntu-rubikpi3-nhlos-bins-*.tar.gz`）；
 - 官方 QDL：同页 `QDL_<ver>_Win_x64.zip`（`qdl.exe`，需要 WinUSB）。
 
+#### 一键刷整盘 Robo-OS 镜像（qcom 插件 `imageprep`）
+
+把 512 字节扇区的整盘 `.img` 交给 qcom 插件即可，不用手工跑 `image_to_rawprogram` / `ext4patch`：
+
+```
+robo-os-imager --cli run --provider qcom --mode flash \
+    --image robo-os_27.02.0-trunk-2.0.5_Rubikpi-3_noble_edge_7.3.1_xfce_desktop.img \
+    --opt directory=<QLI FlatBuild 目录> --opt storage=ufs
+```
+
+`examples/plugins/qcom/imageprep.py`（`flasher.py` 在收到 `image` 时自动调用）会在 FlatBuild 目录里生成并在一次 qdl 调用里按顺序写入：
+
+| 文件 | 作用 |
+|---|---|
+| `prep_gpt_primary0.bin` / `prep_gpt_backup0.bin` | 4K GPT（按真实盘容量 29,976,576 LBA，备份 GPT 在盘尾；非 4K 对齐的尾零头向下取整丢掉） |
+| `prep_efi.img` / `prep_rootfs.img` | 从镜像里按分区切出来的载荷（原字节，rootfs 里只改两个文本文件） |
+| `prep_rawprogram0.xml` | PrimaryGPT + 各分区 + BackupGPT（其余 `rawprogram1..N.xml`、`patch*.xml` 仍取 FlatBuild 目录的） |
+
+同时对 rootfs 载荷做两处修补（保持 inode 大小与块布局，写回原块）：
+
+1. `/boot/grub/grub.cfg` 含 `devicetree`/`save_env`/`recordfail` 时，替换成**只读最小配置**
+   （`search --fs-uuid` + `linux /boot/vmlinuz-<ver> root=UUID=… rw console=ttyMSM0,115200n8 earlycon
+   ignore_loglevel pcie_pme=nomsi pcie_aspm=off systemd.mask=boot-efi.mount module_blacklist=…` + `initrd` + `boot`；
+   kernel/initrd 名与 ext4 UUID 从镜像里读）；
+2. `/etc/fstab` 里挂 `/boot/efi` 的行删掉（4K 逻辑扇区设备上 Linux 挂不了 512 扇区 FAT）。
+
+结果缓存在 FlatBuild 目录（`prep_state.json` 记录镜像大小/mtime），重复刷同一镜像直接复用、秒开。
+可用 `--opt disk_sectors=<N>` 覆盖目标盘大小（默认 QCS6490 Rubik Pi 3 UFS LUN0 = 29976576）。
+`imageprep.py` 自包含（纯标准库），测试见 `tests/test_qualcomm_tools.py`（`test_imageprep_*`）。
+
 #### 镜像扇区大小必须匹配（4096 vs 512）
 
 UFS 的逻辑扇区是 **4096 B**，所以镜像的 GPT 必须落在字节偏移 **4096**（LBA1）。

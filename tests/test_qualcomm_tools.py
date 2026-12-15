@@ -23,6 +23,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONVERT = os.path.join(ROOT, "tools", "qualcomm", "gpt_sector_convert.py")
 IMAGE2RAW = os.path.join(ROOT, "tools", "qualcomm", "image_to_rawprogram.py")
 FLASHER = os.path.join(ROOT, "examples", "plugins", "qcom", "flasher.py")
+IMAGEPREP = os.path.join(ROOT, "examples", "plugins", "qcom", "imageprep.py")
+
+
+def load_imageprep():
+    spec = importlib.util.spec_from_file_location("qcom_imageprep", IMAGEPREP)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 ENT_COUNT, ENT_SIZE = 128, 128
 
@@ -309,6 +317,45 @@ def test_image_to_rawprogram_trim_tail(tmp):
         xml = fh.read()
     # rootfs 4096..12286 -> end rounded down to 12280 -> 4K LBAs 512..1534 = 1023 sectors
     assert 'start_sector="512"' in xml and 'num_partition_sectors="1023"' in xml, xml
+
+
+def test_imageprep_converts_and_emits(tmp):
+    """imageprep turns a 512-byte-sector whole-disk image into a 4K rawprogram."""
+    img = os.path.join(tmp, "disk512.img")
+    build_gpt_image(img, 512, 16384,
+                    [("efi", 2048, 4095), ("rootfs", 4096, 12286)])
+    out = os.path.join(tmp, "flat")
+    os.makedirs(out)
+    mod = load_imageprep()
+    res = mod.prepare(img, out, disk_sectors=4096)
+    assert res["reused"] is False
+    with open(res["rawprogram0"]) as fh:
+        xml = fh.read()
+    assert 'filename="prep_gpt_primary0.bin"' in xml, xml
+    assert 'filename="prep_efi.img"' in xml and 'start_sector="256"' in xml, xml
+    # rootfs 4096..12286 -> end rounded to 12280 -> 1023 4K sectors at LBA 512
+    assert 'filename="prep_rootfs.img"' in xml and 'num_partition_sectors="1023"' in xml, xml
+    assert 'label="BackupGPT"' in xml, xml
+
+    prim = open(os.path.join(out, "prep_gpt_primary0.bin"), "rb").read()
+    assert prim[510:512] == b"\x55\xaa"
+    assert prim[4096:4104] == b"EFI PART"
+    assert open(os.path.join(out, "prep_efi.img"), "rb").read() == \
+        open(img, "rb").read()[2048 * 512:4096 * 512]
+    assert open(os.path.join(out, "prep_rootfs.img"), "rb").read() == \
+        open(img, "rb").read()[4096 * 512:(4096 + 1023 * 8) * 512]
+
+    res2 = mod.prepare(img, out, disk_sectors=4096)
+    assert res2["reused"] is True
+
+
+def test_imageprep_minimal_grub_cfg(tmp):
+    mod = load_imageprep()
+    cfg = mod.minimal_grub_cfg("uuid-x", "vmlinuz-1", "initrd.img-1").decode()
+    assert "devicetree" not in cfg and "save_env" not in cfg and "recordfail" not in cfg
+    assert "linux /boot/vmlinuz-1 root=UUID=uuid-x" in cfg
+    assert "initrd /boot/initrd.img-1" in cfg
+    assert "search --no-floppy --fs-uuid --set=root uuid-x" in cfg
 
 
 def main():

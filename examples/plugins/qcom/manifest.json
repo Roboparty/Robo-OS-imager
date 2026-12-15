@@ -19,6 +19,11 @@
           "kind": "text"
         },
         {
+          "name": "image",
+          "label": "系统镜像 (.img，可选；填了自动转 4K GPT、拆分分区并修补 grub.cfg/fstab)",
+          "kind": "file"
+        },
+        {
           "name": "directory",
           "label": "FlatBuild / ufs 目录 (可选，默认用插件自带 boot/)",
           "kind": "text"
