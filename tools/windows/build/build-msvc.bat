@@ -86,6 +86,13 @@ cl /nologo /O2 /std:c11 /D_CRT_SECURE_NO_WARNINGS /I. /I"%LIBUSB%\include" tegra
 if errorlevel 1 ( popd & echo ERROR: tegrarcm_v2 build failed & exit /b 1 )
 popd
 
+rem ---- rkflash (native Rockusb driver flasher for Windows) ----
+echo === building rkflash ===
+pushd "%OUT%\rockusb"
+cl /nologo /O2 /D_CRT_SECURE_NO_WARNINGS rkflash.c /link /OUT:rkflash.exe setupapi.lib cfgmgr32.lib user32.lib
+if errorlevel 1 ( popd & echo ERROR: rkflash build failed & exit /b 1 )
+popd
+
 rem ---- install ----
 echo === installing ===
 copy /y "%RK%\rkdeveloptool.exe" "%OUT%\rkdeveloptool\" >nul

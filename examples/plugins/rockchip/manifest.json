@@ -45,6 +45,11 @@
           "name": "rkdeveloptool",
           "label": "rkdeveloptool (optional)",
           "kind": "text"
+        },
+        {
+          "name": "rkflash",
+          "label": "rkflash (Windows, optional)",
+          "kind": "text"
         }
       ]
     },
@@ -66,6 +71,11 @@
         {
           "name": "rkdeveloptool",
           "label": "rkdeveloptool (optional)",
+          "kind": "text"
+        },
+        {
+          "name": "rkflash",
+          "label": "rkflash (Windows, optional)",
           "kind": "text"
         }
       ]

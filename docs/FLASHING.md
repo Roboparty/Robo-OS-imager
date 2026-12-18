@@ -87,9 +87,25 @@ robo-os-imager --cli run --provider raspberry-rpiboot --mode flash \
 
 ## 3. 各平台烧录流程
 
-### Rockchip（Maskrom → rkdeveloptool）
-1. 板子进 Maskrom（按住 RECOVERY 上电）。
-2. 选 SoC（如 `rk3588`）→ `rkdeveloptool db boot/MiniLoaderAll.bin` → 写 eMMC/SD。
+### Rockchip（Maskrom → Loader → UFI 写 LBA）
+
+> ✅ 已在 **Orange Pi 5 Plus（RK3588）** 真机验证：整盘写入 `robo-os_27.02.0 ... _Orangepi5-plus_...img`。
+> ⚠️ Windows 下**必须使用 Rockchip 官方 `rockusb.sys` 驱动**（`tools/windows/Rockchip_DriverAssitant_v5.12/`，`pnputil /add-driver rockusb.inf /install`），**不能用 WinUSB/Zadig**：
+> RK3588 bootROM 的 `0x0471/0x0472` vendor 控制请求在 WinUSB 下会一直 NAK（`rkdeveloptool` 表现为 `Creating Comm Object failed` 后卡死或超时；RKDevTool 表现为 `Boot_VendorRequest-->DeviceIoControl failed`）。
+> 若曾用 libwdi/WinUSB 绑定过 `2207:350b`，先用 `pnputil /add-driver ...\rockusb.inf /install` 切回 `Service=Rockusb`，再给板子断电重新上电（切驱动后 Windows 需要重新枚举）。
+
+1. 板子进 Maskrom：断电 → 按住 RECOVERY/MASKROM 键 → 上电并插 USB → 约 3 秒后松开。`rkflash ld` 应显示 `Vid=0x2207,Pid=0x350b ... Maskrom`。
+2. Windows 用原生 `rkflash.exe`（`tools/windows/rockusb/rkflash.exe`，MSVC 编译，插件会自动调用）：
+   ```
+   rkflash ld
+   rkflash db boot/rk3588/loader.bin      # 通过 DeviceIoControl 0x8000A000/0x8000A004 下发 0x0471/0x0472 条目（CRC-CCITT）
+   rkflash cs 1                           # eMMC
+   rkflash wl 0 <整套磁盘镜像.img>          # Loader 模式 \PIPE00(bulk IN)/\PIPE01(bulk OUT) UFI WRITE_LBA(0x15)
+   rkflash rd
+   ```
+   - 其他命令：`rci`（READ_CHIP_INFO）、`rl <lba> <count> <out>`（READ_LBA）、`ef [sectors]`（ERASE_LBA）。
+   - 不带 `soc` 的整盘 `.img`（含 sector 64 的 RKNS IDBlock + GPT + rootfs）从 LBA 0 整盘写即可；`rkflash` 每次 `WRITE_LBA` 默认 128 扇区（64 KiB），RK3588 + eMMC 实测约 20–25 MB/s。
+3. Linux/macOS 仍用 `rkdeveloptool`（libusb）：`rkdeveloptool db boot/<soc>/loader.bin`、`cs 1`、`wl 0 <img>`、`rd`。
 
 ### MediaTek（BROM → DA → fastboot）
 

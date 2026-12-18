@@ -11,6 +11,14 @@
       "notes": "bundled MSVC (cl.exe) build with patches/rkdeveloptool-windows.patch + tools/windows/build/shims"
     },
     {
+      "id": "rockusb",
+      "plugin": "rockchip",
+      "exe": "rkflash.exe",
+      "windows": "native",
+      "source": "tools/windows/rockusb/rkflash.c",
+      "notes": "native MSVC flasher for Rockchip's official rockusb.sys driver (DeviceIoControl vendor requests + \\PIPE00/\\PIPE01 UFI); do not use WinUSB for RK3588 Maskrom"
+    },
+    {
       "id": "qdl",
       "plugin": "qcom",
       "exe": "qdl.exe",

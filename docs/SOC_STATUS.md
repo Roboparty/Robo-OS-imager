@@ -15,6 +15,7 @@
 | 2026-12-14 | QCS6490 | Rubik Pi 3 + `robo-os_26.11.0 ... _Rubikpi-3_...img` | 512 B 扇区 GPT 镜像写入 4K UFS | ❌ UEFI 停在 `UEFI End` / `alloc magic is broken`（镜像布局问题，非板卡故障；见 `docs/FLASHING.md`） |
 | 2026-12-14 | QCS6490 | Rubik Pi 3 + `robo-os_26.11.0 ...` | `image_to_rawprogram` 按真实盘容量重建 4K GPT + 按分区写入 | ✅ 启动到 `root@rubikpi-3`（`robo-os 26.11.0-trunk-2.0.5 noble` / 内核 `7.3.1-edge-qcs6490` / root 密码 `robo`），需最小 `grub.cfg` + 模块黑名单，详见 `docs/FLASHING.md` |
 | 2026-12-14 | QCS6490 | Rubik Pi 3 + `robo-os_27.02.0-trunk-2.0.5_Rubikpi-3_noble_edge_7.3.1_xfce_desktop.img`（sha256 `5e922f1e…`） | `image_to_rawprogram --trim-tail --split-out` + 最小 `grub.cfg` + 去掉 `/boot/efi` 的 `fstab` + LUN1–6 + patch1–6（已产品化为 qcom 插件 `imageprep`，`0435c9b`） | ✅ 稳定运行：`systemd is-system-running=running`、0 failed units、自动 root 登录、uptime 5 min+ |
+| 2026-12-18 | RK3588S | Orange Pi 5 Plus（8 GiB LPDDR4X 2112MHz，eMMC） | `robo-os_27.02.0-trunk-2.0.5_Orangepi5-plus_noble_current_6.18.67_xfce_desktop.img`（sha256 `b3eb935d…`） | ✅ Windows + Rockchip 官方 `rockusb.sys` 驱动 + 原生 `rkflash.exe`（`tools/windows/rockusb/`）整盘 `wl 0`（100%，约 24 MB/s）；复位后串口显示 DDR 初始化 → `U-Boot SPL 2026.01` → `BL31 v2.13.0` → U-Boot → `boot.scr` → 加载内核 `Starting kernel ...` |
 
 ### Rubik Pi 3 存储定性
 
@@ -156,6 +157,7 @@ nvme0n1  238.5G disk  TRAN=nvme  Great Wall GW3500 256GB
 
 ### Rockchip
 - 工具/插件：`rockchip`
+- 真机验证：**rk3588**（Orange Pi 5 Plus）整盘 `robo-os_27.02.0 ... _Orangepi5-plus_...img` 已由 `rockusb.sys` + 原生 `rkflash.exe` 写入 eMMC 并启动（2026-12-18）；Windows 必须用官方 Rockusb 驱动，WinUSB 下 `0x0471/0x0472` 会超时。
 - 总数 **44** · ✅ **43** · ⚪ **1** · ➖ **0**
 - ✅ 已内置：`px3`、`px30`、`px5`、`rk1806`、`rk1808`、`rk1820`、`rk3032`、`rk3036`、`rk3126`、`rk3128`、`rk3128x`、`rk3188`、`rk3228`、`rk3229`、`rk322xh`、`rk3288`、`rk3308`、`rk3326`、`rk3328`、`rk3358`、`rk3366`、`rk3368`、`rk3368h`、`rk3399`、`rk3399pro`、`rk3506`、`rk3528`、`rk3538`、`rk3562`、`rk3566`、`rk3568`、`rk3572`、`rk3576`、`rk3582`、`rk3583`、`rk3588`、`rk3588s`、`rv1103`、`rv1103b`、`rv1106`、`rv1108`、`rv1126`、`rv1126b`
 - ⚪ 缺 BL：`rk3066`

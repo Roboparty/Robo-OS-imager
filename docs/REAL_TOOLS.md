@@ -7,6 +7,7 @@
 | 工具 | 版本（测试机） | 插件命令 | 获取方式 |
 |---|---|---|---|
 | rkdeveloptool | 源码构建（rockchip-linux） | `ld` / `db <loader>` / `cs 1\|2\|9` / `wl 0 <img>` / `ef` / `rd` | 源码编译（libusb+libudev） |
+| rkflash（Windows） | 源码构建（MSVC，`tools/windows/rockusb/rkflash.c`） | 同上的 rkdeveloptool CLI 子集：`ld` / `db <loader>` / `rci` / `cs <n>` / `wl <lba> <img>` / `rl <lba> <cnt> <out>` / `ef [sectors]` / `rd` | 仓库自带源码；需 Rockchip 官方 `rockusb.sys` 驱动（非 WinUSB），真机 RK3588 整盘刷写验证 |
 | fastboot | 36.0.0 | `flash <partition> <file>` | platform-tools / apt |
 | dfu-util | 0.9 | `-a <alt> -D <file>` | apt |
 | sunxi-fel | d7bbd17 | `-p spiflash-write <addr> <file>` | apt/源码 |
